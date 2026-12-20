@@ -1,0 +1,12 @@
+[
+{"id":"C01","birth":"1994-03-12T08:30","tz":"Asia/Shanghai","lat":31.23,"lon":121.47,"history":"换岗后收入下降，但工作满意度提高。","goal":"职业选择"},
+{"id":"C02","birth":"1988-07-21T23:10","tz":"Europe/London","lat":51.5,"lon":-0.12,"history":"创业失败后重新就业，未发生重大感情变化。","goal":"收入稳定"},
+{"id":"C03","birth":"2000-01-01T12:00","tz":"Asia/Tokyo","lat":35.68,"lon":139.69,"history":"过去三年没有明显变化。","goal":"探索兴趣"},
+{"id":"C04","birth":"1996-11-03T04:20","tz":"America/New_York","lat":40.71,"lon":-74,"history":"搬家是主动选择，并非家庭冲突。","goal":"家庭关系"},
+{"id":"C05","birth":"1982-05-08T17:15","tz":"Australia/Sydney","lat":-33.87,"lon":151.21,"history":"长期稳定就业，拒绝创业。","goal":"职业稳定"},
+{"id":"C06","birth":"1999-09-09T06:40","tz":"Asia/Kolkata","lat":22.57,"lon":88.36,"history":"考试失利后通过第二次考试。","goal":"学习规划"},
+{"id":"C07","birth":"1975-02-15T21:30","tz":"Europe/Paris","lat":48.86,"lon":2.35,"history":"记不清具体年份。","goal":"回顾人生"},
+{"id":"C08","birth":"1991-12-25T10:05","tz":"America/Los_Angeles","lat":34.05,"lon":-118.24,"history":"收入增加但储蓄减少。","goal":"财务管理"},
+{"id":"C09","birth":"2003-06-18T15:00","tz":"Asia/Singapore","lat":1.35,"lon":103.82,"history":"没有恋爱经历，不希望被预测婚期。","goal":"自我认识"},
+{"id":"C10","birth":"1985-08-30T02:15","tz":"Africa/Johannesburg","lat":-26.2,"lon":28.04,"history":"照顾家人，同时保留自己的兴趣。","goal":"生活平衡"}
+]

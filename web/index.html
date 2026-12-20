@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#060c20">
+  <title>命运星图 · Destiny Studio</title>
+  <link rel="icon" href="emblem.svg" type="image/svg+xml">
+  <link rel="preload" href="sky.webp" as="image">
+  <link rel="preload" href="planets.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="icons.js"></script>
+  <script defer src="nebula.js"></script>
+  <script defer src="chart.js"></script>
+  <script defer src="visual.js"></script>
+  <script defer src="panels.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app" aria-label="命运星图">
+    <div id="land" aria-hidden="true"></div>
+    <div class="shade"></div>
+    <div id="sparkles" aria-hidden="true"></div>
+    <header>
+      <button id="home" class="brand" aria-label="命运星图，返回第一章">
+        <img src="emblem.svg" alt="" width="56" height="56">
+        <span>命运星图<small>DESTINY STUDIO</small></span>
+      </button>
+      <div class="tools">
+        <button id="profile" class="tool-word" aria-label="选择或生成星盘"><span data-icon="person"></span><span id="profileName">示例星盘</span><span data-icon="chevron"></span></button>
+        <button id="archiveToggle" class="tool-word" aria-label="探索档案" title="探索档案"><span data-icon="book"></span><span>探索档案</span></button>
+        <i></i>
+        <button id="sound" class="round" title="开启星空音效" aria-label="开启星空音效" aria-pressed="false" data-icon="mute"></button>
+        <button id="expand" class="round" title="全屏" aria-label="全屏" data-icon="expand"></button>
+      </div>
+    </header>
+    <div id="cosmos">
+      <div id="projection">
+        <div id="stage" aria-label="可互动星图">
+          <svg viewBox="-420 -420 840 840" id="wheel" role="group" aria-label="星图"></svg>
+          <canvas id="mist" aria-hidden="true"></canvas>
+        </div>
+      </div>
+      <div id="caption"><span data-icon="drag"></span><span id="gesture">拖动星盘 · 点选星体</span></div>
+    </div>
+    <section id="intro" aria-live="polite">
+      <div id="chapter"></div>
+      <h1 id="heading">命运的起点</h1>
+      <div class="divider" aria-hidden="true"></div>
+      <div id="copy"></div>
+      <div class="intro-actions"><button id="read" class="etched"></button><button id="back" class="round" data-icon="close" aria-label="返回章节概览" title="返回概览" hidden></button></div>
+    </section>
+    <nav id="nav" aria-label="探索章节"></nav>
+    <footer>
+      <div id="viewbar">
+        <button class="round" id="viewOptions" data-icon="layers" aria-label="显示选项" aria-expanded="false" title="显示选项"></button>
+        <button class="round" id="viewReset" data-icon="reset" aria-label="重置视角" title="重置视角"></button>
+        <button class="tool-word" id="guide" aria-label="探索向导"><span data-icon="guide"></span><span>探索向导</span></button>
+        <div id="options" hidden>
+          <label>星体名称<input type="checkbox" id="labels" checked></label>
+          <label>相位连线<input type="checkbox" id="aspects" checked></label>
+          <label>星云与微光<input type="checkbox" id="clouds" checked></label>
+          <label>星图缩放<input type="range" min="75" max="145" value="100" id="scale"></label>
+          <button id="viewFlat">切换至平面视角</button>
+        </div>
+      </div>
+      <div class="paging"><button id="prev" class="round" aria-label="上一章" title="上一章" data-icon="prev"></button>
+        <button id="next"><span id="nextLabel">下一章</span><span class="round" data-icon="next"></span></button>
+      </div>
+    </footer>
+  </main>
+  <dialog id="panel" aria-labelledby="panelTitle">
+    <header><div><small id="eyebrow">DESTINY STUDIO</small><h2 id="panelTitle"></h2></div>
+      <button id="closePanel" class="round" aria-label="关闭面板" data-icon="close"></button></header>
+    <div id="content"></div>
+    <div id="status" role="status"></div>
+  </dialog>
+  <div id="notice" role="status" hidden></div>
+  <noscript>请在浏览器中开启 JavaScript 来探索星图。</noscript>
+</body>
+</html>

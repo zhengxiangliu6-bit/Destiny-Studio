@@ -1,2 +1,47 @@
-# Destiny-Studio
-An immersive, visual-first AI astrology exploration experience.
+# Destiny Studio · 命运星图
+
+一张能用鼠标或手指拨动的星盘。初次打开是虚构示例。选右上角的「示例星盘」可输入自己的出生资料，城市中心坐标可以手动修正。
+
+## 在本机运行
+
+建议使用 Python 3.11。在仓库根目录执行以下命令。
+
+```powershell
+python -m pip install -r requirements.txt
+python -m uvicorn app:app --host 127.0.0.1 --port 8765
+```
+
+在浏览器打开 [本地星图](http://127.0.0.1:8765)。Windows 用户也可以在项目目录运行 `./start.ps1`。请保持服务仅对本机开放。不要直接双击 HTML，星盘会通过 HTTP 加载示例数据和贴图。
+
+## 探索七章
+
+左右拖动旋转，上下拖动倾斜，滚轮或双指缩放。云雾会随手势消散。左下角提供显示选项和视角重置。点选星体先看摘要，再次点选或打开解读可读详情。方向键切换章节，Esc 收起面板。音效默认关闭。系统的减少动态效果偏好可关闭过渡动画。
+
+| 章节 | 操作 |
+| --- | --- |
+| 本命星盘 | 点选十二星座与十颗星体，查看星座、整宫宫位、主星和相位。星体的大小和半径为示意，连到环上的点标明黄经。 |
+| 时间之轮 | 查看法达主限、副限、年度小限和交集。 |
+| 双星轨迹 | 选择福点或精神点，查看黄道释放的两层区间。 |
+| 记忆星图 | 按年份写下实际经历，记录符合、反例或未知。 |
+| 未来星象 | 选择十年内的年份，查看慢行星相位和逐年次限快照。 |
+| 人生主线 | 切换事业、财富、感情和家庭，查看各条主线的依据。 |
+| 命运之书 | 翻阅记录，导出 Markdown 或离线 HTML。 |
+
+七章可直接跳转。出生信息和记录只存在本次页面中。关页或刷新之前可在「探索档案」导出 JSON，之后用「恢复档案」载入。支持原 V0.8 的版本 1 档案。恢复会重新计算数据并按年份对应回顾记录。导出文件含个人信息，请妥善保管。
+
+## 计算与隐私
+
+- 本机版以 FastAPI 和 pyswisseph 计算。可在「探索向导」配置 GLM、Qwen、DeepSeek、OpenAI 或可信 HTTPS 服务。仅在主动授权并发起提问后传输模型请求。所选服务商可能收费和留存请求内容。密钥不进入导出档案。
+- 静态网页仅需托管 `web/` 下的文件，在非本机域名下使用 Web Worker 和随项目提供的 [Astronomy Engine 2.1.19](https://github.com/cosinekitty/astronomy) 计算。MIT 授权文本见 `web/vendor/astronomy.min.js`。本机纯静态调试可给 html 元素添加 `data-engine="browser"`。静态版使用内置解读，不采集 API 密钥。
+- 两个引擎采用热带黄道和整宫制。临界星座、行运相交日期可能有细微差异。黄道释放使用实验性的 360 日年和 30 日月。逐日行运扫描以 UTC 记录，可能遗漏相切。占星只作象征探索，不能预测人生事件。
+- 示例数据来自虚构输入，用本机计算模块生成。程序使用 SVG、CSS 透视、Canvas 和原创星空与星体贴图，无运行时外部素材请求。保留了旧版 `experiments/nebula/` 实验。商业分发前请核对 Swiss Ephemeris 等依赖的授权。
+
+## 测试
+
+```powershell
+python -m unittest discover -s core/tests -v
+python -m unittest discover -s tests -v
+node --test tests/browser-study.cjs
+```
+
+最后一项需要 Node.js 18 或更新版本。它用同一组示例核对星体、时间周期和两套计算结果，并检查夏令时缺失和重复时间。

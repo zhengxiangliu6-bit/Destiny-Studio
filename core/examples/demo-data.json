@@ -1,0 +1,4557 @@
+{
+  "natal": {
+    "utc": "2000-01-01T12:00:00+00:00",
+    "ephemeris": "Moshier",
+    "zodiac": "tropical",
+    "sect": "day",
+    "asc": 11.373899604604901,
+    "mc": 279.61108780028457,
+    "placidus_cusps": [
+      11.373899604604901,
+      42.906647853573645,
+      71.96085379694814,
+      99.61108780028457,
+      128.04052166600195,
+      158.84942420283255,
+      191.3738996046049,
+      222.90664785357365,
+      251.96085379694813,
+      279.61108780028457,
+      308.04052166600195,
+      338.8494242028326
+    ],
+    "planets": {
+      "Sun": {
+        "longitude": 280.36891967534336,
+        "sign": "Capricorn",
+        "whole_sign_house": 10,
+        "dignity": []
+      },
+      "Moon": {
+        "longitude": 223.32377543840957,
+        "sign": "Scorpio",
+        "whole_sign_house": 8,
+        "dignity": [
+          "fall"
+        ]
+      },
+      "Mercury": {
+        "longitude": 271.8892750074874,
+        "sign": "Capricorn",
+        "whole_sign_house": 10,
+        "dignity": []
+      },
+      "Venus": {
+        "longitude": 241.5657983261687,
+        "sign": "Sagittarius",
+        "whole_sign_house": 9,
+        "dignity": []
+      },
+      "Mars": {
+        "longitude": 327.9633133185202,
+        "sign": "Aquarius",
+        "whole_sign_house": 11,
+        "dignity": []
+      },
+      "Jupiter": {
+        "longitude": 25.25303030942177,
+        "sign": "Aries",
+        "whole_sign_house": 1,
+        "dignity": []
+      },
+      "Saturn": {
+        "longitude": 40.39563895600193,
+        "sign": "Taurus",
+        "whole_sign_house": 2,
+        "dignity": []
+      },
+      "Uranus": {
+        "longitude": 314.8092231658263,
+        "sign": "Aquarius",
+        "whole_sign_house": 11,
+        "dignity": null
+      },
+      "Neptune": {
+        "longitude": 303.19298122364415,
+        "sign": "Aquarius",
+        "whole_sign_house": 11,
+        "dignity": null
+      },
+      "Pluto": {
+        "longitude": 251.45470884674097,
+        "sign": "Sagittarius",
+        "whole_sign_house": 9,
+        "dignity": null
+      }
+    },
+    "fortune": 314.3287553676711,
+    "spirit": 68.41904384153872
+  },
+  "cycles": {
+    "firdaria": [
+      {
+        "lord": "Sun",
+        "start": "2000-01-01T12:00:00+00:00",
+        "end": "2010-01-01T12:00:00+00:00",
+        "subperiods": [
+          {
+            "lord": "Sun",
+            "start": "2000-01-01T12:00:00+00:00",
+            "end": "2001-06-06T08:34:17.142857+00:00"
+          },
+          {
+            "lord": "Venus",
+            "start": "2001-06-06T08:34:17.142857+00:00",
+            "end": "2002-11-10T05:08:34.285714+00:00"
+          },
+          {
+            "lord": "Mercury",
+            "start": "2002-11-10T05:08:34.285714+00:00",
+            "end": "2004-04-15T01:42:51.428571+00:00"
+          },
+          {
+            "lord": "Moon",
+            "start": "2004-04-15T01:42:51.428571+00:00",
+            "end": "2005-09-18T22:17:08.571429+00:00"
+          },
+          {
+            "lord": "Saturn",
+            "start": "2005-09-18T22:17:08.571429+00:00",
+            "end": "2007-02-22T18:51:25.714286+00:00"
+          },
+          {
+            "lord": "Jupiter",
+            "start": "2007-02-22T18:51:25.714286+00:00",
+            "end": "2008-07-28T15:25:42.857143+00:00"
+          },
+          {
+            "lord": "Mars",
+            "start": "2008-07-28T15:25:42.857143+00:00",
+            "end": "2010-01-01T12:00:00+00:00"
+          }
+        ]
+      },
+      {
+        "lord": "Venus",
+        "start": "2010-01-01T12:00:00+00:00",
+        "end": "2018-01-01T12:00:00+00:00",
+        "subperiods": [
+          {
+            "lord": "Venus",
+            "start": "2010-01-01T12:00:00+00:00",
+            "end": "2011-02-22T22:17:08.571429+00:00"
+          },
+          {
+            "lord": "Mercury",
+            "start": "2011-02-22T22:17:08.571429+00:00",
+            "end": "2012-04-15T08:34:17.142857+00:00"
+          },
+          {
+            "lord": "Moon",
+            "start": "2012-04-15T08:34:17.142857+00:00",
+            "end": "2013-06-06T18:51:25.714286+00:00"
+          },
+          {
+            "lord": "Saturn",
+            "start": "2013-06-06T18:51:25.714286+00:00",
+            "end": "2014-07-29T05:08:34.285714+00:00"
+          },
+          {
+            "lord": "Jupiter",
+            "start": "2014-07-29T05:08:34.285714+00:00",
+            "end": "2015-09-19T15:25:42.857143+00:00"
+          },
+          {
+            "lord": "Mars",
+            "start": "2015-09-19T15:25:42.857143+00:00",
+            "end": "2016-11-10T01:42:51.428571+00:00"
+          },
+          {
+            "lord": "Sun",
+            "start": "2016-11-10T01:42:51.428571+00:00",
+            "end": "2018-01-01T12:00:00+00:00"
+          }
+        ]
+      },
+      {
+        "lord": "Mercury",
+        "start": "2018-01-01T12:00:00+00:00",
+        "end": "2031-01-01T12:00:00+00:00",
+        "subperiods": [
+          {
+            "lord": "Mercury",
+            "start": "2018-01-01T12:00:00+00:00",
+            "end": "2019-11-10T18:51:25.714286+00:00"
+          },
+          {
+            "lord": "Moon",
+            "start": "2019-11-10T18:51:25.714286+00:00",
+            "end": "2021-09-19T01:42:51.428571+00:00"
+          },
+          {
+            "lord": "Saturn",
+            "start": "2021-09-19T01:42:51.428571+00:00",
+            "end": "2023-07-29T08:34:17.142857+00:00"
+          },
+          {
+            "lord": "Jupiter",
+            "start": "2023-07-29T08:34:17.142857+00:00",
+            "end": "2025-06-06T15:25:42.857143+00:00"
+          },
+          {
+            "lord": "Mars",
+            "start": "2025-06-06T15:25:42.857143+00:00",
+            "end": "2027-04-15T22:17:08.571429+00:00"
+          },
+          {
+            "lord": "Sun",
+            "start": "2027-04-15T22:17:08.571429+00:00",
+            "end": "2029-02-22T05:08:34.285714+00:00"
+          },
+          {
+            "lord": "Venus",
+            "start": "2029-02-22T05:08:34.285714+00:00",
+            "end": "2031-01-01T12:00:00+00:00"
+          }
+        ]
+      },
+      {
+        "lord": "Moon",
+        "start": "2031-01-01T12:00:00+00:00",
+        "end": "2040-01-01T12:00:00+00:00",
+        "subperiods": [
+          {
+            "lord": "Moon",
+            "start": "2031-01-01T12:00:00+00:00",
+            "end": "2032-04-15T01:42:51.428571+00:00"
+          },
+          {
+            "lord": "Saturn",
+            "start": "2032-04-15T01:42:51.428571+00:00",
+            "end": "2033-07-28T15:25:42.857143+00:00"
+          },
+          {
+            "lord": "Jupiter",
+            "start": "2033-07-28T15:25:42.857143+00:00",
+            "end": "2034-11-10T05:08:34.285714+00:00"
+          },
+          {
+            "lord": "Mars",
+            "start": "2034-11-10T05:08:34.285714+00:00",
+            "end": "2036-02-22T18:51:25.714286+00:00"
+          },
+          {
+            "lord": "Sun",
+            "start": "2036-02-22T18:51:25.714286+00:00",
+            "end": "2037-06-06T08:34:17.142857+00:00"
+          },
+          {
+            "lord": "Venus",
+            "start": "2037-06-06T08:34:17.142857+00:00",
+            "end": "2038-09-18T22:17:08.571429+00:00"
+          },
+          {
+            "lord": "Mercury",
+            "start": "2038-09-18T22:17:08.571429+00:00",
+            "end": "2040-01-01T12:00:00+00:00"
+          }
+        ]
+      },
+      {
+        "lord": "Saturn",
+        "start": "2040-01-01T12:00:00+00:00",
+        "end": "2051-01-01T12:00:00+00:00",
+        "subperiods": [
+          {
+            "lord": "Saturn",
+            "start": "2040-01-01T12:00:00+00:00",
+            "end": "2041-07-28T12:00:00+00:00"
+          },
+          {
+            "lord": "Jupiter",
+            "start": "2041-07-28T12:00:00+00:00",
+            "end": "2043-02-22T12:00:00+00:00"
+          },
+          {
+            "lord": "Mars",
+            "start": "2043-02-22T12:00:00+00:00",
+            "end": "2044-09-18T12:00:00+00:00"
+          },
+          {
+            "lord": "Sun",
+            "start": "2044-09-18T12:00:00+00:00",
+            "end": "2046-04-15T12:00:00+00:00"
+          },
+          {
+            "lord": "Venus",
+            "start": "2046-04-15T12:00:00+00:00",
+            "end": "2047-11-10T12:00:00+00:00"
+          },
+          {
+            "lord": "Mercury",
+            "start": "2047-11-10T12:00:00+00:00",
+            "end": "2049-06-06T12:00:00+00:00"
+          },
+          {
+            "lord": "Moon",
+            "start": "2049-06-06T12:00:00+00:00",
+            "end": "2051-01-01T12:00:00+00:00"
+          }
+        ]
+      },
+      {
+        "lord": "Jupiter",
+        "start": "2051-01-01T12:00:00+00:00",
+        "end": "2063-01-01T12:00:00+00:00",
+        "subperiods": [
+          {
+            "lord": "Jupiter",
+            "start": "2051-01-01T12:00:00+00:00",
+            "end": "2052-09-18T15:25:42.857143+00:00"
+          },
+          {
+            "lord": "Mars",
+            "start": "2052-09-18T15:25:42.857143+00:00",
+            "end": "2054-06-06T18:51:25.714286+00:00"
+          },
+          {
+            "lord": "Sun",
+            "start": "2054-06-06T18:51:25.714286+00:00",
+            "end": "2056-02-22T22:17:08.571429+00:00"
+          },
+          {
+            "lord": "Venus",
+            "start": "2056-02-22T22:17:08.571429+00:00",
+            "end": "2057-11-10T01:42:51.428571+00:00"
+          },
+          {
+            "lord": "Mercury",
+            "start": "2057-11-10T01:42:51.428571+00:00",
+            "end": "2059-07-29T05:08:34.285714+00:00"
+          },
+          {
+            "lord": "Moon",
+            "start": "2059-07-29T05:08:34.285714+00:00",
+            "end": "2061-04-15T08:34:17.142857+00:00"
+          },
+          {
+            "lord": "Saturn",
+            "start": "2061-04-15T08:34:17.142857+00:00",
+            "end": "2063-01-01T12:00:00+00:00"
+          }
+        ]
+      },
+      {
+        "lord": "Mars",
+        "start": "2063-01-01T12:00:00+00:00",
+        "end": "2070-01-01T12:00:00+00:00",
+        "subperiods": [
+          {
+            "lord": "Mars",
+            "start": "2063-01-01T12:00:00+00:00",
+            "end": "2064-01-01T18:51:25.714286+00:00"
+          },
+          {
+            "lord": "Sun",
+            "start": "2064-01-01T18:51:25.714286+00:00",
+            "end": "2065-01-01T01:42:51.428571+00:00"
+          },
+          {
+            "lord": "Venus",
+            "start": "2065-01-01T01:42:51.428571+00:00",
+            "end": "2066-01-01T08:34:17.142857+00:00"
+          },
+          {
+            "lord": "Mercury",
+            "start": "2066-01-01T08:34:17.142857+00:00",
+            "end": "2067-01-01T15:25:42.857143+00:00"
+          },
+          {
+            "lord": "Moon",
+            "start": "2067-01-01T15:25:42.857143+00:00",
+            "end": "2068-01-01T22:17:08.571429+00:00"
+          },
+          {
+            "lord": "Saturn",
+            "start": "2068-01-01T22:17:08.571429+00:00",
+            "end": "2069-01-01T05:08:34.285714+00:00"
+          },
+          {
+            "lord": "Jupiter",
+            "start": "2069-01-01T05:08:34.285714+00:00",
+            "end": "2070-01-01T12:00:00+00:00"
+          }
+        ]
+      },
+      {
+        "lord": "North Node",
+        "start": "2070-01-01T12:00:00+00:00",
+        "end": "2073-01-01T12:00:00+00:00"
+      },
+      {
+        "lord": "South Node",
+        "start": "2073-01-01T12:00:00+00:00",
+        "end": "2075-01-01T12:00:00+00:00"
+      }
+    ],
+    "profections": [
+      {
+        "age": 0,
+        "start": "2000-01-01T12:00:00+00:00",
+        "house": 1,
+        "sign": "Aries",
+        "lord": "Mars"
+      },
+      {
+        "age": 1,
+        "start": "2001-01-01T12:00:00+00:00",
+        "house": 2,
+        "sign": "Taurus",
+        "lord": "Venus"
+      },
+      {
+        "age": 2,
+        "start": "2002-01-01T12:00:00+00:00",
+        "house": 3,
+        "sign": "Gemini",
+        "lord": "Mercury"
+      },
+      {
+        "age": 3,
+        "start": "2003-01-01T12:00:00+00:00",
+        "house": 4,
+        "sign": "Cancer",
+        "lord": "Moon"
+      },
+      {
+        "age": 4,
+        "start": "2004-01-01T12:00:00+00:00",
+        "house": 5,
+        "sign": "Leo",
+        "lord": "Sun"
+      },
+      {
+        "age": 5,
+        "start": "2005-01-01T12:00:00+00:00",
+        "house": 6,
+        "sign": "Virgo",
+        "lord": "Mercury"
+      },
+      {
+        "age": 6,
+        "start": "2006-01-01T12:00:00+00:00",
+        "house": 7,
+        "sign": "Libra",
+        "lord": "Venus"
+      },
+      {
+        "age": 7,
+        "start": "2007-01-01T12:00:00+00:00",
+        "house": 8,
+        "sign": "Scorpio",
+        "lord": "Mars"
+      },
+      {
+        "age": 8,
+        "start": "2008-01-01T12:00:00+00:00",
+        "house": 9,
+        "sign": "Sagittarius",
+        "lord": "Jupiter"
+      },
+      {
+        "age": 9,
+        "start": "2009-01-01T12:00:00+00:00",
+        "house": 10,
+        "sign": "Capricorn",
+        "lord": "Saturn"
+      },
+      {
+        "age": 10,
+        "start": "2010-01-01T12:00:00+00:00",
+        "house": 11,
+        "sign": "Aquarius",
+        "lord": "Saturn"
+      },
+      {
+        "age": 11,
+        "start": "2011-01-01T12:00:00+00:00",
+        "house": 12,
+        "sign": "Pisces",
+        "lord": "Jupiter"
+      },
+      {
+        "age": 12,
+        "start": "2012-01-01T12:00:00+00:00",
+        "house": 1,
+        "sign": "Aries",
+        "lord": "Mars"
+      },
+      {
+        "age": 13,
+        "start": "2013-01-01T12:00:00+00:00",
+        "house": 2,
+        "sign": "Taurus",
+        "lord": "Venus"
+      },
+      {
+        "age": 14,
+        "start": "2014-01-01T12:00:00+00:00",
+        "house": 3,
+        "sign": "Gemini",
+        "lord": "Mercury"
+      },
+      {
+        "age": 15,
+        "start": "2015-01-01T12:00:00+00:00",
+        "house": 4,
+        "sign": "Cancer",
+        "lord": "Moon"
+      },
+      {
+        "age": 16,
+        "start": "2016-01-01T12:00:00+00:00",
+        "house": 5,
+        "sign": "Leo",
+        "lord": "Sun"
+      },
+      {
+        "age": 17,
+        "start": "2017-01-01T12:00:00+00:00",
+        "house": 6,
+        "sign": "Virgo",
+        "lord": "Mercury"
+      },
+      {
+        "age": 18,
+        "start": "2018-01-01T12:00:00+00:00",
+        "house": 7,
+        "sign": "Libra",
+        "lord": "Venus"
+      },
+      {
+        "age": 19,
+        "start": "2019-01-01T12:00:00+00:00",
+        "house": 8,
+        "sign": "Scorpio",
+        "lord": "Mars"
+      },
+      {
+        "age": 20,
+        "start": "2020-01-01T12:00:00+00:00",
+        "house": 9,
+        "sign": "Sagittarius",
+        "lord": "Jupiter"
+      },
+      {
+        "age": 21,
+        "start": "2021-01-01T12:00:00+00:00",
+        "house": 10,
+        "sign": "Capricorn",
+        "lord": "Saturn"
+      },
+      {
+        "age": 22,
+        "start": "2022-01-01T12:00:00+00:00",
+        "house": 11,
+        "sign": "Aquarius",
+        "lord": "Saturn"
+      },
+      {
+        "age": 23,
+        "start": "2023-01-01T12:00:00+00:00",
+        "house": 12,
+        "sign": "Pisces",
+        "lord": "Jupiter"
+      },
+      {
+        "age": 24,
+        "start": "2024-01-01T12:00:00+00:00",
+        "house": 1,
+        "sign": "Aries",
+        "lord": "Mars"
+      },
+      {
+        "age": 25,
+        "start": "2025-01-01T12:00:00+00:00",
+        "house": 2,
+        "sign": "Taurus",
+        "lord": "Venus"
+      },
+      {
+        "age": 26,
+        "start": "2026-01-01T12:00:00+00:00",
+        "house": 3,
+        "sign": "Gemini",
+        "lord": "Mercury"
+      },
+      {
+        "age": 27,
+        "start": "2027-01-01T12:00:00+00:00",
+        "house": 4,
+        "sign": "Cancer",
+        "lord": "Moon"
+      },
+      {
+        "age": 28,
+        "start": "2028-01-01T12:00:00+00:00",
+        "house": 5,
+        "sign": "Leo",
+        "lord": "Sun"
+      },
+      {
+        "age": 29,
+        "start": "2029-01-01T12:00:00+00:00",
+        "house": 6,
+        "sign": "Virgo",
+        "lord": "Mercury"
+      },
+      {
+        "age": 30,
+        "start": "2030-01-01T12:00:00+00:00",
+        "house": 7,
+        "sign": "Libra",
+        "lord": "Venus"
+      },
+      {
+        "age": 31,
+        "start": "2031-01-01T12:00:00+00:00",
+        "house": 8,
+        "sign": "Scorpio",
+        "lord": "Mars"
+      },
+      {
+        "age": 32,
+        "start": "2032-01-01T12:00:00+00:00",
+        "house": 9,
+        "sign": "Sagittarius",
+        "lord": "Jupiter"
+      },
+      {
+        "age": 33,
+        "start": "2033-01-01T12:00:00+00:00",
+        "house": 10,
+        "sign": "Capricorn",
+        "lord": "Saturn"
+      },
+      {
+        "age": 34,
+        "start": "2034-01-01T12:00:00+00:00",
+        "house": 11,
+        "sign": "Aquarius",
+        "lord": "Saturn"
+      },
+      {
+        "age": 35,
+        "start": "2035-01-01T12:00:00+00:00",
+        "house": 12,
+        "sign": "Pisces",
+        "lord": "Jupiter"
+      },
+      {
+        "age": 36,
+        "start": "2036-01-01T12:00:00+00:00",
+        "house": 1,
+        "sign": "Aries",
+        "lord": "Mars"
+      },
+      {
+        "age": 37,
+        "start": "2037-01-01T12:00:00+00:00",
+        "house": 2,
+        "sign": "Taurus",
+        "lord": "Venus"
+      },
+      {
+        "age": 38,
+        "start": "2038-01-01T12:00:00+00:00",
+        "house": 3,
+        "sign": "Gemini",
+        "lord": "Mercury"
+      },
+      {
+        "age": 39,
+        "start": "2039-01-01T12:00:00+00:00",
+        "house": 4,
+        "sign": "Cancer",
+        "lord": "Moon"
+      },
+      {
+        "age": 40,
+        "start": "2040-01-01T12:00:00+00:00",
+        "house": 5,
+        "sign": "Leo",
+        "lord": "Sun"
+      },
+      {
+        "age": 41,
+        "start": "2041-01-01T12:00:00+00:00",
+        "house": 6,
+        "sign": "Virgo",
+        "lord": "Mercury"
+      },
+      {
+        "age": 42,
+        "start": "2042-01-01T12:00:00+00:00",
+        "house": 7,
+        "sign": "Libra",
+        "lord": "Venus"
+      },
+      {
+        "age": 43,
+        "start": "2043-01-01T12:00:00+00:00",
+        "house": 8,
+        "sign": "Scorpio",
+        "lord": "Mars"
+      },
+      {
+        "age": 44,
+        "start": "2044-01-01T12:00:00+00:00",
+        "house": 9,
+        "sign": "Sagittarius",
+        "lord": "Jupiter"
+      },
+      {
+        "age": 45,
+        "start": "2045-01-01T12:00:00+00:00",
+        "house": 10,
+        "sign": "Capricorn",
+        "lord": "Saturn"
+      },
+      {
+        "age": 46,
+        "start": "2046-01-01T12:00:00+00:00",
+        "house": 11,
+        "sign": "Aquarius",
+        "lord": "Saturn"
+      },
+      {
+        "age": 47,
+        "start": "2047-01-01T12:00:00+00:00",
+        "house": 12,
+        "sign": "Pisces",
+        "lord": "Jupiter"
+      },
+      {
+        "age": 48,
+        "start": "2048-01-01T12:00:00+00:00",
+        "house": 1,
+        "sign": "Aries",
+        "lord": "Mars"
+      },
+      {
+        "age": 49,
+        "start": "2049-01-01T12:00:00+00:00",
+        "house": 2,
+        "sign": "Taurus",
+        "lord": "Venus"
+      },
+      {
+        "age": 50,
+        "start": "2050-01-01T12:00:00+00:00",
+        "house": 3,
+        "sign": "Gemini",
+        "lord": "Mercury"
+      },
+      {
+        "age": 51,
+        "start": "2051-01-01T12:00:00+00:00",
+        "house": 4,
+        "sign": "Cancer",
+        "lord": "Moon"
+      },
+      {
+        "age": 52,
+        "start": "2052-01-01T12:00:00+00:00",
+        "house": 5,
+        "sign": "Leo",
+        "lord": "Sun"
+      },
+      {
+        "age": 53,
+        "start": "2053-01-01T12:00:00+00:00",
+        "house": 6,
+        "sign": "Virgo",
+        "lord": "Mercury"
+      },
+      {
+        "age": 54,
+        "start": "2054-01-01T12:00:00+00:00",
+        "house": 7,
+        "sign": "Libra",
+        "lord": "Venus"
+      },
+      {
+        "age": 55,
+        "start": "2055-01-01T12:00:00+00:00",
+        "house": 8,
+        "sign": "Scorpio",
+        "lord": "Mars"
+      },
+      {
+        "age": 56,
+        "start": "2056-01-01T12:00:00+00:00",
+        "house": 9,
+        "sign": "Sagittarius",
+        "lord": "Jupiter"
+      },
+      {
+        "age": 57,
+        "start": "2057-01-01T12:00:00+00:00",
+        "house": 10,
+        "sign": "Capricorn",
+        "lord": "Saturn"
+      },
+      {
+        "age": 58,
+        "start": "2058-01-01T12:00:00+00:00",
+        "house": 11,
+        "sign": "Aquarius",
+        "lord": "Saturn"
+      },
+      {
+        "age": 59,
+        "start": "2059-01-01T12:00:00+00:00",
+        "house": 12,
+        "sign": "Pisces",
+        "lord": "Jupiter"
+      },
+      {
+        "age": 60,
+        "start": "2060-01-01T12:00:00+00:00",
+        "house": 1,
+        "sign": "Aries",
+        "lord": "Mars"
+      },
+      {
+        "age": 61,
+        "start": "2061-01-01T12:00:00+00:00",
+        "house": 2,
+        "sign": "Taurus",
+        "lord": "Venus"
+      },
+      {
+        "age": 62,
+        "start": "2062-01-01T12:00:00+00:00",
+        "house": 3,
+        "sign": "Gemini",
+        "lord": "Mercury"
+      },
+      {
+        "age": 63,
+        "start": "2063-01-01T12:00:00+00:00",
+        "house": 4,
+        "sign": "Cancer",
+        "lord": "Moon"
+      },
+      {
+        "age": 64,
+        "start": "2064-01-01T12:00:00+00:00",
+        "house": 5,
+        "sign": "Leo",
+        "lord": "Sun"
+      },
+      {
+        "age": 65,
+        "start": "2065-01-01T12:00:00+00:00",
+        "house": 6,
+        "sign": "Virgo",
+        "lord": "Mercury"
+      },
+      {
+        "age": 66,
+        "start": "2066-01-01T12:00:00+00:00",
+        "house": 7,
+        "sign": "Libra",
+        "lord": "Venus"
+      },
+      {
+        "age": 67,
+        "start": "2067-01-01T12:00:00+00:00",
+        "house": 8,
+        "sign": "Scorpio",
+        "lord": "Mars"
+      },
+      {
+        "age": 68,
+        "start": "2068-01-01T12:00:00+00:00",
+        "house": 9,
+        "sign": "Sagittarius",
+        "lord": "Jupiter"
+      },
+      {
+        "age": 69,
+        "start": "2069-01-01T12:00:00+00:00",
+        "house": 10,
+        "sign": "Capricorn",
+        "lord": "Saturn"
+      },
+      {
+        "age": 70,
+        "start": "2070-01-01T12:00:00+00:00",
+        "house": 11,
+        "sign": "Aquarius",
+        "lord": "Saturn"
+      },
+      {
+        "age": 71,
+        "start": "2071-01-01T12:00:00+00:00",
+        "house": 12,
+        "sign": "Pisces",
+        "lord": "Jupiter"
+      },
+      {
+        "age": 72,
+        "start": "2072-01-01T12:00:00+00:00",
+        "house": 1,
+        "sign": "Aries",
+        "lord": "Mars"
+      },
+      {
+        "age": 73,
+        "start": "2073-01-01T12:00:00+00:00",
+        "house": 2,
+        "sign": "Taurus",
+        "lord": "Venus"
+      },
+      {
+        "age": 74,
+        "start": "2074-01-01T12:00:00+00:00",
+        "house": 3,
+        "sign": "Gemini",
+        "lord": "Mercury"
+      },
+      {
+        "age": 75,
+        "start": "2075-01-01T12:00:00+00:00",
+        "house": 4,
+        "sign": "Cancer",
+        "lord": "Moon"
+      }
+    ],
+    "zr_l1": {
+      "fortune": [
+        {
+          "sign": "Aquarius",
+          "start": "2000-01-01T12:00:00+00:00",
+          "end": "2029-07-27T12:00:00+00:00"
+        },
+        {
+          "sign": "Pisces",
+          "start": "2029-07-27T12:00:00+00:00",
+          "end": "2041-05-25T12:00:00+00:00"
+        },
+        {
+          "sign": "Aries",
+          "start": "2041-05-25T12:00:00+00:00",
+          "end": "2056-03-07T12:00:00+00:00"
+        },
+        {
+          "sign": "Taurus",
+          "start": "2056-03-07T12:00:00+00:00",
+          "end": "2064-01-25T12:00:00+00:00"
+        },
+        {
+          "sign": "Gemini",
+          "start": "2064-01-25T12:00:00+00:00",
+          "end": "2083-10-12T12:00:00+00:00"
+        },
+        {
+          "sign": "Cancer",
+          "start": "2083-10-12T12:00:00+00:00",
+          "end": "2108-06-03T12:00:00+00:00"
+        },
+        {
+          "sign": "Leo",
+          "start": "2108-06-03T12:00:00+00:00",
+          "end": "2127-02-24T12:00:00+00:00"
+        },
+        {
+          "sign": "Virgo",
+          "start": "2127-02-24T12:00:00+00:00",
+          "end": "2146-11-11T12:00:00+00:00"
+        },
+        {
+          "sign": "Libra",
+          "start": "2146-11-11T12:00:00+00:00",
+          "end": "2154-09-30T12:00:00+00:00"
+        },
+        {
+          "sign": "Scorpio",
+          "start": "2154-09-30T12:00:00+00:00",
+          "end": "2169-07-13T12:00:00+00:00"
+        },
+        {
+          "sign": "Sagittarius",
+          "start": "2169-07-13T12:00:00+00:00",
+          "end": "2181-05-11T12:00:00+00:00"
+        },
+        {
+          "sign": "Capricorn",
+          "start": "2181-05-11T12:00:00+00:00",
+          "end": "2207-12-22T12:00:00+00:00"
+        }
+      ],
+      "spirit": [
+        {
+          "sign": "Gemini",
+          "start": "2000-01-01T12:00:00+00:00",
+          "end": "2019-09-18T12:00:00+00:00"
+        },
+        {
+          "sign": "Cancer",
+          "start": "2019-09-18T12:00:00+00:00",
+          "end": "2044-05-09T12:00:00+00:00"
+        },
+        {
+          "sign": "Leo",
+          "start": "2044-05-09T12:00:00+00:00",
+          "end": "2063-01-30T12:00:00+00:00"
+        },
+        {
+          "sign": "Virgo",
+          "start": "2063-01-30T12:00:00+00:00",
+          "end": "2082-10-17T12:00:00+00:00"
+        },
+        {
+          "sign": "Libra",
+          "start": "2082-10-17T12:00:00+00:00",
+          "end": "2090-09-05T12:00:00+00:00"
+        },
+        {
+          "sign": "Scorpio",
+          "start": "2090-09-05T12:00:00+00:00",
+          "end": "2105-06-19T12:00:00+00:00"
+        },
+        {
+          "sign": "Sagittarius",
+          "start": "2105-06-19T12:00:00+00:00",
+          "end": "2117-04-17T12:00:00+00:00"
+        },
+        {
+          "sign": "Capricorn",
+          "start": "2117-04-17T12:00:00+00:00",
+          "end": "2143-11-27T12:00:00+00:00"
+        },
+        {
+          "sign": "Aquarius",
+          "start": "2143-11-27T12:00:00+00:00",
+          "end": "2173-06-22T12:00:00+00:00"
+        },
+        {
+          "sign": "Pisces",
+          "start": "2173-06-22T12:00:00+00:00",
+          "end": "2185-04-20T12:00:00+00:00"
+        },
+        {
+          "sign": "Aries",
+          "start": "2185-04-20T12:00:00+00:00",
+          "end": "2200-02-01T12:00:00+00:00"
+        },
+        {
+          "sign": "Taurus",
+          "start": "2200-02-01T12:00:00+00:00",
+          "end": "2207-12-22T12:00:00+00:00"
+        }
+      ]
+    },
+    "zr_l2": {
+      "fortune": [
+        {
+          "parent": "Aquarius",
+          "sign": "Aquarius",
+          "start": "2000-01-01T12:00:00+00:00",
+          "end": "2002-06-19T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Pisces",
+          "start": "2002-06-19T12:00:00+00:00",
+          "end": "2003-06-14T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Aries",
+          "start": "2003-06-14T12:00:00+00:00",
+          "end": "2004-09-06T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Taurus",
+          "start": "2004-09-06T12:00:00+00:00",
+          "end": "2005-05-04T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Gemini",
+          "start": "2005-05-04T12:00:00+00:00",
+          "end": "2006-12-25T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Cancer",
+          "start": "2006-12-25T12:00:00+00:00",
+          "end": "2009-01-13T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Leo",
+          "start": "2009-01-13T12:00:00+00:00",
+          "end": "2010-08-06T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Virgo",
+          "start": "2010-08-06T12:00:00+00:00",
+          "end": "2012-03-28T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Libra",
+          "start": "2012-03-28T12:00:00+00:00",
+          "end": "2012-11-23T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Scorpio",
+          "start": "2012-11-23T12:00:00+00:00",
+          "end": "2014-02-16T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Sagittarius",
+          "start": "2014-02-16T12:00:00+00:00",
+          "end": "2015-02-11T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Capricorn",
+          "start": "2015-02-11T12:00:00+00:00",
+          "end": "2017-05-01T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Leo",
+          "start": "2017-05-01T12:00:00+00:00",
+          "end": "2018-11-22T12:00:00+00:00",
+          "loosening": true
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Virgo",
+          "start": "2018-11-22T12:00:00+00:00",
+          "end": "2020-07-14T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Libra",
+          "start": "2020-07-14T12:00:00+00:00",
+          "end": "2021-03-11T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Scorpio",
+          "start": "2021-03-11T12:00:00+00:00",
+          "end": "2022-06-04T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Sagittarius",
+          "start": "2022-06-04T12:00:00+00:00",
+          "end": "2023-05-30T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Capricorn",
+          "start": "2023-05-30T12:00:00+00:00",
+          "end": "2025-08-17T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Aquarius",
+          "start": "2025-08-17T12:00:00+00:00",
+          "end": "2028-02-03T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Pisces",
+          "start": "2028-02-03T12:00:00+00:00",
+          "end": "2029-01-28T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Aries",
+          "start": "2029-01-28T12:00:00+00:00",
+          "end": "2029-07-27T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Pisces",
+          "sign": "Pisces",
+          "start": "2029-07-27T12:00:00+00:00",
+          "end": "2030-07-22T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Pisces",
+          "sign": "Aries",
+          "start": "2030-07-22T12:00:00+00:00",
+          "end": "2031-10-15T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Pisces",
+          "sign": "Taurus",
+          "start": "2031-10-15T12:00:00+00:00",
+          "end": "2032-06-11T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Pisces",
+          "sign": "Gemini",
+          "start": "2032-06-11T12:00:00+00:00",
+          "end": "2034-02-01T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Pisces",
+          "sign": "Cancer",
+          "start": "2034-02-01T12:00:00+00:00",
+          "end": "2036-02-21T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Pisces",
+          "sign": "Leo",
+          "start": "2036-02-21T12:00:00+00:00",
+          "end": "2037-09-13T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Pisces",
+          "sign": "Virgo",
+          "start": "2037-09-13T12:00:00+00:00",
+          "end": "2039-05-06T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Pisces",
+          "sign": "Libra",
+          "start": "2039-05-06T12:00:00+00:00",
+          "end": "2040-01-01T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Pisces",
+          "sign": "Scorpio",
+          "start": "2040-01-01T12:00:00+00:00",
+          "end": "2041-03-26T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Pisces",
+          "sign": "Sagittarius",
+          "start": "2041-03-26T12:00:00+00:00",
+          "end": "2041-05-25T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aries",
+          "sign": "Aries",
+          "start": "2041-05-25T12:00:00+00:00",
+          "end": "2042-08-18T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aries",
+          "sign": "Taurus",
+          "start": "2042-08-18T12:00:00+00:00",
+          "end": "2043-04-15T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aries",
+          "sign": "Gemini",
+          "start": "2043-04-15T12:00:00+00:00",
+          "end": "2044-12-05T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aries",
+          "sign": "Cancer",
+          "start": "2044-12-05T12:00:00+00:00",
+          "end": "2046-12-25T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aries",
+          "sign": "Leo",
+          "start": "2046-12-25T12:00:00+00:00",
+          "end": "2048-07-17T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aries",
+          "sign": "Virgo",
+          "start": "2048-07-17T12:00:00+00:00",
+          "end": "2050-03-09T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aries",
+          "sign": "Libra",
+          "start": "2050-03-09T12:00:00+00:00",
+          "end": "2050-11-04T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aries",
+          "sign": "Scorpio",
+          "start": "2050-11-04T12:00:00+00:00",
+          "end": "2052-01-28T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aries",
+          "sign": "Sagittarius",
+          "start": "2052-01-28T12:00:00+00:00",
+          "end": "2053-01-22T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aries",
+          "sign": "Capricorn",
+          "start": "2053-01-22T12:00:00+00:00",
+          "end": "2055-04-12T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aries",
+          "sign": "Aquarius",
+          "start": "2055-04-12T12:00:00+00:00",
+          "end": "2056-03-07T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Taurus",
+          "sign": "Taurus",
+          "start": "2056-03-07T12:00:00+00:00",
+          "end": "2056-11-02T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Taurus",
+          "sign": "Gemini",
+          "start": "2056-11-02T12:00:00+00:00",
+          "end": "2058-06-25T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Taurus",
+          "sign": "Cancer",
+          "start": "2058-06-25T12:00:00+00:00",
+          "end": "2060-07-14T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Taurus",
+          "sign": "Leo",
+          "start": "2060-07-14T12:00:00+00:00",
+          "end": "2062-02-04T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Taurus",
+          "sign": "Virgo",
+          "start": "2062-02-04T12:00:00+00:00",
+          "end": "2063-09-27T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Taurus",
+          "sign": "Libra",
+          "start": "2063-09-27T12:00:00+00:00",
+          "end": "2064-01-25T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Gemini",
+          "start": "2064-01-25T12:00:00+00:00",
+          "end": "2065-09-16T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Cancer",
+          "start": "2065-09-16T12:00:00+00:00",
+          "end": "2067-10-06T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Leo",
+          "start": "2067-10-06T12:00:00+00:00",
+          "end": "2069-04-28T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Virgo",
+          "start": "2069-04-28T12:00:00+00:00",
+          "end": "2070-12-19T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Libra",
+          "start": "2070-12-19T12:00:00+00:00",
+          "end": "2071-08-16T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Scorpio",
+          "start": "2071-08-16T12:00:00+00:00",
+          "end": "2072-11-08T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Sagittarius",
+          "start": "2072-11-08T12:00:00+00:00",
+          "end": "2073-11-03T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Capricorn",
+          "start": "2073-11-03T12:00:00+00:00",
+          "end": "2076-01-22T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Aquarius",
+          "start": "2076-01-22T12:00:00+00:00",
+          "end": "2078-07-10T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Pisces",
+          "start": "2078-07-10T12:00:00+00:00",
+          "end": "2079-07-05T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Aries",
+          "start": "2079-07-05T12:00:00+00:00",
+          "end": "2080-09-27T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Taurus",
+          "start": "2080-09-27T12:00:00+00:00",
+          "end": "2081-05-25T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Sagittarius",
+          "start": "2081-05-25T12:00:00+00:00",
+          "end": "2082-05-20T12:00:00+00:00",
+          "loosening": true
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Capricorn",
+          "start": "2082-05-20T12:00:00+00:00",
+          "end": "2083-10-12T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Cancer",
+          "start": "2083-10-12T12:00:00+00:00",
+          "end": "2085-10-31T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Leo",
+          "start": "2085-10-31T12:00:00+00:00",
+          "end": "2087-05-24T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Virgo",
+          "start": "2087-05-24T12:00:00+00:00",
+          "end": "2089-01-13T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Libra",
+          "start": "2089-01-13T12:00:00+00:00",
+          "end": "2089-09-10T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Scorpio",
+          "start": "2089-09-10T12:00:00+00:00",
+          "end": "2090-12-04T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Sagittarius",
+          "start": "2090-12-04T12:00:00+00:00",
+          "end": "2091-11-29T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Capricorn",
+          "start": "2091-11-29T12:00:00+00:00",
+          "end": "2094-02-16T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Aquarius",
+          "start": "2094-02-16T12:00:00+00:00",
+          "end": "2096-08-04T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Pisces",
+          "start": "2096-08-04T12:00:00+00:00",
+          "end": "2097-07-30T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Aries",
+          "start": "2097-07-30T12:00:00+00:00",
+          "end": "2098-10-23T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Taurus",
+          "start": "2098-10-23T12:00:00+00:00",
+          "end": "2099-06-20T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Gemini",
+          "start": "2099-06-20T12:00:00+00:00",
+          "end": "2101-02-10T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Capricorn",
+          "start": "2101-02-10T12:00:00+00:00",
+          "end": "2103-05-01T12:00:00+00:00",
+          "loosening": true
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Aquarius",
+          "start": "2103-05-01T12:00:00+00:00",
+          "end": "2105-10-17T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Pisces",
+          "start": "2105-10-17T12:00:00+00:00",
+          "end": "2106-10-12T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Aries",
+          "start": "2106-10-12T12:00:00+00:00",
+          "end": "2108-01-05T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Taurus",
+          "start": "2108-01-05T12:00:00+00:00",
+          "end": "2108-06-03T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Leo",
+          "start": "2108-06-03T12:00:00+00:00",
+          "end": "2109-12-25T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Virgo",
+          "start": "2109-12-25T12:00:00+00:00",
+          "end": "2111-08-17T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Libra",
+          "start": "2111-08-17T12:00:00+00:00",
+          "end": "2112-04-13T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Scorpio",
+          "start": "2112-04-13T12:00:00+00:00",
+          "end": "2113-07-07T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Sagittarius",
+          "start": "2113-07-07T12:00:00+00:00",
+          "end": "2114-07-02T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Capricorn",
+          "start": "2114-07-02T12:00:00+00:00",
+          "end": "2116-09-19T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Aquarius",
+          "start": "2116-09-19T12:00:00+00:00",
+          "end": "2119-03-08T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Pisces",
+          "start": "2119-03-08T12:00:00+00:00",
+          "end": "2120-03-02T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Aries",
+          "start": "2120-03-02T12:00:00+00:00",
+          "end": "2121-05-26T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Taurus",
+          "start": "2121-05-26T12:00:00+00:00",
+          "end": "2122-01-21T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Gemini",
+          "start": "2122-01-21T12:00:00+00:00",
+          "end": "2123-09-13T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Cancer",
+          "start": "2123-09-13T12:00:00+00:00",
+          "end": "2125-10-02T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Aquarius",
+          "start": "2125-10-02T12:00:00+00:00",
+          "end": "2127-02-24T12:00:00+00:00",
+          "loosening": true
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Virgo",
+          "start": "2127-02-24T12:00:00+00:00",
+          "end": "2128-10-16T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Libra",
+          "start": "2128-10-16T12:00:00+00:00",
+          "end": "2129-06-13T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Scorpio",
+          "start": "2129-06-13T12:00:00+00:00",
+          "end": "2130-09-06T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Sagittarius",
+          "start": "2130-09-06T12:00:00+00:00",
+          "end": "2131-09-01T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Capricorn",
+          "start": "2131-09-01T12:00:00+00:00",
+          "end": "2133-11-19T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Aquarius",
+          "start": "2133-11-19T12:00:00+00:00",
+          "end": "2136-05-07T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Pisces",
+          "start": "2136-05-07T12:00:00+00:00",
+          "end": "2137-05-02T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Aries",
+          "start": "2137-05-02T12:00:00+00:00",
+          "end": "2138-07-26T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Taurus",
+          "start": "2138-07-26T12:00:00+00:00",
+          "end": "2139-03-23T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Gemini",
+          "start": "2139-03-23T12:00:00+00:00",
+          "end": "2140-11-12T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Cancer",
+          "start": "2140-11-12T12:00:00+00:00",
+          "end": "2142-12-02T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Leo",
+          "start": "2142-12-02T12:00:00+00:00",
+          "end": "2144-06-24T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Pisces",
+          "start": "2144-06-24T12:00:00+00:00",
+          "end": "2145-06-19T12:00:00+00:00",
+          "loosening": true
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Aries",
+          "start": "2145-06-19T12:00:00+00:00",
+          "end": "2146-09-12T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Taurus",
+          "start": "2146-09-12T12:00:00+00:00",
+          "end": "2146-11-11T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Libra",
+          "sign": "Libra",
+          "start": "2146-11-11T12:00:00+00:00",
+          "end": "2147-07-09T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Libra",
+          "sign": "Scorpio",
+          "start": "2147-07-09T12:00:00+00:00",
+          "end": "2148-10-01T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Libra",
+          "sign": "Sagittarius",
+          "start": "2148-10-01T12:00:00+00:00",
+          "end": "2149-09-26T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Libra",
+          "sign": "Capricorn",
+          "start": "2149-09-26T12:00:00+00:00",
+          "end": "2151-12-15T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Libra",
+          "sign": "Aquarius",
+          "start": "2151-12-15T12:00:00+00:00",
+          "end": "2154-06-02T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Libra",
+          "sign": "Pisces",
+          "start": "2154-06-02T12:00:00+00:00",
+          "end": "2154-09-30T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Scorpio",
+          "sign": "Scorpio",
+          "start": "2154-09-30T12:00:00+00:00",
+          "end": "2155-12-24T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Scorpio",
+          "sign": "Sagittarius",
+          "start": "2155-12-24T12:00:00+00:00",
+          "end": "2156-12-18T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Scorpio",
+          "sign": "Capricorn",
+          "start": "2156-12-18T12:00:00+00:00",
+          "end": "2159-03-08T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Scorpio",
+          "sign": "Aquarius",
+          "start": "2159-03-08T12:00:00+00:00",
+          "end": "2161-08-24T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Scorpio",
+          "sign": "Pisces",
+          "start": "2161-08-24T12:00:00+00:00",
+          "end": "2162-08-19T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Scorpio",
+          "sign": "Aries",
+          "start": "2162-08-19T12:00:00+00:00",
+          "end": "2163-11-12T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Scorpio",
+          "sign": "Taurus",
+          "start": "2163-11-12T12:00:00+00:00",
+          "end": "2164-07-09T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Scorpio",
+          "sign": "Gemini",
+          "start": "2164-07-09T12:00:00+00:00",
+          "end": "2166-03-01T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Scorpio",
+          "sign": "Cancer",
+          "start": "2166-03-01T12:00:00+00:00",
+          "end": "2168-03-20T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Scorpio",
+          "sign": "Leo",
+          "start": "2168-03-20T12:00:00+00:00",
+          "end": "2169-07-13T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Sagittarius",
+          "sign": "Sagittarius",
+          "start": "2169-07-13T12:00:00+00:00",
+          "end": "2170-07-08T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Sagittarius",
+          "sign": "Capricorn",
+          "start": "2170-07-08T12:00:00+00:00",
+          "end": "2172-09-25T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Sagittarius",
+          "sign": "Aquarius",
+          "start": "2172-09-25T12:00:00+00:00",
+          "end": "2175-03-14T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Sagittarius",
+          "sign": "Pisces",
+          "start": "2175-03-14T12:00:00+00:00",
+          "end": "2176-03-08T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Sagittarius",
+          "sign": "Aries",
+          "start": "2176-03-08T12:00:00+00:00",
+          "end": "2177-06-01T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Sagittarius",
+          "sign": "Taurus",
+          "start": "2177-06-01T12:00:00+00:00",
+          "end": "2178-01-27T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Sagittarius",
+          "sign": "Gemini",
+          "start": "2178-01-27T12:00:00+00:00",
+          "end": "2179-09-19T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Sagittarius",
+          "sign": "Cancer",
+          "start": "2179-09-19T12:00:00+00:00",
+          "end": "2181-05-11T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Capricorn",
+          "start": "2181-05-11T12:00:00+00:00",
+          "end": "2183-07-30T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Aquarius",
+          "start": "2183-07-30T12:00:00+00:00",
+          "end": "2186-01-15T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Pisces",
+          "start": "2186-01-15T12:00:00+00:00",
+          "end": "2187-01-10T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Aries",
+          "start": "2187-01-10T12:00:00+00:00",
+          "end": "2188-04-04T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Taurus",
+          "start": "2188-04-04T12:00:00+00:00",
+          "end": "2188-11-30T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Gemini",
+          "start": "2188-11-30T12:00:00+00:00",
+          "end": "2190-07-23T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Cancer",
+          "start": "2190-07-23T12:00:00+00:00",
+          "end": "2192-08-11T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Leo",
+          "start": "2192-08-11T12:00:00+00:00",
+          "end": "2194-03-04T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Virgo",
+          "start": "2194-03-04T12:00:00+00:00",
+          "end": "2195-10-25T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Libra",
+          "start": "2195-10-25T12:00:00+00:00",
+          "end": "2196-06-21T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Scorpio",
+          "start": "2196-06-21T12:00:00+00:00",
+          "end": "2197-09-14T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Sagittarius",
+          "start": "2197-09-14T12:00:00+00:00",
+          "end": "2198-09-09T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Cancer",
+          "start": "2198-09-09T12:00:00+00:00",
+          "end": "2200-09-29T12:00:00+00:00",
+          "loosening": true
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Leo",
+          "start": "2200-09-29T12:00:00+00:00",
+          "end": "2202-04-22T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Virgo",
+          "start": "2202-04-22T12:00:00+00:00",
+          "end": "2203-12-13T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Libra",
+          "start": "2203-12-13T12:00:00+00:00",
+          "end": "2204-08-09T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Scorpio",
+          "start": "2204-08-09T12:00:00+00:00",
+          "end": "2205-11-02T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Sagittarius",
+          "start": "2205-11-02T12:00:00+00:00",
+          "end": "2206-10-28T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Capricorn",
+          "start": "2206-10-28T12:00:00+00:00",
+          "end": "2207-12-22T12:00:00+00:00",
+          "loosening": false
+        }
+      ],
+      "spirit": [
+        {
+          "parent": "Gemini",
+          "sign": "Gemini",
+          "start": "2000-01-01T12:00:00+00:00",
+          "end": "2001-08-23T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Cancer",
+          "start": "2001-08-23T12:00:00+00:00",
+          "end": "2003-09-12T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Leo",
+          "start": "2003-09-12T12:00:00+00:00",
+          "end": "2005-04-04T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Virgo",
+          "start": "2005-04-04T12:00:00+00:00",
+          "end": "2006-11-25T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Libra",
+          "start": "2006-11-25T12:00:00+00:00",
+          "end": "2007-07-23T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Scorpio",
+          "start": "2007-07-23T12:00:00+00:00",
+          "end": "2008-10-15T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Sagittarius",
+          "start": "2008-10-15T12:00:00+00:00",
+          "end": "2009-10-10T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Capricorn",
+          "start": "2009-10-10T12:00:00+00:00",
+          "end": "2011-12-29T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Aquarius",
+          "start": "2011-12-29T12:00:00+00:00",
+          "end": "2014-06-16T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Pisces",
+          "start": "2014-06-16T12:00:00+00:00",
+          "end": "2015-06-11T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Aries",
+          "start": "2015-06-11T12:00:00+00:00",
+          "end": "2016-09-03T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Taurus",
+          "start": "2016-09-03T12:00:00+00:00",
+          "end": "2017-05-01T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Sagittarius",
+          "start": "2017-05-01T12:00:00+00:00",
+          "end": "2018-04-26T12:00:00+00:00",
+          "loosening": true
+        },
+        {
+          "parent": "Gemini",
+          "sign": "Capricorn",
+          "start": "2018-04-26T12:00:00+00:00",
+          "end": "2019-09-18T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Cancer",
+          "start": "2019-09-18T12:00:00+00:00",
+          "end": "2021-10-07T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Leo",
+          "start": "2021-10-07T12:00:00+00:00",
+          "end": "2023-04-30T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Virgo",
+          "start": "2023-04-30T12:00:00+00:00",
+          "end": "2024-12-20T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Libra",
+          "start": "2024-12-20T12:00:00+00:00",
+          "end": "2025-08-17T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Scorpio",
+          "start": "2025-08-17T12:00:00+00:00",
+          "end": "2026-11-10T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Sagittarius",
+          "start": "2026-11-10T12:00:00+00:00",
+          "end": "2027-11-05T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Capricorn",
+          "start": "2027-11-05T12:00:00+00:00",
+          "end": "2030-01-23T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Aquarius",
+          "start": "2030-01-23T12:00:00+00:00",
+          "end": "2032-07-11T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Pisces",
+          "start": "2032-07-11T12:00:00+00:00",
+          "end": "2033-07-06T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Aries",
+          "start": "2033-07-06T12:00:00+00:00",
+          "end": "2034-09-29T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Taurus",
+          "start": "2034-09-29T12:00:00+00:00",
+          "end": "2035-05-27T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Gemini",
+          "start": "2035-05-27T12:00:00+00:00",
+          "end": "2037-01-16T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Capricorn",
+          "start": "2037-01-16T12:00:00+00:00",
+          "end": "2039-04-06T12:00:00+00:00",
+          "loosening": true
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Aquarius",
+          "start": "2039-04-06T12:00:00+00:00",
+          "end": "2041-09-22T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Pisces",
+          "start": "2041-09-22T12:00:00+00:00",
+          "end": "2042-09-17T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Aries",
+          "start": "2042-09-17T12:00:00+00:00",
+          "end": "2043-12-11T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Cancer",
+          "sign": "Taurus",
+          "start": "2043-12-11T12:00:00+00:00",
+          "end": "2044-05-09T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Leo",
+          "start": "2044-05-09T12:00:00+00:00",
+          "end": "2045-11-30T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Virgo",
+          "start": "2045-11-30T12:00:00+00:00",
+          "end": "2047-07-23T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Libra",
+          "start": "2047-07-23T12:00:00+00:00",
+          "end": "2048-03-19T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Scorpio",
+          "start": "2048-03-19T12:00:00+00:00",
+          "end": "2049-06-12T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Sagittarius",
+          "start": "2049-06-12T12:00:00+00:00",
+          "end": "2050-06-07T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Capricorn",
+          "start": "2050-06-07T12:00:00+00:00",
+          "end": "2052-08-25T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Aquarius",
+          "start": "2052-08-25T12:00:00+00:00",
+          "end": "2055-02-11T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Pisces",
+          "start": "2055-02-11T12:00:00+00:00",
+          "end": "2056-02-06T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Aries",
+          "start": "2056-02-06T12:00:00+00:00",
+          "end": "2057-05-01T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Taurus",
+          "start": "2057-05-01T12:00:00+00:00",
+          "end": "2057-12-27T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Gemini",
+          "start": "2057-12-27T12:00:00+00:00",
+          "end": "2059-08-19T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Cancer",
+          "start": "2059-08-19T12:00:00+00:00",
+          "end": "2061-09-07T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Leo",
+          "sign": "Aquarius",
+          "start": "2061-09-07T12:00:00+00:00",
+          "end": "2063-01-30T12:00:00+00:00",
+          "loosening": true
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Virgo",
+          "start": "2063-01-30T12:00:00+00:00",
+          "end": "2064-09-21T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Libra",
+          "start": "2064-09-21T12:00:00+00:00",
+          "end": "2065-05-19T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Scorpio",
+          "start": "2065-05-19T12:00:00+00:00",
+          "end": "2066-08-12T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Sagittarius",
+          "start": "2066-08-12T12:00:00+00:00",
+          "end": "2067-08-07T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Capricorn",
+          "start": "2067-08-07T12:00:00+00:00",
+          "end": "2069-10-25T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Aquarius",
+          "start": "2069-10-25T12:00:00+00:00",
+          "end": "2072-04-12T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Pisces",
+          "start": "2072-04-12T12:00:00+00:00",
+          "end": "2073-04-07T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Aries",
+          "start": "2073-04-07T12:00:00+00:00",
+          "end": "2074-07-01T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Taurus",
+          "start": "2074-07-01T12:00:00+00:00",
+          "end": "2075-02-26T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Gemini",
+          "start": "2075-02-26T12:00:00+00:00",
+          "end": "2076-10-18T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Cancer",
+          "start": "2076-10-18T12:00:00+00:00",
+          "end": "2078-11-07T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Leo",
+          "start": "2078-11-07T12:00:00+00:00",
+          "end": "2080-05-30T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Pisces",
+          "start": "2080-05-30T12:00:00+00:00",
+          "end": "2081-05-25T12:00:00+00:00",
+          "loosening": true
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Aries",
+          "start": "2081-05-25T12:00:00+00:00",
+          "end": "2082-08-18T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Virgo",
+          "sign": "Taurus",
+          "start": "2082-08-18T12:00:00+00:00",
+          "end": "2082-10-17T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Libra",
+          "sign": "Libra",
+          "start": "2082-10-17T12:00:00+00:00",
+          "end": "2083-06-14T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Libra",
+          "sign": "Scorpio",
+          "start": "2083-06-14T12:00:00+00:00",
+          "end": "2084-09-06T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Libra",
+          "sign": "Sagittarius",
+          "start": "2084-09-06T12:00:00+00:00",
+          "end": "2085-09-01T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Libra",
+          "sign": "Capricorn",
+          "start": "2085-09-01T12:00:00+00:00",
+          "end": "2087-11-20T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Libra",
+          "sign": "Aquarius",
+          "start": "2087-11-20T12:00:00+00:00",
+          "end": "2090-05-08T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Libra",
+          "sign": "Pisces",
+          "start": "2090-05-08T12:00:00+00:00",
+          "end": "2090-09-05T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Scorpio",
+          "sign": "Scorpio",
+          "start": "2090-09-05T12:00:00+00:00",
+          "end": "2091-11-29T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Scorpio",
+          "sign": "Sagittarius",
+          "start": "2091-11-29T12:00:00+00:00",
+          "end": "2092-11-23T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Scorpio",
+          "sign": "Capricorn",
+          "start": "2092-11-23T12:00:00+00:00",
+          "end": "2095-02-11T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Scorpio",
+          "sign": "Aquarius",
+          "start": "2095-02-11T12:00:00+00:00",
+          "end": "2097-07-30T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Scorpio",
+          "sign": "Pisces",
+          "start": "2097-07-30T12:00:00+00:00",
+          "end": "2098-07-25T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Scorpio",
+          "sign": "Aries",
+          "start": "2098-07-25T12:00:00+00:00",
+          "end": "2099-10-18T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Scorpio",
+          "sign": "Taurus",
+          "start": "2099-10-18T12:00:00+00:00",
+          "end": "2100-06-15T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Scorpio",
+          "sign": "Gemini",
+          "start": "2100-06-15T12:00:00+00:00",
+          "end": "2102-02-05T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Scorpio",
+          "sign": "Cancer",
+          "start": "2102-02-05T12:00:00+00:00",
+          "end": "2104-02-25T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Scorpio",
+          "sign": "Leo",
+          "start": "2104-02-25T12:00:00+00:00",
+          "end": "2105-06-19T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Sagittarius",
+          "sign": "Sagittarius",
+          "start": "2105-06-19T12:00:00+00:00",
+          "end": "2106-06-14T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Sagittarius",
+          "sign": "Capricorn",
+          "start": "2106-06-14T12:00:00+00:00",
+          "end": "2108-09-01T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Sagittarius",
+          "sign": "Aquarius",
+          "start": "2108-09-01T12:00:00+00:00",
+          "end": "2111-02-18T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Sagittarius",
+          "sign": "Pisces",
+          "start": "2111-02-18T12:00:00+00:00",
+          "end": "2112-02-13T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Sagittarius",
+          "sign": "Aries",
+          "start": "2112-02-13T12:00:00+00:00",
+          "end": "2113-05-08T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Sagittarius",
+          "sign": "Taurus",
+          "start": "2113-05-08T12:00:00+00:00",
+          "end": "2114-01-03T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Sagittarius",
+          "sign": "Gemini",
+          "start": "2114-01-03T12:00:00+00:00",
+          "end": "2115-08-26T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Sagittarius",
+          "sign": "Cancer",
+          "start": "2115-08-26T12:00:00+00:00",
+          "end": "2117-04-17T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Capricorn",
+          "start": "2117-04-17T12:00:00+00:00",
+          "end": "2119-07-06T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Aquarius",
+          "start": "2119-07-06T12:00:00+00:00",
+          "end": "2121-12-22T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Pisces",
+          "start": "2121-12-22T12:00:00+00:00",
+          "end": "2122-12-17T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Aries",
+          "start": "2122-12-17T12:00:00+00:00",
+          "end": "2124-03-11T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Taurus",
+          "start": "2124-03-11T12:00:00+00:00",
+          "end": "2124-11-06T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Gemini",
+          "start": "2124-11-06T12:00:00+00:00",
+          "end": "2126-06-29T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Cancer",
+          "start": "2126-06-29T12:00:00+00:00",
+          "end": "2128-07-18T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Leo",
+          "start": "2128-07-18T12:00:00+00:00",
+          "end": "2130-02-08T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Virgo",
+          "start": "2130-02-08T12:00:00+00:00",
+          "end": "2131-10-01T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Libra",
+          "start": "2131-10-01T12:00:00+00:00",
+          "end": "2132-05-28T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Scorpio",
+          "start": "2132-05-28T12:00:00+00:00",
+          "end": "2133-08-21T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Sagittarius",
+          "start": "2133-08-21T12:00:00+00:00",
+          "end": "2134-08-16T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Cancer",
+          "start": "2134-08-16T12:00:00+00:00",
+          "end": "2136-09-04T12:00:00+00:00",
+          "loosening": true
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Leo",
+          "start": "2136-09-04T12:00:00+00:00",
+          "end": "2138-03-28T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Virgo",
+          "start": "2138-03-28T12:00:00+00:00",
+          "end": "2139-11-18T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Libra",
+          "start": "2139-11-18T12:00:00+00:00",
+          "end": "2140-07-15T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Scorpio",
+          "start": "2140-07-15T12:00:00+00:00",
+          "end": "2141-10-08T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Sagittarius",
+          "start": "2141-10-08T12:00:00+00:00",
+          "end": "2142-10-03T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Capricorn",
+          "sign": "Capricorn",
+          "start": "2142-10-03T12:00:00+00:00",
+          "end": "2143-11-27T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Aquarius",
+          "start": "2143-11-27T12:00:00+00:00",
+          "end": "2146-05-15T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Pisces",
+          "start": "2146-05-15T12:00:00+00:00",
+          "end": "2147-05-10T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Aries",
+          "start": "2147-05-10T12:00:00+00:00",
+          "end": "2148-08-02T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Taurus",
+          "start": "2148-08-02T12:00:00+00:00",
+          "end": "2149-03-30T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Gemini",
+          "start": "2149-03-30T12:00:00+00:00",
+          "end": "2150-11-20T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Cancer",
+          "start": "2150-11-20T12:00:00+00:00",
+          "end": "2152-12-09T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Leo",
+          "start": "2152-12-09T12:00:00+00:00",
+          "end": "2154-07-02T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Virgo",
+          "start": "2154-07-02T12:00:00+00:00",
+          "end": "2156-02-22T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Libra",
+          "start": "2156-02-22T12:00:00+00:00",
+          "end": "2156-10-19T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Scorpio",
+          "start": "2156-10-19T12:00:00+00:00",
+          "end": "2158-01-12T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Sagittarius",
+          "start": "2158-01-12T12:00:00+00:00",
+          "end": "2159-01-07T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Capricorn",
+          "start": "2159-01-07T12:00:00+00:00",
+          "end": "2161-03-27T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Leo",
+          "start": "2161-03-27T12:00:00+00:00",
+          "end": "2162-10-18T12:00:00+00:00",
+          "loosening": true
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Virgo",
+          "start": "2162-10-18T12:00:00+00:00",
+          "end": "2164-06-09T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Libra",
+          "start": "2164-06-09T12:00:00+00:00",
+          "end": "2165-02-04T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Scorpio",
+          "start": "2165-02-04T12:00:00+00:00",
+          "end": "2166-04-30T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Sagittarius",
+          "start": "2166-04-30T12:00:00+00:00",
+          "end": "2167-04-25T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Capricorn",
+          "start": "2167-04-25T12:00:00+00:00",
+          "end": "2169-07-13T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Aquarius",
+          "start": "2169-07-13T12:00:00+00:00",
+          "end": "2171-12-30T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Pisces",
+          "start": "2171-12-30T12:00:00+00:00",
+          "end": "2172-12-24T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aquarius",
+          "sign": "Aries",
+          "start": "2172-12-24T12:00:00+00:00",
+          "end": "2173-06-22T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Pisces",
+          "sign": "Pisces",
+          "start": "2173-06-22T12:00:00+00:00",
+          "end": "2174-06-17T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Pisces",
+          "sign": "Aries",
+          "start": "2174-06-17T12:00:00+00:00",
+          "end": "2175-09-10T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Pisces",
+          "sign": "Taurus",
+          "start": "2175-09-10T12:00:00+00:00",
+          "end": "2176-05-07T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Pisces",
+          "sign": "Gemini",
+          "start": "2176-05-07T12:00:00+00:00",
+          "end": "2177-12-28T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Pisces",
+          "sign": "Cancer",
+          "start": "2177-12-28T12:00:00+00:00",
+          "end": "2180-01-17T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Pisces",
+          "sign": "Leo",
+          "start": "2180-01-17T12:00:00+00:00",
+          "end": "2181-08-09T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Pisces",
+          "sign": "Virgo",
+          "start": "2181-08-09T12:00:00+00:00",
+          "end": "2183-04-01T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Pisces",
+          "sign": "Libra",
+          "start": "2183-04-01T12:00:00+00:00",
+          "end": "2183-11-27T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Pisces",
+          "sign": "Scorpio",
+          "start": "2183-11-27T12:00:00+00:00",
+          "end": "2185-02-19T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Pisces",
+          "sign": "Sagittarius",
+          "start": "2185-02-19T12:00:00+00:00",
+          "end": "2185-04-20T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aries",
+          "sign": "Aries",
+          "start": "2185-04-20T12:00:00+00:00",
+          "end": "2186-07-14T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aries",
+          "sign": "Taurus",
+          "start": "2186-07-14T12:00:00+00:00",
+          "end": "2187-03-11T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aries",
+          "sign": "Gemini",
+          "start": "2187-03-11T12:00:00+00:00",
+          "end": "2188-10-31T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aries",
+          "sign": "Cancer",
+          "start": "2188-10-31T12:00:00+00:00",
+          "end": "2190-11-20T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aries",
+          "sign": "Leo",
+          "start": "2190-11-20T12:00:00+00:00",
+          "end": "2192-06-12T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aries",
+          "sign": "Virgo",
+          "start": "2192-06-12T12:00:00+00:00",
+          "end": "2194-02-02T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aries",
+          "sign": "Libra",
+          "start": "2194-02-02T12:00:00+00:00",
+          "end": "2194-09-30T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aries",
+          "sign": "Scorpio",
+          "start": "2194-09-30T12:00:00+00:00",
+          "end": "2195-12-24T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aries",
+          "sign": "Sagittarius",
+          "start": "2195-12-24T12:00:00+00:00",
+          "end": "2196-12-18T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aries",
+          "sign": "Capricorn",
+          "start": "2196-12-18T12:00:00+00:00",
+          "end": "2199-03-08T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Aries",
+          "sign": "Aquarius",
+          "start": "2199-03-08T12:00:00+00:00",
+          "end": "2200-02-01T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Taurus",
+          "sign": "Taurus",
+          "start": "2200-02-01T12:00:00+00:00",
+          "end": "2200-09-29T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Taurus",
+          "sign": "Gemini",
+          "start": "2200-09-29T12:00:00+00:00",
+          "end": "2202-05-22T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Taurus",
+          "sign": "Cancer",
+          "start": "2202-05-22T12:00:00+00:00",
+          "end": "2204-06-10T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Taurus",
+          "sign": "Leo",
+          "start": "2204-06-10T12:00:00+00:00",
+          "end": "2206-01-01T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Taurus",
+          "sign": "Virgo",
+          "start": "2206-01-01T12:00:00+00:00",
+          "end": "2207-08-24T12:00:00+00:00",
+          "loosening": false
+        },
+        {
+          "parent": "Taurus",
+          "sign": "Libra",
+          "start": "2207-08-24T12:00:00+00:00",
+          "end": "2207-12-22T12:00:00+00:00",
+          "loosening": false
+        }
+      ]
+    }
+  },
+  "transits": [
+    {
+      "utc_date": "2027-01-12",
+      "utc_time": "2027-01-12T22:56:37.398376+00:00",
+      "planet": "Neptune",
+      "target": "Mercury",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2027-01-23",
+      "utc_time": "2027-01-23T16:05:53.883362+00:00",
+      "planet": "Saturn",
+      "target": "MC",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2027-02-02",
+      "utc_time": "2027-02-02T03:04:55.271301+00:00",
+      "planet": "Saturn",
+      "target": "Sun",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2027-02-12",
+      "utc_time": "2027-02-12T23:17:18.056946+00:00",
+      "planet": "Saturn",
+      "target": "ASC",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2027-06-13",
+      "utc_time": "2027-06-13T21:42:46.474915+00:00",
+      "planet": "Saturn",
+      "target": "Jupiter",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2027-07-16",
+      "utc_time": "2027-07-16T01:00:41.020203+00:00",
+      "planet": "Jupiter",
+      "target": "Mars",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2027-08-02",
+      "utc_time": "2027-08-02T18:18:28.946228+00:00",
+      "planet": "Jupiter",
+      "target": "Venus",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2027-09-17",
+      "utc_time": "2027-09-17T16:50:10.624695+00:00",
+      "planet": "Jupiter",
+      "target": "Pluto",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2027-10-07",
+      "utc_time": "2027-10-07T08:25:50.157166+00:00",
+      "planet": "Saturn",
+      "target": "Jupiter",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2028-03-04",
+      "utc_time": "2028-03-04T08:56:24.407043+00:00",
+      "planet": "Saturn",
+      "target": "Jupiter",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2028-05-08",
+      "utc_time": "2028-05-08T08:07:28.503113+00:00",
+      "planet": "Saturn",
+      "target": "Neptune",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2028-06-24",
+      "utc_time": "2028-06-24T14:22:42.126160+00:00",
+      "planet": "Uranus",
+      "target": "Pluto",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2028-07-21",
+      "utc_time": "2028-07-21T08:08:15.304871+00:00",
+      "planet": "Saturn",
+      "target": "Saturn",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2028-09-02",
+      "utc_time": "2028-09-02T10:20:06.861877+00:00",
+      "planet": "Jupiter",
+      "target": "Mercury",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2028-09-24",
+      "utc_time": "2028-09-24T18:22:03.921204+00:00",
+      "planet": "Saturn",
+      "target": "Saturn",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2028-10-08",
+      "utc_time": "2028-10-08T11:50:35.041809+00:00",
+      "planet": "Jupiter",
+      "target": "MC",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2028-10-12",
+      "utc_time": "2028-10-12T00:11:03.093567+00:00",
+      "planet": "Jupiter",
+      "target": "Sun",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2028-10-16",
+      "utc_time": "2028-10-16T16:31:02.745667+00:00",
+      "planet": "Jupiter",
+      "target": "ASC",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2028-12-22",
+      "utc_time": "2028-12-22T04:52:24.685364+00:00",
+      "planet": "Uranus",
+      "target": "Pluto",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2029-01-03",
+      "utc_time": "2029-01-03T14:28:23.993225+00:00",
+      "planet": "Jupiter",
+      "target": "Jupiter",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2029-03-20",
+      "utc_time": "2029-03-20T16:33:44.739075+00:00",
+      "planet": "Jupiter",
+      "target": "Jupiter",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2029-04-01",
+      "utc_time": "2029-04-01T21:20:50.917053+00:00",
+      "planet": "Saturn",
+      "target": "Saturn",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2029-04-12",
+      "utc_time": "2029-04-12T00:15:13.334656+00:00",
+      "planet": "Uranus",
+      "target": "Pluto",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2029-04-25",
+      "utc_time": "2029-04-25T11:24:18.448792+00:00",
+      "planet": "Saturn",
+      "target": "Moon",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2029-04-25",
+      "utc_time": "2029-04-25T09:56:41.161194+00:00",
+      "planet": "Pluto",
+      "target": "Saturn",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2029-04-26",
+      "utc_time": "2029-04-26T10:35:06.971741+00:00",
+      "planet": "Neptune",
+      "target": "MC",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2029-05-07",
+      "utc_time": "2029-05-07T01:07:56.573181+00:00",
+      "planet": "Saturn",
+      "target": "Uranus",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2029-05-20",
+      "utc_time": "2029-05-20T18:52:38.418274+00:00",
+      "planet": "Neptune",
+      "target": "Sun",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2029-05-27",
+      "utc_time": "2029-05-27T04:18:43.887634+00:00",
+      "planet": "Pluto",
+      "target": "Saturn",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2029-08-30",
+      "utc_time": "2029-08-30T11:09:07.792053+00:00",
+      "planet": "Jupiter",
+      "target": "Jupiter",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2029-09-08",
+      "utc_time": "2029-09-08T08:59:54.602966+00:00",
+      "planet": "Neptune",
+      "target": "Sun",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2029-10-06",
+      "utc_time": "2029-10-06T12:34:48.157654+00:00",
+      "planet": "Neptune",
+      "target": "MC",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2029-10-09",
+      "utc_time": "2029-10-09T13:09:35.285339+00:00",
+      "planet": "Jupiter",
+      "target": "Neptune",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2029-11-11",
+      "utc_time": "2029-11-11T15:35:00.105286+00:00",
+      "planet": "Jupiter",
+      "target": "Saturn",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2029-11-25",
+      "utc_time": "2029-11-25T05:36:54.775085+00:00",
+      "planet": "Jupiter",
+      "target": "Moon",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2029-12-02",
+      "utc_time": "2029-12-02T06:55:07.557678+00:00",
+      "planet": "Jupiter",
+      "target": "Uranus",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2030-02-10",
+      "utc_time": "2030-02-10T13:40:09.617615+00:00",
+      "planet": "Pluto",
+      "target": "Saturn",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2030-02-26",
+      "utc_time": "2030-02-26T15:11:49.812927+00:00",
+      "planet": "Neptune",
+      "target": "MC",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2030-03-19",
+      "utc_time": "2030-03-19T21:59:51.169739+00:00",
+      "planet": "Neptune",
+      "target": "Sun",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2030-04-15",
+      "utc_time": "2030-04-15T15:13:14.764709+00:00",
+      "planet": "Neptune",
+      "target": "ASC",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2030-05-16",
+      "utc_time": "2030-05-16T07:54:19.547424+00:00",
+      "planet": "Saturn",
+      "target": "Mars",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2030-06-13",
+      "utc_time": "2030-06-13T12:21:12.505188+00:00",
+      "planet": "Saturn",
+      "target": "Venus",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2030-08-23",
+      "utc_time": "2030-08-23T18:38:30.466003+00:00",
+      "planet": "Pluto",
+      "target": "Saturn",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2030-10-12",
+      "utc_time": "2030-10-12T20:49:22.861633+00:00",
+      "planet": "Jupiter",
+      "target": "Mars",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2030-10-26",
+      "utc_time": "2030-10-26T21:02:45.412903+00:00",
+      "planet": "Neptune",
+      "target": "ASC",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2030-10-30",
+      "utc_time": "2030-10-30T10:25:27.305603+00:00",
+      "planet": "Jupiter",
+      "target": "Venus",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2030-12-14",
+      "utc_time": "2030-12-14T02:40:46.476746+00:00",
+      "planet": "Jupiter",
+      "target": "Pluto",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2030-12-19",
+      "utc_time": "2030-12-19T06:20:56.849670+00:00",
+      "planet": "Pluto",
+      "target": "Saturn",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2031-02-13",
+      "utc_time": "2031-02-13T14:04:11.243591+00:00",
+      "planet": "Neptune",
+      "target": "ASC",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2031-04-06",
+      "utc_time": "2031-04-06T14:38:38.348694+00:00",
+      "planet": "Pluto",
+      "target": "Moon",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2031-05-26",
+      "utc_time": "2031-05-26T23:30:20.256042+00:00",
+      "planet": "Saturn",
+      "target": "Pluto",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2031-06-23",
+      "utc_time": "2031-06-23T06:54:59.482727+00:00",
+      "planet": "Pluto",
+      "target": "Moon",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2031-11-24",
+      "utc_time": "2031-11-24T10:38:27.279968+00:00",
+      "planet": "Jupiter",
+      "target": "Mercury",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2031-12-28",
+      "utc_time": "2031-12-28T18:36:33.379211+00:00",
+      "planet": "Jupiter",
+      "target": "MC",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2032-01-01",
+      "utc_time": "2032-01-01T01:10:51.667786+00:00",
+      "planet": "Jupiter",
+      "target": "Sun",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2032-01-05",
+      "utc_time": "2032-01-05T09:27:04.177551+00:00",
+      "planet": "Jupiter",
+      "target": "ASC",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2032-02-05",
+      "utc_time": "2032-02-05T19:43:54.150696+00:00",
+      "planet": "Pluto",
+      "target": "Moon",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2032-03-10",
+      "utc_time": "2032-03-10T13:14:57.541809+00:00",
+      "planet": "Jupiter",
+      "target": "Jupiter",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2032-04-02",
+      "utc_time": "2032-04-02T09:54:46.381531+00:00",
+      "planet": "Pluto",
+      "target": "Uranus",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2032-06-29",
+      "utc_time": "2032-06-29T10:29:36.969910+00:00",
+      "planet": "Pluto",
+      "target": "Uranus",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2032-07-29",
+      "utc_time": "2032-07-29T21:30:08.418274+00:00",
+      "planet": "Saturn",
+      "target": "Mercury",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2032-08-04",
+      "utc_time": "2032-08-04T03:54:51.737366+00:00",
+      "planet": "Jupiter",
+      "target": "Jupiter",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2032-09-08",
+      "utc_time": "2032-09-08T01:18:04.254456+00:00",
+      "planet": "Pluto",
+      "target": "Moon",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2032-10-31",
+      "utc_time": "2032-10-31T13:14:26.065979+00:00",
+      "planet": "Jupiter",
+      "target": "Jupiter",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2032-12-10",
+      "utc_time": "2032-12-10T20:50:26.060486+00:00",
+      "planet": "Pluto",
+      "target": "Moon",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2032-12-16",
+      "utc_time": "2032-12-16T03:07:07.931213+00:00",
+      "planet": "Jupiter",
+      "target": "Neptune",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2033-01-16",
+      "utc_time": "2033-01-16T20:57:44.332581+00:00",
+      "planet": "Saturn",
+      "target": "Mercury",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2033-01-17",
+      "utc_time": "2033-01-17T04:33:32.214661+00:00",
+      "planet": "Jupiter",
+      "target": "Saturn",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2033-01-29",
+      "utc_time": "2033-01-29T13:21:03.386536+00:00",
+      "planet": "Jupiter",
+      "target": "Moon",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2033-02-03",
+      "utc_time": "2033-02-03T23:32:14.706116+00:00",
+      "planet": "Pluto",
+      "target": "Uranus",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2033-02-04",
+      "utc_time": "2033-02-04T18:58:08.008118+00:00",
+      "planet": "Jupiter",
+      "target": "Uranus",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2033-04-04",
+      "utc_time": "2033-04-04T06:42:24.639587+00:00",
+      "planet": "Jupiter",
+      "target": "Mars",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2033-04-13",
+      "utc_time": "2033-04-13T20:58:29.568787+00:00",
+      "planet": "Saturn",
+      "target": "Mercury",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2033-04-23",
+      "utc_time": "2033-04-23T21:11:44.951477+00:00",
+      "planet": "Jupiter",
+      "target": "Venus",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2033-06-23",
+      "utc_time": "2033-06-23T11:49:45.356140+00:00",
+      "planet": "Saturn",
+      "target": "MC",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2033-06-24",
+      "utc_time": "2033-06-24T02:13:06.497498+00:00",
+      "planet": "Uranus",
+      "target": "Mercury",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2033-06-29",
+      "utc_time": "2033-06-29T07:50:29.246521+00:00",
+      "planet": "Saturn",
+      "target": "Sun",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2033-07-07",
+      "utc_time": "2033-07-07T01:13:53.601379+00:00",
+      "planet": "Saturn",
+      "target": "ASC",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2033-08-31",
+      "utc_time": "2033-08-31T06:17:14.953308+00:00",
+      "planet": "Jupiter",
+      "target": "Venus",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2033-09-14",
+      "utc_time": "2033-09-14T03:44:05.906067+00:00",
+      "planet": "Pluto",
+      "target": "Uranus",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2033-10-05",
+      "utc_time": "2033-10-05T21:39:23.694763+00:00",
+      "planet": "Jupiter",
+      "target": "Mars",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2033-11-09",
+      "utc_time": "2033-11-09T15:10:57.572937+00:00",
+      "planet": "Jupiter",
+      "target": "Mars",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2033-12-08",
+      "utc_time": "2033-12-08T20:53:57.986755+00:00",
+      "planet": "Pluto",
+      "target": "Uranus",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2033-12-13",
+      "utc_time": "2033-12-13T08:41:16.057434+00:00",
+      "planet": "Jupiter",
+      "target": "Venus",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2034-02-02",
+      "utc_time": "2034-02-02T00:14:18.457947+00:00",
+      "planet": "Jupiter",
+      "target": "Pluto",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2034-04-30",
+      "utc_time": "2034-04-30T00:09:44.815979+00:00",
+      "planet": "Jupiter",
+      "target": "Mercury",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2034-06-10",
+      "utc_time": "2034-06-10T10:28:59.231873+00:00",
+      "planet": "Jupiter",
+      "target": "MC",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2034-06-15",
+      "utc_time": "2034-06-15T16:08:06.872864+00:00",
+      "planet": "Jupiter",
+      "target": "Sun",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2034-06-23",
+      "utc_time": "2034-06-23T09:48:15.982361+00:00",
+      "planet": "Jupiter",
+      "target": "ASC",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2034-07-19",
+      "utc_time": "2034-07-19T23:58:02.212830+00:00",
+      "planet": "Saturn",
+      "target": "Jupiter",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2034-08-29",
+      "utc_time": "2034-08-29T22:46:47.350159+00:00",
+      "planet": "Uranus",
+      "target": "MC",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2034-09-12",
+      "utc_time": "2034-09-12T21:51:37.773743+00:00",
+      "planet": "Jupiter",
+      "target": "ASC",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2034-09-21",
+      "utc_time": "2034-09-21T01:57:17.196350+00:00",
+      "planet": "Jupiter",
+      "target": "Sun",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2034-09-25",
+      "utc_time": "2034-09-25T00:00:39.262390+00:00",
+      "planet": "Uranus",
+      "target": "Sun",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2034-09-26",
+      "utc_time": "2034-09-26T20:51:46.150818+00:00",
+      "planet": "Jupiter",
+      "target": "MC",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2034-09-27",
+      "utc_time": "2034-09-27T20:46:58.995667+00:00",
+      "planet": "Saturn",
+      "target": "Neptune",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2034-11-06",
+      "utc_time": "2034-11-06T23:36:26.183167+00:00",
+      "planet": "Uranus",
+      "target": "Sun",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2034-12-03",
+      "utc_time": "2034-12-03T19:28:49.261780+00:00",
+      "planet": "Uranus",
+      "target": "MC",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2035-01-06",
+      "utc_time": "2035-01-06T05:42:40.185242+00:00",
+      "planet": "Saturn",
+      "target": "Neptune",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2035-01-27",
+      "utc_time": "2035-01-27T20:56:39.815369+00:00",
+      "planet": "Jupiter",
+      "target": "MC",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2035-02-01",
+      "utc_time": "2035-02-01T04:53:47.906799+00:00",
+      "planet": "Jupiter",
+      "target": "Sun",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2035-02-06",
+      "utc_time": "2035-02-06T16:01:54.848328+00:00",
+      "planet": "Jupiter",
+      "target": "ASC",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2035-04-10",
+      "utc_time": "2035-04-10T00:52:53.908997+00:00",
+      "planet": "Jupiter",
+      "target": "Jupiter",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2035-05-13",
+      "utc_time": "2035-05-13T07:00:08.226013+00:00",
+      "planet": "Jupiter",
+      "target": "Neptune",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2035-06-13",
+      "utc_time": "2035-06-13T10:09:46.738586+00:00",
+      "planet": "Uranus",
+      "target": "MC",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2035-06-14",
+      "utc_time": "2035-06-14T21:11:37.535706+00:00",
+      "planet": "Jupiter",
+      "target": "Saturn",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2035-06-15",
+      "utc_time": "2035-06-15T10:41:35.558167+00:00",
+      "planet": "Saturn",
+      "target": "Neptune",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2035-06-26",
+      "utc_time": "2035-06-26T04:58:58.957214+00:00",
+      "planet": "Uranus",
+      "target": "Sun",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2035-06-29",
+      "utc_time": "2035-06-29T22:01:04.503479+00:00",
+      "planet": "Jupiter",
+      "target": "Moon",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2035-07-08",
+      "utc_time": "2035-07-08T07:38:20.358582+00:00",
+      "planet": "Jupiter",
+      "target": "Uranus",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2035-07-12",
+      "utc_time": "2035-07-12T21:35:17.079163+00:00",
+      "planet": "Uranus",
+      "target": "ASC",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2035-08-12",
+      "utc_time": "2035-08-12T15:35:36.772156+00:00",
+      "planet": "Saturn",
+      "target": "Saturn",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2035-09-05",
+      "utc_time": "2035-09-05T07:16:51.085510+00:00",
+      "planet": "Saturn",
+      "target": "Moon",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2035-09-18",
+      "utc_time": "2035-09-18T09:27:31.368713+00:00",
+      "planet": "Saturn",
+      "target": "Uranus",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2035-11-14",
+      "utc_time": "2035-11-14T09:02:55.465393+00:00",
+      "planet": "Jupiter",
+      "target": "Uranus",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2035-11-26",
+      "utc_time": "2035-11-26T00:11:04.741516+00:00",
+      "planet": "Jupiter",
+      "target": "Moon",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2036-02-14",
+      "utc_time": "2036-02-14T04:45:26.023865+00:00",
+      "planet": "Jupiter",
+      "target": "Moon",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2036-02-17",
+      "utc_time": "2036-02-17T12:16:08.376160+00:00",
+      "planet": "Saturn",
+      "target": "Uranus",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2036-02-17",
+      "utc_time": "2036-02-17T18:35:43.116760+00:00",
+      "planet": "Uranus",
+      "target": "ASC",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2036-02-25",
+      "utc_time": "2036-02-25T00:29:31.092224+00:00",
+      "planet": "Jupiter",
+      "target": "Uranus",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2036-03-10",
+      "utc_time": "2036-03-10T02:19:04.102478+00:00",
+      "planet": "Saturn",
+      "target": "Moon",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2036-04-17",
+      "utc_time": "2036-04-17T06:09:50.583801+00:00",
+      "planet": "Uranus",
+      "target": "ASC",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2036-04-30",
+      "utc_time": "2036-04-30T20:20:34.986877+00:00",
+      "planet": "Jupiter",
+      "target": "Mars",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2036-05-09",
+      "utc_time": "2036-05-09T17:23:42.111511+00:00",
+      "planet": "Neptune",
+      "target": "Jupiter",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2036-05-16",
+      "utc_time": "2036-05-16T07:21:52.825012+00:00",
+      "planet": "Jupiter",
+      "target": "Venus",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2036-05-16",
+      "utc_time": "2036-05-16T15:41:56.459656+00:00",
+      "planet": "Saturn",
+      "target": "Moon",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2036-06-06",
+      "utc_time": "2036-06-06T04:46:56.825867+00:00",
+      "planet": "Saturn",
+      "target": "Uranus",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2036-06-28",
+      "utc_time": "2036-06-28T01:24:27.073059+00:00",
+      "planet": "Jupiter",
+      "target": "Pluto",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2036-09-26",
+      "utc_time": "2036-09-26T11:54:11.664734+00:00",
+      "planet": "Saturn",
+      "target": "Mars",
+      "aspect": 180,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2036-10-25",
+      "utc_time": "2036-10-25T08:49:41.401062+00:00",
+      "planet": "Neptune",
+      "target": "Jupiter",
+      "aspect": 0,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    },
+    {
+      "utc_date": "2036-11-04",
+      "utc_time": "2036-11-04T20:18:22.821350+00:00",
+      "planet": "Saturn",
+      "target": "Venus",
+      "aspect": 90,
+      "precision": "numerical crossing; daily scan may miss tangencies"
+    }
+  ],
+  "progressions": [
+    {
+      "date": "2027-01-01",
+      "age": 26.999892126375318,
+      "secondary": {
+        "Sun": 307.86345564418355,
+        "Moon": 219.76171475570663,
+        "Mercury": 316.4341778897673,
+        "Venus": 274.5073268026661,
+        "Mars": 348.85101135896076,
+        "Jupiter": 27.503225339320032,
+        "Saturn": 40.53666143915408,
+        "Uranus": 316.2878007663319,
+        "Neptune": 304.1998639644241,
+        "Pluto": 252.28399532377637
+      },
+      "solar_arc": 27.494535968840182,
+      "directed": {
+        "Sun": 307.86345564418355,
+        "Moon": 250.81831140724975,
+        "Mercury": 299.3838109763276,
+        "Venus": 269.0603342950089,
+        "Mars": 355.4578492873604,
+        "Jupiter": 52.74756627826196,
+        "Saturn": 67.89017492484211,
+        "Uranus": 342.3037591346665,
+        "Neptune": 330.68751719248434,
+        "Pluto": 278.94924481558115,
+        "ASC": 38.86843557344508,
+        "MC": 307.10562376912475
+      }
+    },
+    {
+      "date": "2028-01-01",
+      "age": 27.999229004753555,
+      "secondary": {
+        "Sun": 308.8788333528998,
+        "Moon": 231.87220787153495,
+        "Mercury": 318.18005264739,
+        "Venus": 275.73521603330954,
+        "Mars": 349.61995429204967,
+        "Jupiter": 27.62675307478421,
+        "Saturn": 40.56777242423203,
+        "Uranus": 316.34552002904076,
+        "Neptune": 304.2377611246316,
+        "Pluto": 252.30915004914942
+      },
+      "solar_arc": 28.509913677556426,
+      "directed": {
+        "Sun": 308.8788333528998,
+        "Moon": 251.833689115966,
+        "Mercury": 300.39918868504384,
+        "Venus": 270.07571200372513,
+        "Mars": 356.4732269960766,
+        "Jupiter": 53.7629439869782,
+        "Saturn": 68.90555263355836,
+        "Uranus": 343.31913684338275,
+        "Neptune": 331.7028949012006,
+        "Pluto": 279.9646225242974,
+        "ASC": 39.88381328216133,
+        "MC": 308.121001477841
+      }
+    },
+    {
+      "date": "2029-01-01",
+      "age": 29.001303792387624,
+      "secondary": {
+        "Sun": 309.8968148471223,
+        "Moon": 243.8354717034107,
+        "Mercury": 319.9314823115449,
+        "Venus": 276.96692270113056,
+        "Mars": 350.3906332925497,
+        "Jupiter": 27.753222247331145,
+        "Saturn": 40.60078656753258,
+        "Uranus": 316.40350762081164,
+        "Neptune": 304.2757302342501,
+        "Pluto": 252.33392311751115
+      },
+      "solar_arc": 29.527895171778937,
+      "directed": {
+        "Sun": 309.8968148471223,
+        "Moon": 252.8516706101885,
+        "Mercury": 301.41717017926635,
+        "Venus": 271.09369349794764,
+        "Mars": 357.49120849029913,
+        "Jupiter": 54.78092548120071,
+        "Saturn": 69.92353412778087,
+        "Uranus": 344.33711833760526,
+        "Neptune": 332.7208763954231,
+        "Pluto": 280.9826040185199,
+        "ASC": 40.90179477638384,
+        "MC": 309.1389829720635
+      }
+    },
+    {
+      "date": "2030-01-01",
+      "age": 30.00064067076586,
+      "secondary": {
+        "Sun": 310.91182151818333,
+        "Moon": 255.6628295393607,
+        "Mercury": 321.6766324376187,
+        "Venus": 278.1956902894831,
+        "Mars": 351.1588262288305,
+        "Jupiter": 27.88191026472273,
+        "Saturn": 40.635514372349924,
+        "Uranus": 316.4614331630898,
+        "Neptune": 304.31355463357966,
+        "Pluto": 252.3581716526431
+      },
+      "solar_arc": 30.542901842839967,
+      "directed": {
+        "Sun": 310.91182151818333,
+        "Moon": 253.86667728124954,
+        "Mercury": 302.4321768503274,
+        "Venus": 272.10870016900867,
+        "Mars": 358.50621516136016,
+        "Jupiter": 55.79593215226174,
+        "Saturn": 70.9385407988419,
+        "Uranus": 345.3521250086663,
+        "Neptune": 333.7358830664841,
+        "Pluto": 281.99761068958094,
+        "ASC": 41.91680144744487,
+        "MC": 310.15398964312453
+      }
+    },
+    {
+      "date": "2031-01-01",
+      "age": 30.9999775491441,
+      "secondary": {
+        "Sun": 311.9266162415791,
+        "Moon": 267.4586187913361,
+        "Mercury": 323.41756842953845,
+        "Venus": 279.4248565890056,
+        "Mars": 351.92662638394876,
+        "Jupiter": 28.013126060825144,
+        "Saturn": 40.672032725056496,
+        "Uranus": 316.5194404309515,
+        "Neptune": 304.35132721806264,
+        "Pluto": 252.38195549153502
+      },
+      "solar_arc": 31.557696566235734,
+      "directed": {
+        "Sun": 311.9266162415791,
+        "Moon": 254.8814720046453,
+        "Mercury": 303.44697157372315,
+        "Venus": 273.12349489240444,
+        "Mars": 359.5210098847559,
+        "Jupiter": 56.81072687565751,
+        "Saturn": 71.95333552223767,
+        "Uranus": 346.36691973206206,
+        "Neptune": 334.7506777898799,
+        "Pluto": 283.0124054129767,
+        "ASC": 42.931596170840635,
+        "MC": 311.1687843665203
+      }
+    },
+    {
+      "date": "2032-01-01",
+      "age": 31.99931442752234,
+      "secondary": {
+        "Sun": 312.9411778755432,
+        "Moon": 279.28656905485485,
+        "Mercury": 325.15104478414247,
+        "Venus": 280.6543939986396,
+        "Mars": 352.6940190635556,
+        "Jupiter": 28.146835221254864,
+        "Saturn": 40.71032930848693,
+        "Uranus": 316.5775144195956,
+        "Neptune": 304.38903600095387,
+        "Pluto": 252.40526550575706
+      },
+      "solar_arc": 32.572258200199826,
+      "directed": {
+        "Sun": 312.9411778755432,
+        "Moon": 255.8960336386094,
+        "Mercury": 304.46153320768724,
+        "Venus": 274.13805652636853,
+        "Mars": 0.535571518720019,
+        "Jupiter": 57.8252885096216,
+        "Saturn": 72.96789715620176,
+        "Uranus": 347.38148136602615,
+        "Neptune": 335.765239423844,
+        "Pluto": 284.0269670469408,
+        "ASC": 43.94615780480473,
+        "MC": 312.1833460004844
+      }
+    },
+    {
+      "date": "2033-01-01",
+      "age": 33.00138921515641,
+      "secondary": {
+        "Sun": 313.95826194273553,
+        "Moon": 291.23388553115586,
+        "Mercury": 326.877919890448,
+        "Venus": 281.88764467384453,
+        "Mars": 353.4630888834592,
+        "Jupiter": 28.283378754549165,
+        "Saturn": 40.75050285133834,
+        "Uranus": 316.6357999282007,
+        "Neptune": 304.42677138717,
+        "Pluto": 252.42815414671304
+      },
+      "solar_arc": 33.58934226739217,
+      "directed": {
+        "Sun": 313.95826194273553,
+        "Moon": 256.9131177058017,
+        "Mercury": 305.4786172748796,
+        "Venus": 275.1551405935609,
+        "Mars": 1.5526555859123619,
+        "Jupiter": 58.84237257681394,
+        "Saturn": 73.9849812233941,
+        "Uranus": 348.3985654332185,
+        "Neptune": 336.7823234910363,
+        "Pluto": 285.04405111413314,
+        "ASC": 44.96324187199707,
+        "MC": 313.20043006767673
+      }
+    },
+    {
+      "date": "2034-01-01",
+      "age": 34.000726093534645,
+      "secondary": {
+        "Sun": 314.97228615577797,
+        "Moon": 303.27958497880206,
+        "Mercury": 328.5842392984213,
+        "Venus": 283.117841920722,
+        "Mars": 354.22961619948865,
+        "Jupiter": 28.42197445676038,
+        "Saturn": 40.79231962785553,
+        "Uranus": 316.6939664099879,
+        "Neptune": 304.4643144495822,
+        "Pluto": 252.45048705040924
+      },
+      "solar_arc": 34.6033664804346,
+      "directed": {
+        "Sun": 314.97228615577797,
+        "Moon": 257.9271419188442,
+        "Mercury": 306.492641487922,
+        "Venus": 276.1691648066033,
+        "Mars": 2.5666797989547945,
+        "Jupiter": 59.856396789856376,
+        "Saturn": 74.99900543643653,
+        "Uranus": 349.4125896462609,
+        "Neptune": 337.79634770407876,
+        "Pluto": 286.0580753271756,
+        "ASC": 45.9772660850395,
+        "MC": 314.21445428071917
+      }
+    },
+    {
+      "date": "2035-01-01",
+      "age": 35.00006297191288,
+      "secondary": {
+        "Sun": 315.9860046269017,
+        "Moon": 315.490097177446,
+        "Mercury": 330.26949310372873,
+        "Venus": 284.3483281640572,
+        "Mars": 354.9956853444438,
+        "Jupiter": 28.562955939076737,
+        "Saturn": 40.83587256968262,
+        "Uranus": 316.7521597092669,
+        "Neptune": 304.50175613213656,
+        "Pluto": 252.47231881016003
+      },
+      "solar_arc": 35.617084951558354,
+      "directed": {
+        "Sun": 315.9860046269017,
+        "Moon": 258.94086038996795,
+        "Mercury": 307.50635995904577,
+        "Venus": 277.18288327772706,
+        "Mars": 3.580398270078547,
+        "Jupiter": 60.87011526098013,
+        "Saturn": 76.01272390756029,
+        "Uranus": 350.4263081173847,
+        "Neptune": 338.8100661752025,
+        "Pluto": 287.0717937982993,
+        "ASC": 46.990984556163255,
+        "MC": 315.2281727518429
+      }
+    },
+    {
+      "date": "2036-01-01",
+      "age": 35.99939985029112,
+      "secondary": {
+        "Sun": 316.9993922081867,
+        "Moon": 327.8899128802524,
+        "Mercury": 331.92763366673495,
+        "Venus": 285.5790784736061,
+        "Mars": 355.7612788463357,
+        "Jupiter": 28.70628751818099,
+        "Saturn": 40.88114756339971,
+        "Uranus": 316.8101767556417,
+        "Neptune": 304.539085219253,
+        "Pluto": 252.49364209971398
+      },
+      "solar_arc": 36.63047253284333,
+      "directed": {
+        "Sun": 316.9993922081867,
+        "Moon": 259.9542479712529,
+        "Mercury": 308.51974754033074,
+        "Venus": 278.19627085901203,
+        "Mars": 4.593785851363521,
+        "Jupiter": 61.8835028422651,
+        "Saturn": 77.02611148884526,
+        "Uranus": 351.43969569866965,
+        "Neptune": 339.8234537564875,
+        "Pluto": 288.0851813795843,
+        "ASC": 48.00437213744823,
+        "MC": 316.2415603331279
+      }
+    },
+    {
+      "date": "2037-01-01",
+      "age": 37.001474637925185,
+      "secondary": {
+        "Sun": 318.0151996501154,
+        "Moon": 340.5305555596321,
+        "Mercury": 333.556152665468,
+        "Venus": 286.81344347159006,
+        "Mars": 356.5284753904671,
+        "Jupiter": 28.852336666147178,
+        "Saturn": 40.92826241488954,
+        "Uranus": 316.86845386171336,
+        "Neptune": 304.57639393082604,
+        "Pluto": 252.5145077908575
+      },
+      "solar_arc": 37.64627997477203,
+      "directed": {
+        "Sun": 318.0151996501154,
+        "Moon": 260.9700554131816,
+        "Mercury": 309.53555498225944,
+        "Venus": 279.21207830094073,
+        "Mars": 5.609593293292221,
+        "Jupiter": 62.8993102841938,
+        "Saturn": 78.04191893077396,
+        "Uranus": 352.45550314059835,
+        "Neptune": 340.8392611984162,
+        "Pluto": 289.100988821513,
+        "ASC": 49.02017957937693,
+        "MC": 317.2573677750566
+      }
+    }
+  ]
+}

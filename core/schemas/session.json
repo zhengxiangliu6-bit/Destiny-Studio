@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "stage",
+    "birth",
+    "hypotheses",
+    "history"
+  ],
+  "properties": {
+    "stage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 7
+    },
+    "birth": {
+      "type": "object",
+      "required": [
+        "local_time",
+        "timezone",
+        "latitude",
+        "longitude",
+        "certainty"
+      ]
+    },
+    "hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "period",
+          "claim",
+          "criterion"
+        ]
+      }
+    },
+    "history": {
+      "type": "array"
+    },
+    "goals": {
+      "type": "array"
+    },
+    "calculations": {
+      "type": "object"
+    },
+    "limitations": {
+      "type": "array"
+    },
+    "completed": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 7
+      },
+      "uniqueItems": true
+    },
+    "narratives": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  }
+}

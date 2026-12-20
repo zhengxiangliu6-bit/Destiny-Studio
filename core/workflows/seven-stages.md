@@ -1,0 +1,8 @@
+# Seven stages
+1. Natal: confirm inputs and time uncertainty; show calculated positions, houses, sect, dignities; explain 3 strengths and 3 challenges without deterministic claims. Ask user what matters most.
+2. Time lords: show firdaria and annual profections with dates and current age. Explain themes, not promises.
+3. Lots and ZR: show formulas and L1 intervals; show experimental L2 and loosening convention. Do not count identical sequences twice.
+4. Retrospective: before asking for life events, write dated hypotheses with concrete criteria and alternative explanations. Freeze them in session state. Ask user for events or no event/unknown. Classify concrete match, broad match, mismatch, mixed, unknown; report all counts. Do not treat this as scientific validation. If history already known, label nonblind.
+5. Future: calculate refined transit crossings and annual secondary progression and solar arc snapshots; disclose missing exact progression aspect dates. Show selected dates with aspect and target, avoid predicting events. Distinguish calendar year from birthday year.
+6. Synthesis: four tracks career, money, relationships, family; show annual themes and conditional practical options. Use user-stated goals and constraints, not inferred facts. Explain conflicts between techniques. Optional budget arithmetic, never astrology-based financial advice.
+7. Report: summarize inputs, conventions, natal chart, cycles, retrospective results, future themes, practical goals, limitations. Separate facts, calculations, symbolic interpretations, and advice. Offer Markdown and offline HTML export. Never claim a missing feature completed.
