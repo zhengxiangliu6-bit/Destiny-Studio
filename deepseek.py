@@ -1,10 +1,13 @@
-"""Local-only DeepSeek requests. Credentials exist only in the request."""
+"""Local-only DeepSeek requests. Credentials are managed by the local OS credential vault."""
 from time import monotonic
 from typing import Literal
 import json
 import httpx
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, SecretStr
+from credential_store import CredentialStore
+
+credentials = CredentialStore()
 
 router = APIRouter(prefix='/api/deepseek')
 URL = 'https://api.deepseek.com/chat/completions'
@@ -26,8 +29,8 @@ SYSTEM = ('你是中文占星象征探索向导。以清晰、温和、有沉浸
 
 
 class Config(BaseModel):
-    model: Model = 'deepseek-flash'
-    key: SecretStr = Field(min_length=1, max_length=500)
+    model: Model | None = None
+    key: SecretStr | None = Field(default=None, min_length=1, max_length=500)
     consent: bool = False
 
 
@@ -41,18 +44,56 @@ def issue(message, code=502):
     raise HTTPException(code, message)
 
 
-async def completion(config, messages, limit, timeout):
-    if not config.consent:
-        issue('请先确认本次请求将发送至 DeepSeek。', 400)
-    key = config.key.get_secret_value().strip()
+def check_key(key):
+    key = key.strip()
     if not key or not key.isascii() or any(ord(c) <= 32 or ord(c) >= 127 for c in key):
         issue('API Key 格式无效，请检查是否有空格或换行。', 400)
+    return key
+
+
+class SaveConfig(BaseModel):
+    key: SecretStr | None = Field(default=None, min_length=1, max_length=500)
+    model: Model = 'deepseek-flash'
+
+
+@router.get('/config')
+def get_config():
+    return credentials.status()
+
+
+@router.post('/config')
+def save_config(config: SaveConfig):
+    try:
+        return credentials.save(check_key(config.key.get_secret_value()) if config.key else None, config.model)
+    except ValueError:
+        issue('请先填写 API Key。', 400)
+    except RuntimeError as e:
+        issue(str(e), 503)
+
+
+@router.delete('/config')
+def clear_config():
+    try:
+        return credentials.clear()
+    except RuntimeError as e:
+        issue(str(e), 503)
+
+
+async def completion(config, messages, limit, timeout, structured=False):
+    if not config.consent:
+        issue('请先确认本次请求将发送至 DeepSeek。', 400)
+    saved, _ = credentials.read() if not config.key else (None, None)
+    if not config.key and not saved:
+        issue('请先在 DeepSeek 设置中配置 API Key。', 400)
+    key = check_key(config.key.get_secret_value() if config.key else saved[0])
+    model = config.model or (saved[1] if saved else 'deepseek-flash')
     start = monotonic()
     try:
         async with httpx.AsyncClient(timeout=timeout, follow_redirects=False, trust_env=False) as client:
             response = await client.post(URL, headers={'Authorization': 'Bearer ' + key}, json={
-                'model': config.model, 'messages': messages, 'max_tokens': limit,
+                'model': model, 'messages': messages, 'max_tokens': limit,
                 'thinking': {'type': 'disabled'}, 'stream': False,
+                **({'response_format': {'type': 'json_object'}} if structured else {}),
             })
     except httpx.TimeoutException:
         issue('DeepSeek 请求超时，请稍后手动重试。')
@@ -76,7 +117,7 @@ async def completion(config, messages, limit, timeout):
         stats = result.get('usage') or {}
         usage = {k: stats[k] for k in ('prompt_tokens', 'completion_tokens', 'total_tokens')
                  if isinstance(stats.get(k), int) and stats[k] >= 0}
-        return {'text': content.replace(key, '[已隐藏]').strip(), 'model': config.model,
+        return {'text': content.replace(key, '[已隐藏]').strip(), 'model': model,
                 'usage': usage, 'truncated': choice.get('finish_reason') == 'length',
                 'elapsed_ms': round((monotonic() - start) * 1000)}
     except HTTPException:
@@ -100,11 +141,46 @@ async def explore(config: Explore):
     payload = json.dumps(config.payload, ensure_ascii=False, separators=(',', ':'))
     if len(payload) > 100000:
         issue('本章上下文过长，请缩短回顾文字。', 400)
-    limit = 3200 if config.stage == 7 else 1500
+    limit = 3600 if config.stage == 7 else 2200
     messages = [
         {'role': 'system', 'content': SYSTEM + '\n本章任务：' + CHAPTERS[config.stage-1] +
-         ('\n撰写约 1200 至 1800 字的综合报告。' if config.stage == 7 else '\n撰写约 400 至 700 字的解读。')},
+         ('\n撰写 5–7 张知识卡，覆盖本章报告任务。' if config.stage == 7 else '\n撰写 3–5 张知识卡。') +
+         '\n请仅输出 json 对象，格式示例：{"sections":[{"title":"自我与关系","insight":"一句核心象征发现","evidence":["实际计算依据"],"detail":"简短说明依据与可能含义","question":"开放思考问题","anchor":"h7"}]}。'
+         '每卡 title 不超过20字，insight 不超过80字，detail 不超过200字，evidence 1–3条每条不超过60字，question 不超过60字。'
+         'anchor 只能从 chapter_data.visual_targets 中选择与卡片依据相符的真实标识；无可靠标识填空字符串。'
+         '不得以虚构星位或经历填充卡片。'},
         {'role': 'user', 'content': json.dumps({'chapter_data': config.payload,
             'question': config.question or '请解读本章。'}, ensure_ascii=False, separators=(',', ':'))}
     ]
-    return await completion(config, messages, limit, 120)
+    result = await completion(config, messages, limit, 120, structured=True)
+    if result['truncated']:
+        issue('解读达到输出上限，未形成完整卡片；请缩短问题或分主题探索。')
+    try:
+        items = json.loads(result['text'])['sections']
+        minimum = 5 if config.stage == 7 else 3
+        if not isinstance(items, list) or not minimum <= len(items) <= (7 if config.stage == 7 else 5):
+            raise ValueError()
+        targets = config.payload.get('visual_targets', [])
+        allowed = {v['anchor'] for v in targets if isinstance(v, dict) and isinstance(v.get('anchor'), str)} if isinstance(targets, list) else set()
+        sections = []
+        for item in items:
+            card = {}
+            for name, maxlen in [('title', 60), ('insight', 180), ('detail', 500), ('question', 150), ('anchor', 30)]:
+                value = item.get(name, '')
+                if not isinstance(value, str) or len(value) > maxlen or (name in ('title', 'insight', 'detail') and not value.strip()):
+                    raise ValueError()
+                card[name] = value.strip()
+            evidence = item.get('evidence')
+            if not isinstance(evidence, list) or not 1 <= len(evidence) <= 3 or not all(isinstance(v, str) and 0 < len(v.strip()) <= 150 for v in evidence):
+                raise ValueError()
+            card['evidence'] = evidence
+            if card['anchor'] not in allowed:
+                card['anchor'] = ''
+            sections.append(card)
+        result['sections'] = sections
+        result['text'] = '\n\n'.join(
+            f"{c['title']}\n{c['insight']}\n依据：{'；'.join(c['evidence'])}\n{c['detail']}" +
+            (f"\n思考：{c['question']}" if c['question'] else '') for c in sections)
+    except (ValueError, KeyError, TypeError, AttributeError):
+        issue('模型未返回完整的分段解读，请调整问题或切换模型后手动重试。')
+    return result

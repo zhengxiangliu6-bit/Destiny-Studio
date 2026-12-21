@@ -7,6 +7,8 @@ function node(tag, text, parent, cls) {
   return el;
 }
 function panel(title, sub = 'DESTINY STUDIO') {
+  resetReadingAnchor();
+  $('panel').classList.remove('guided');
   const root = $('content');
   root.replaceChildren();
   root.scrollTop = 0;
@@ -77,15 +79,25 @@ function natalData(p, k) {
   if (k && /^[zh]/.test(k)) {
     const { sign: i, number: h, planets: found } = SkyGeometry.house(c, SkyGeometry.numberFor(c, k));
     lead(p, `第 ${h} 宫 · ${houseThemes[h - 1]}`);
+    node('p', houseGuide[h - 1], p, 'houseDefinition');
     desc(
       p,
       `${signNames[i]}座的传统宫主星是${label(rulers[i])}，它落在第 ${c.planets[rulers[i]].whole_sign_house} 宫。`,
     );
     heading(p, found.length ? '本宫落星 · ' + found.length : '空宫');
     if (found.length)
-      for (const [key, v] of found)
-        button(p, label(key) + ' · ' + pos(v.longitude), () => openReading(key), 'row');
-    else hint(p, '这十颗星体都没有落入此宫，仍可从宫主星了解这一主题。');
+      for (const [key, v] of found) {
+        const row = button(p, '', () => openReading(key), 'planetGuideRow');
+        const orb = node('span', undefined, row, 'guideOrb');
+        orb.innerHTML =
+          '<svg viewBox="-32 -32 64 64" aria-hidden="true">' +
+          sphere(namesOfPlanets.indexOf(key), 64) +
+          '</svg>';
+        const words = node('span', undefined, row);
+        node('strong', label(key) + ' · ' + pos(v.longitude), words);
+        node('small', planetGuide[key], words);
+      }
+    else hint(p, '空宫不代表这个领域不存在或运气不好。仍可观察宫主星的位置与相位。');
     button(p, '查看' + label(rulers[i]), () => openReading(rulers[i]), 'primary');
   } else if (k) {
     const v = c.planets[k],
@@ -96,7 +108,7 @@ function natalData(p, k) {
     lead(p, `${pos(v.longitude)} · 第 ${house} 宫`);
     desc(
       p,
-      `${label(k)}象征${meanings[k][0]}。在这张星盘上，可以从「${houseThemes[house - 1]}」的角度理解它。`,
+      `${planetGuide[k]} 落在第 ${house} 宫，可以结合「${houseThemes[house - 1]}」理解这一象征功能。`,
     );
     node('blockquote', meanings[k][1], p);
     const related = links.filter((t) => [t.m, t.n].includes(k));
@@ -616,10 +628,18 @@ async function runStudy(b, old) {
         if (Array.isArray(messages))
           s.messages[i] = messages
             .filter((v) => v && ['assistant', 'user'].includes(v.role) && typeof v.text === 'string')
-            .map(({ role, text, truncated }) => ({
+            .map(({ role, text, truncated, sections, cardIndex }) => ({
               role,
               text,
               ...(truncated ? { truncated: true } : {}),
+              ...(validSections(sections)
+                ? {
+                    sections,
+                    cardIndex: Number.isInteger(cardIndex)
+                      ? Math.min(Math.max(cardIndex, 0), sections.length - 1)
+                      : 0,
+                  }
+                : {}),
             }));
         const marks = old.reveals?.[i];
         if (Array.isArray(marks))
@@ -935,12 +955,21 @@ $('panel').addEventListener('cancel', (e) => {
   if (busy) e.preventDefault();
 });
 $('panel').addEventListener('close', () => {
-  if (!busy && !$('panel').open) $('content').replaceChildren();
+  if (!busy && !$('panel').open) {
+    resetReadingAnchor();
+    $('panel').classList.remove('guided');
+    $('content').replaceChildren();
+  }
 });
 
 // The API credential is deliberately separate from state and from exported archives.
-// A page reload or an explicit clear removes it. No localStorage or key readback API.
-const deepseekSettings = { key: '', model: 'deepseek-flash', tested: null };
+// The browser receives status only, never a stored key.
+const deepseekSettings = {
+  configured: false,
+  storage: 'unavailable',
+  model: 'deepseek-flash',
+  tested: null,
+};
 const aiPrompts = [
   '结合这张盘，我最值得探索的性格与人生课题是什么？',
   '结合当前主限、副限、小限，哪些主题值得留意？',
@@ -980,6 +1009,7 @@ function guidePanel(id = selected) {
     }
     hint(p, '综合报告包含前六章已记录的内容。尚无对话的章节会标明缺失，你仍可生成报告。');
   }
+  $('panel').classList.add('guided');
   const settings = fold(p, 'DeepSeek 设置与连接测试');
   settings.classList.add('aiSettings');
   const keyLabel = node('label', '本机 API Key', settings);
@@ -988,9 +1018,7 @@ function guidePanel(id = selected) {
   key.autocomplete = 'off';
   key.spellcheck = false;
   key.maxLength = 500;
-  key.value = deepseekSettings.key;
-  key.placeholder = '在此粘贴你的 API Key';
-  choice(
+  const model = choice(
     settings,
     '模型',
     {
@@ -998,48 +1026,89 @@ function guidePanel(id = selected) {
       'deepseek-v4-pro': 'DeepSeek V4 Pro · 深度解读',
     },
     deepseekSettings.model,
-    (value) => {
-      deepseekSettings.model = value;
-      changed();
+    () => {
+      deepseekSettings.tested = null;
     },
   );
-  hint(
-    settings,
-    '仅保留在本次页面内存。刷新页面、关闭页面或清除密钥后需要重新填写。连接测试仅发送固定测试文字，可能产生少量费用。',
-  );
+  const storage = hint(settings, '正在检查本机凭据…');
   const testStatus = node('p', '', settings, 'aiTestStatus');
   testStatus.setAttribute('role', 'status');
   const actions = cmd(settings);
+  button(actions, '保存配置', async () => {
+    lock(true);
+    try {
+      await saveConfig();
+      testStatus.textContent = '配置已保存。';
+    } catch (e) {
+      testStatus.textContent = e.message;
+    } finally {
+      lock(false);
+    }
+  });
   button(
     actions,
     '测试连接',
     async () => {
-      if (busy || !configured()) return;
       lock(true);
       testStatus.textContent = '正在请求 DeepSeek…';
       try {
-        const res = await post('/api/deepseek/test', { ...config(), consent: true });
+        if (key.value.trim() || model.value !== deepseekSettings.model) await saveConfig();
+        if (!configured()) return;
+        const res = await post('/api/deepseek/test', { consent: true });
         deepseekSettings.tested = '连接成功 · ' + usageText(res);
-        testStatus.textContent = deepseekSettings.tested + '\n回复：' + res.text;
+        testStatus.textContent = deepseekSettings.tested;
+        testStatus.classList.add('success');
       } catch (e) {
         deepseekSettings.tested = null;
         testStatus.textContent = e.message;
-        testStatus.classList.remove('success');
-        return;
       } finally {
         lock(false);
       }
-      testStatus.classList.add('success');
     },
     'primary',
   );
-  button(actions, '清除密钥', () => {
-    key.value = deepseekSettings.key = '';
-    changed();
-    testStatus.textContent = '密钥已从页面内存清除。';
+  button(actions, '清除密钥', async () => {
+    lock(true);
+    try {
+      const r = await fetch('/api/deepseek/config', { method: 'DELETE' });
+      const v = await r.json();
+      if (!r.ok) throw Error(v.detail || '无法清除密钥');
+      key.value = '';
+      deepseekSettings.tested = null;
+      showConfig(v);
+      testStatus.textContent = '已清除 DeepSeek 密钥。';
+    } catch (e) {
+      testStatus.textContent = e.message;
+    } finally {
+      lock(false);
+    }
   });
-  const options = node('div', undefined, p, 'aiExploreControls');
+  async function saveConfig() {
+    const value = key.value.trim();
+    const v = await post('/api/deepseek/config', { model: model.value, ...(value ? { key: value } : {}) });
+    key.value = '';
+    deepseekSettings.tested = null;
+    testStatus.classList.remove('success');
+    showConfig(v);
+  }
+  function showConfig(v) {
+    Object.assign(deepseekSettings, v);
+    model.value = v.model;
+    key.placeholder = v.configured ? '已配置 · 留空保持现有密钥' : '粘贴你的 API Key';
+    storage.textContent = v.configured
+      ? v.storage === 'secure'
+        ? '已保存在系统凭据管理器 · 重启后仍可使用'
+        : '系统凭据不可用 · 密钥仅保留在本次本机服务运行期间'
+      : '尚未配置。保存后可跨页面使用；连接测试只发送固定短句，可能收费。';
+    settings.querySelector('summary').textContent = v.configured
+      ? 'DeepSeek · 已配置'
+      : 'DeepSeek 设置与连接测试';
+  }
   const chat = node('div', undefined, p, 'aiConversation');
+  const askFold = fold(p, '提问与本章授权');
+  askFold.open = !(state.messages[current] || []).some((m) => m.role === 'assistant');
+  if (!askFold.open) askFold.querySelector('summary').textContent = '继续提问';
+  const options = node('div', undefined, askFold, 'aiExploreControls');
   const defaultQuestion =
     id && current !== 6
       ? '请以「' + focusText(id)[0] + '」为当前探索重点。' + aiPrompts[current]
@@ -1082,8 +1151,10 @@ function guidePanel(id = selected) {
       $('status').textContent = '正在读取当前章节资料，请稍候。';
       try {
         const payload = AIContext.build(state, current, id);
+        payload.visual_targets = [
+          ...new Set([...$('stage').querySelectorAll('[data-id]')].map((el) => el.dataset.id)),
+        ].map((anchor) => ({ anchor, label: focusText(anchor).slice(0, 2).join(' · ') }));
         const result = await post('/api/deepseek/explore', {
-          ...config(),
           consent: true,
           stage: current + 1,
           payload,
@@ -1091,11 +1162,14 @@ function guidePanel(id = selected) {
         });
         (state.messages[current] ??= []).push(
           { role: 'user', text: q },
-          { role: 'assistant', text: result.text, truncated: result.truncated },
+          { role: 'assistant', text: result.text, sections: result.sections, truncated: result.truncated },
         );
         question.value = '';
+        askFold.open = false;
+        askFold.querySelector('summary').textContent = '继续提问';
+        settings.open = false;
         redraw();
-        chat.lastElementChild?.scrollIntoView({
+        chat.scrollIntoView({
           block: 'start',
           behavior: calm.matches ? 'auto' : 'smooth',
         });
@@ -1109,7 +1183,7 @@ function guidePanel(id = selected) {
     },
     'primary',
   );
-  button(controls, current === 6 ? '阅读并导出命运之书' : '继续下一章', () => {
+  button(cmd(p), current === 6 ? '阅读并导出命运之书' : '继续下一章', () => {
     if (busy) return;
     if (current === 6) return openReading('b7');
     $('panel').close();
@@ -1117,42 +1191,147 @@ function guidePanel(id = selected) {
   });
   button(p, '其他模型与使用说明', legacyGuidePanel, 'subtle');
   button(p, '返回本章资料', () => openReading(id), 'subtle');
-  function config() {
-    return { key: deepseekSettings.key.trim(), model: deepseekSettings.model };
-  }
   function configured() {
-    if (config().key) return true;
+    if (deepseekSettings.configured && !key.value.trim() && model.value === deepseekSettings.model)
+      return true;
     settings.open = true;
     key.focus();
-    testStatus.textContent = '请填写自己的 DeepSeek API Key。';
+    testStatus.textContent = '请先保存配置或测试连接。';
     return false;
-  }
-  function changed() {
-    deepseekSettings.tested = null;
-    consent.checked = false;
-    testStatus.classList.remove('success');
-    testStatus.textContent = '尚未测试连接。';
   }
   function lock(on) {
     busy = on;
-    for (const el of p.querySelectorAll('button,input,select,textarea')) el.disabled = on;
+    for (const el of p.querySelectorAll('button,input,select,textarea')) {
+      if (on) {
+        el.dataset.wasDisabled = String(el.disabled);
+        el.disabled = true;
+      } else if ('wasDisabled' in el.dataset) {
+        el.disabled = el.dataset.wasDisabled === 'true';
+        delete el.dataset.wasDisabled;
+      }
+    }
     $('closePanel').disabled = on;
   }
   function redraw() {
     chat.replaceChildren();
-    for (const m of state.messages[current] || []) {
-      const card = node('article', undefined, chat, m.role === 'user' ? 'aiQuestion' : 'aiAnswer');
-      node('h3', m.role === 'user' ? '我的提问' : '星语向导', card);
-      node('p', m.text, card, 'bookText');
-      if (m.truncated) hint(card, '本次回复达到长度上限，可继续解读。');
+    const messages = state.messages[current] || [];
+    const last = messages[messages.length - 1];
+    if (!last) return;
+    if (validSections(last.sections)) {
+      const cards = last.sections;
+      const reader = node('section', undefined, chat, 'guidedReader');
+      const stars = node('nav', undefined, reader, 'readingStars');
+      stars.setAttribute('aria-label', '解读段落');
+      const body = node('div', undefined, reader, 'guidedCard');
+      const nav = cmd(reader);
+      let index = Math.min(last.cardIndex || 0, cards.length - 1);
+      function reveal(n, scroll = false) {
+        index = n;
+        last.cardIndex = n;
+        const c = cards[n];
+        body.replaceChildren();
+        [...stars.children].forEach((el, i) => {
+          el.classList.toggle('passed', i <= n);
+          el.setAttribute('aria-current', i === n ? 'step' : 'false');
+        });
+        node('small', '星语 · ' + (n + 1) + ' / ' + cards.length, body, 'readingCount');
+        const anchor = findReadingAnchor(c.anchor) || findReadingAnchor(id);
+        if (anchor) {
+          emphasizeReadingAnchor(anchor);
+          const target = node('div', undefined, body, 'readingTarget');
+          if (current === 0 && namesOfPlanets.includes(anchor)) {
+            const orb = node('span', undefined, target, 'guideOrb');
+            orb.innerHTML =
+              '<svg viewBox="-32 -32 64 64" aria-hidden="true">' +
+              sphere(namesOfPlanets.indexOf(anchor), 64) +
+              '</svg>';
+          }
+          node('span', focusText(anchor)[0], target);
+        } else resetReadingAnchor();
+        node('h2', c.title, body);
+        node('p', c.insight, body, 'guidedInsight');
+        const evidence = node('div', undefined, body, 'evidenceChips');
+        c.evidence.forEach((v) => node('span', v, evidence));
+        node('p', c.detail, body, 'guidedDetail');
+        if (c.question) node('blockquote', c.question, body);
+        prev.disabled = n === 0;
+        next.disabled = n === cards.length - 1;
+        next.textContent = n === cards.length - 1 ? '本次探索完成' : '点亮下一段';
+        body.classList.remove('cardReveal');
+        void body.offsetWidth;
+        body.classList.add('cardReveal');
+        if (scroll) reader.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
+      }
+      cards.forEach((c, i) => {
+        const b = button(stars, '✧', () => reveal(i, true));
+        b.setAttribute('aria-label', '第 ' + (i + 1) + ' 段：' + c.title);
+      });
+      const prev = button(nav, '上一段', () => reveal(index - 1, true));
+      const next = button(nav, '点亮下一段', () => reveal(index + 1, true), 'primary');
+      reveal(index);
+    } else {
+      const old = fold(chat, '阅读旧版完整解读');
+      node('p', last.text, old, 'bookText');
+    }
+    if (messages.length > 2) {
+      const history = fold(chat, '此前的探索记录');
+      for (const m of messages.slice(0, -2)) {
+        heading(history, m.role === 'user' ? '我的提问' : '星语向导');
+        node('p', m.text, history, 'bookText');
+      }
     }
   }
-  key.oninput = () => {
-    deepseekSettings.key = key.value;
-    changed();
-  };
-  if (!deepseekSettings.key) settings.open = true;
-  testStatus.textContent = deepseekSettings.tested || '尚未测试连接。';
-  testStatus.classList.toggle('success', !!deepseekSettings.tested);
+  showConfig(deepseekSettings);
+  settings.open = !deepseekSettings.configured;
   redraw();
+  fetch('/api/deepseek/config', { cache: 'no-store' })
+    .then(async (r) => {
+      if (!r.ok) throw Error('无法读取配置，请确认已启动最新版服务。');
+      return r.json();
+    })
+    .then((v) => {
+      if (!settings.isConnected || busy || key.value) return;
+      showConfig(v);
+      settings.open = !v.configured;
+      testStatus.textContent = deepseekSettings.tested || '';
+    })
+    .catch((e) => {
+      if (settings.isConnected) {
+        settings.open = true;
+        testStatus.textContent = e.message;
+      }
+    });
+}
+function validSections(v) {
+  return (
+    Array.isArray(v) &&
+    v.length > 0 &&
+    v.length <= 7 &&
+    v.every(
+      (c) =>
+        c &&
+        ['title', 'insight', 'detail', 'question', 'anchor'].every((k) => typeof c[k] === 'string') &&
+        Array.isArray(c.evidence) &&
+        c.evidence.length <= 3 &&
+        c.evidence.every((x) => typeof x === 'string'),
+    )
+  );
+}
+function findReadingAnchor(id) {
+  if (!id) return null;
+  return [...$('stage').querySelectorAll('[data-id]')].some((el) => el.dataset.id === id) ? id : null;
+}
+function resetReadingAnchor() {
+  if (!$('panel').classList.contains('guided')) return;
+  $('stage')
+    .querySelectorAll('.reading-lit')
+    .forEach((el) => el.classList.remove('reading-lit'));
+  instrument.show(selected);
+}
+function emphasizeReadingAnchor(id) {
+  resetReadingAnchor();
+  instrument.show(id);
+  for (const el of $('stage').querySelectorAll('[data-id]')) {
+    if (el.dataset.id === id) el.classList.add('reading-lit');
+  }
 }

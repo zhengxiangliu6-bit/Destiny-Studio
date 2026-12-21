@@ -2059,3 +2059,52 @@ tr:last-child td {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+
+/* A small field guide attached to the actual celestial objects. */
+.houseDefinition { color: #e1d5bb; border-left: 1px solid #e5c58a88; padding-left: 13px; }
+.houseBrief { font-size: .86em; color: #e1ceac; margin: .32em 0; }
+.planetGuideRow { display: flex; width: 100%; align-items: center; gap: 12px; text-align: left; padding: 10px; margin: 6px 0; }
+.guideOrb { flex: 0 0 54px; width: 54px; height: 54px; display: inline-flex; align-items: center; }
+.guideOrb svg { width: 100%; height: 100%; }
+.planetGuideRow strong, .planetGuideRow small { display: block; }
+.planetGuideRow small { color: #c4bbab; font-size: .8rem; line-height: 1.6; margin-top: 4px; }
+#panel.guided::backdrop { background: #03071928; backdrop-filter: none; }
+.readingStars { display: flex; justify-content: center; gap: 8px; margin: 12px 0; }
+.readingStars button { width: 34px; height: 34px; padding: 0; border-radius: 50%; color: #7d849d; border: 1px solid #747a9a55; }
+.readingStars button.passed { color: #f9db99; border-color: #d7b76e88; }
+.readingStars button[aria-current="step"] { background: #eac67824; box-shadow: 0 0 20px #e3bb6355; }
+.guidedCard { border: 1px solid #bfa16c70; padding: 20px; border-radius: 16px; background: radial-gradient(ellipse at 85% 0%, #9f784820, transparent 65%), #11182e; }
+.readingCount { color: #bfa16c; letter-spacing: .15em; }
+.readingTarget { display: flex; align-items: center; gap: 8px; color: #e2ca99; margin-top: 10px; }
+.readingTarget .guideOrb { width: 40px; height: 40px; flex-basis: 40px; }
+#content .guidedCard h2 { font-size: clamp(1.35rem, 3vw, 1.9rem); font-weight: 400; margin: .7em 0 .4em; color: #ffe8b4; }
+.guidedInsight { color: #f4dfb8; font-size: 1.13rem; }
+.evidenceChips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.evidenceChips span { border: 1px solid #c4a57555; border-radius: 20px; background: #c4a57512; color: #d9cbaa; padding: 5px 9px; font-size: .78rem; }
+.guidedDetail { color: #cad0dc; line-height: 1.8; }
+.cardReveal { animation: cardReveal .35s ease-out; }
+@keyframes cardReveal { from {opacity: .3; transform: translateY(6px)} to {opacity: 1; transform: none} }
+.reading-lit { filter: drop-shadow(0 0 9px #ffcf83); }
+@media (prefers-reduced-motion: reduce) { .cardReveal {animation:none} }
+@media (max-width: 700px) { .houseBrief { display: none; } }
+.reading-lit { --reveal: 1; }
+#content .guidedCard .guidedInsight { color: #ffe4b4; }
+#content .guidedCard .guidedDetail { color: #cad0dc; }
+#panel .planetGuideRow small { font-family: inherit; letter-spacing: 0; color: #c4bbab; }
+#panel.guided .aiSettings { margin: 12px 0; }
+#panel.guided .guidedCard blockquote { font-size: .94rem; padding: 10px 12px; margin: 14px 0 0; }
+@media (min-width: 900px) and (orientation: landscape) {
+  body:has(#panel.guided[open]) #cosmos { left: calc((100vw - 496px) / 2); width: min(64svh, calc(100vw - 540px)); height: min(64svh, calc(100vw - 540px)); top: 49%; }
+  body:has(#panel.guided[open]) :is(#intro,#nav,#viewbar,.paging) { visibility: hidden; }
+}
+@media (max-width: 899px) and (orientation: portrait) {
+  #panel.guided { height: 69svh; margin: auto 0 0; width: 100%; border-radius: 20px 20px 0 0; }
+  #panel.guided > header { padding: 13px 20px; }
+  #panel.guided > header h2 { font-size: 1.35rem; }
+  body:has(#panel.guided[open]) #cosmos { left: 50%; top: 15svh; width: min(67vw, 30svh); height: min(67vw, 30svh); }
+  body:has(#panel.guided[open]) :is(#intro,#nav,#viewbar,.paging,#caption,.tools,.brand) { visibility: hidden; }
+}
+.guidedReader { scroll-margin-top: 8px; }
+#content .guidedCard p { margin-bottom: 10px; }
+#content .guidedCard .readingCount { letter-spacing: .12em; }
+#panel.guided #content > .lead { margin-top: 0; }

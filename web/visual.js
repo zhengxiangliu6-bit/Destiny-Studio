@@ -26,6 +26,33 @@ const houseThemes = [
   '群体愿景',
   '独处休整',
 ];
+// Offline reference: houses represent life domains; planets represent symbolic functions.
+const houseGuide = [
+  '外在气质、身体形象、行动起点与看待世界的方式。',
+  '个人收入、财物、技能、自我价值与资源管理。',
+  '日常学习、表达、信息交流、手足与近距离出行。',
+  '家庭、成长环境、私人空间、归属感与内在根基。',
+  '创造力、兴趣、恋爱体验、玩乐与自我表达。',
+  '日常工作、习惯、服务、技能磨练与生活照料。',
+  '伴侣、合作、契约，以及如何与他人建立平等关系。',
+  '共享资金、债务、信任、亲密界限与深层转变。',
+  '高等学习、远行、世界观、信念与跨文化探索。',
+  '职业方向、社会角色、责任、声誉与长期目标。',
+  '朋友、组织、社会网络、共同理想与群体资源。',
+  '独处、幕后活动、休整、内在反思与难觉察的习惯。',
+];
+const planetGuide = {
+  Sun: '象征意志、身份认同与主动选择的方向。',
+  Moon: '象征情绪反应、习惯、本能需求与安全感。',
+  Mercury: '象征学习、思考、信息处理、语言与沟通。',
+  Venus: '象征喜好、审美、价值感、吸引力与相处方式。',
+  Mars: '象征行动力、欲望、竞争、勇气与界限。',
+  Jupiter: '象征扩展、学习、信念、成长与机会意识。',
+  Saturn: '象征规则、限制、责任、纪律与长期积累。',
+  Uranus: '现代占星中象征独立、创新、改变与打破常规。',
+  Neptune: '现代占星中象征想象、理想、共情与模糊的界限。',
+  Pluto: '现代占星中象征深层转变、权力、失去与重建。',
+};
 const rulers = 'Mars Venus Mercury Moon Sun Mercury Venus Mars Jupiter Saturn Saturn Jupiter'.split(' ');
 const aspects = { 0: '合相', 60: '六合', 90: '四分', 120: '三分', 180: '对分' };
 const zodiacKeys = ['fortune', 'spirit'];

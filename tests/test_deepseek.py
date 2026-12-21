@@ -6,15 +6,32 @@ import httpx
 from fastapi.testclient import TestClient
 from app import app
 from deepseek import URL
+from credential_store import CredentialStore, SERVICE, ACCOUNT
 
 KEY = 'fictional-test-credential'
 BASE = {'key': KEY, 'model': 'deepseek-flash', 'consent': True}
+
+
+class FakeVault:
+    def __init__(self): self.data = {}
+    def get_password(self, service, account): return self.data.get((service, account))
+    def set_password(self, service, account, value): self.data[(service, account)] = value
+    def delete_password(self, service, account): del self.data[(service, account)]
+
+
+CARD = {'title': '主题', 'insight': '象征发现', 'detail': '依据的解释',
+        'evidence': ['第五宫'], 'question': '你如何理解？', 'anchor': 'h5'}
 
 
 class DeepSeekTests(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(app)
         self.calls = []
+        self.vault = FakeVault()
+        self.store = CredentialStore(lambda: self.vault)
+        self.storage_patch = patch('deepseek.credentials', self.store)
+        self.storage_patch.start()
+        self.addCleanup(self.storage_patch.stop)
         self.reply = {'choices': [{'message': {'content': '连接成功', 'reasoning_content': 'private'}, 'finish_reason': 'stop'}],
                       'usage': {'prompt_tokens': 10, 'completion_tokens': 3, 'total_tokens': 13}}
         self.code = 200
@@ -50,11 +67,15 @@ class DeepSeekTests(unittest.TestCase):
     def test_each_chapter_and_final_report(self):
         for stage in range(1, 8):
             with self.subTest(stage=stage):
+                self.reply['choices'][0]['message']['content'] = json.dumps({'sections':[CARD]*(5 if stage == 7 else 3)})
                 response = self.client.post('/api/deepseek/explore', json={
                     **BASE, 'stage': stage, 'question': '问题', 'payload': {'selection': {'id': 'h5'}}})
                 self.assertEqual(response.status_code, 200)
                 body = json.loads(self.calls[-1].content)
-                self.assertEqual(body['max_tokens'], 3200 if stage == 7 else 1500)
+                self.assertEqual(body['max_tokens'], 3600 if stage == 7 else 2200)
+                self.assertEqual(body['response_format'], {'type':'json_object'})
+                self.assertEqual(len(response.json()['sections']), 5 if stage == 7 else 3)
+                self.assertIn('依据：第五宫', response.json()['text'])
                 self.assertIn('h5', body['messages'][1]['content'])
                 self.assertIn('问题', body['messages'][1]['content'])
                 if stage == 7:
@@ -100,3 +121,40 @@ class DeepSeekTests(unittest.TestCase):
                              'payload': {'data':'x'*100001}})
         self.assertEqual(r.status_code, 400)
         self.assertFalse(self.calls)
+
+    def test_saved_config_survives_store_restart_and_never_reads_back_key(self):
+        r = self.client.post('/api/deepseek/config', json={'key': KEY, 'model': 'deepseek-v4-pro'})
+        self.assertEqual(r.json(), {'configured': True, 'model': 'deepseek-v4-pro', 'storage': 'secure'})
+        self.assertNotIn(KEY, r.text)
+        with patch('deepseek.credentials', CredentialStore(lambda: self.vault)):
+            status = self.client.get('/api/deepseek/config')
+            self.assertNotIn(KEY, status.text)
+            self.assertTrue(status.json()['configured'])
+            r = self.client.post('/api/deepseek/test', json={'consent': True})
+            self.assertEqual(r.status_code, 200)
+            self.assertEqual(self.calls[-1].headers['authorization'], 'Bearer ' + KEY)
+            self.assertEqual(json.loads(self.calls[-1].content)['model'], 'deepseek-v4-pro')
+            self.assertFalse(self.client.delete('/api/deepseek/config').json()['configured'])
+        self.assertFalse(self.store.status()['configured'])
+
+    def test_session_fallback(self):
+        with patch('deepseek.credentials', CredentialStore(lambda: None)):
+            r = self.client.post('/api/deepseek/config', json={'key': KEY})
+            self.assertEqual(r.json()['storage'], 'session')
+            self.assertNotIn(KEY, r.text)
+            self.assertEqual(self.client.post('/api/deepseek/test', json={'consent': True}).status_code, 200)
+            self.assertFalse(self.client.delete('/api/deepseek/config').json()['configured'])
+        self.assertFalse(CredentialStore(lambda: None).status()['configured'])
+
+    def test_invalid_card_output_is_not_rendered_as_chat(self):
+        for content in ('plain chat', '{"sections":[]}', '{"sections":[1,2,3]}'):
+            self.reply['choices'][0]['message']['content'] = content
+            r = self.client.post('/api/deepseek/explore', json={**BASE, 'stage': 1, 'payload': {}})
+            self.assertEqual(r.status_code, 502)
+            self.assertNotIn(content, r.text)
+
+    def test_config_cross_origin(self):
+        r = self.client.post('/api/deepseek/config', json={'key': KEY},
+                             headers={'Origin':'https://foreign.example'})
+        self.assertEqual(r.status_code, 403)
+        self.assertFalse(self.store.status()['configured'])

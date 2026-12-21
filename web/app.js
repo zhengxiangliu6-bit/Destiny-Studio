@@ -103,6 +103,7 @@ function intro() {
     if (byHouse) {
       const c = state.data.natal,
         h = SkyGeometry.house(c, SkyGeometry.numberFor(c, selected));
+      node('p', houseGuide[h.number - 1], wrap, 'houseBrief');
       if (h.planets.length) {
         const list = node('div', undefined, wrap, 'residents');
         for (const [key, planet] of h.planets) {
