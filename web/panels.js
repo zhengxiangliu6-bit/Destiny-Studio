@@ -182,6 +182,7 @@ function clockData(p, id) {
     ms.map((m) => label(m.lord)),
     selectedIndex,
     (i, sub) => {
+      readingFocus = 'f' + i;
       const m = ms[i];
       lead(sub, label(m.lord) + '主限');
       desc(sub, date(m.start) + ' 至 ' + date(m.end));
@@ -227,6 +228,7 @@ function lotData(p, id) {
       list.map((t) => signName(t.sign)),
       row === which ? index : 0,
       (i, q) => {
+        readingFocus = 'l' + row + '-' + i;
         const t = list[i];
         desc(q, signName(t.sign) + ' · ' + date(t.start) + ' 至 ' + date(t.end));
         table(
@@ -258,6 +260,7 @@ function memoryData(p, id) {
     list.map((t) => t.period),
     id ? +id.slice(1) : 0,
     (i, q) => {
+      readingFocus = 'm' + i;
       const h = list[i],
         old = state.history[i] || { result: 'unknown', experience: '' };
       lead(q, h.period + ' 年');
@@ -299,6 +302,7 @@ function yearData(p, id) {
     Array.from({ length: 10 }, (_, i) => state.birth.year + i),
     id ? +id.slice(1) : 0,
     (i, q) => {
+      readingFocus = 'y' + i;
       const y = String(state.birth.year + i),
         r = d.progressions.find((x) => x.date.startsWith(y));
       if (r) {
@@ -339,6 +343,7 @@ function pathData(p, id) {
   const d = state.data,
     c = d.natal;
   tabs(p, titles, id ? +id.slice(1) : 0, (i, q) => {
+    readingFocus = 'p' + i;
     const topic = focusText('p' + i);
     lead(q, topic[2]);
     const descriptions = [
@@ -376,13 +381,24 @@ function pathData(p, id) {
     hint(q, '解读用于整理想法。涉及金钱、职业与关系的决定，请结合现实条件判断。');
   });
 }
+let readingFocus = null;
 function openReading(id) {
+  readingFocus = id;
   const p = panel(
     stage === 0 && id ? focusText(id)[0] : shortTitles[stage],
     'CHAPTER ' + pad(stage + 1) + '  /  07',
   );
+  if (isLocal) {
+    const a = button(
+      p,
+      stage === 6 ? '✧  AI 综合解读' : '✧  与 AI 探索此处',
+      () => guidePanel(readingFocus),
+      'aiEntry',
+    );
+    a.title = '使用当前章节和落点作为上下文';
+  }
   [natalData, clockData, lotData, memoryData, yearData, pathData, bookData][stage](p, id);
-  if (stage !== 6) button(p, '探索向导', guidePanel, 'subtle');
+  if (!isLocal && stage !== 6) button(p, '探索向导', () => guidePanel(id), 'subtle');
 }
 function download(name, text, type) {
   const url = URL.createObjectURL(new Blob([text], { type: type + ';charset=utf-8' }));
@@ -462,7 +478,10 @@ function pageText(i) {
     text.push(
       '',
       '探索向导 · 对话记录',
-      ...state.messages[i].map((m) => (m.role === 'user' ? '我　' : '向导　') + m.text),
+      ...state.messages[i].map(
+        (m) =>
+          (m.role === 'user' ? '我　' : '向导　') + m.text + (m.truncated ? '（正文达到输出上限）' : ''),
+      ),
     );
   return text.join('\n');
 }
@@ -597,7 +616,11 @@ async function runStudy(b, old) {
         if (Array.isArray(messages))
           s.messages[i] = messages
             .filter((v) => v && ['assistant', 'user'].includes(v.role) && typeof v.text === 'string')
-            .map(({ role, text }) => ({ role, text }));
+            .map(({ role, text, truncated }) => ({
+              role,
+              text,
+              ...(truncated ? { truncated: true } : {}),
+            }));
         const marks = old.reveals?.[i];
         if (Array.isArray(marks))
           s.reveals[i] = marks
@@ -778,7 +801,7 @@ let credentials = {};
 function clearModel() {
   credentials = {};
 }
-function guidePanel() {
+function legacyGuidePanel() {
   const p = panel('探索向导', 'GUIDE  /  ' + pad(stage + 1));
   lead(p, chapterTitles[stage]);
   const help = [
@@ -914,3 +937,222 @@ $('panel').addEventListener('cancel', (e) => {
 $('panel').addEventListener('close', () => {
   if (!busy && !$('panel').open) $('content').replaceChildren();
 });
+
+// The API credential is deliberately separate from state and from exported archives.
+// A page reload or an explicit clear removes it. No localStorage or key readback API.
+const deepseekSettings = { key: '', model: 'deepseek-flash', tested: null };
+const aiPrompts = [
+  '结合这张盘，我最值得探索的性格与人生课题是什么？',
+  '结合当前主限、副限、小限，哪些主题值得留意？',
+  '福点和精神点的周期有什么差异？',
+  '请逐项对照我的经历，指出符合、反例和未知。按实际记录判断。',
+  '请解读所选年份的行运和次限主题，给出对应依据。',
+  '从当前关注方向出发，结合我的真实经历提出可实践的思考方向。',
+  '请整合前六章，生成我的命运之书，标明未完成的探索。',
+];
+function usageText(res) {
+  return [
+    res.model,
+    (res.elapsed_ms / 1000).toFixed(1) + ' 秒',
+    Number.isInteger(res.usage?.total_tokens) ? res.usage.total_tokens + ' tokens' : '服务未返回用量',
+    res.truncated ? '正文达到输出上限，可继续追问' : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+function guidePanel(id = selected) {
+  // Event handlers may call the guide with a MouseEvent.
+  if (id !== null && typeof id !== 'string') id = selected;
+  if (!isLocal) return legacyGuidePanel();
+  if (busy) return;
+  const current = stage;
+  const p = panel(current === 6 ? '命运之书 · AI' : '星语向导', 'DEEPSEEK / ' + pad(current + 1));
+  lead(p, current === 6 ? '汇聚你的七章探索' : chapterTitles[current]);
+  if (id && current !== 6) hint(p, '正在探索 · ' + focusText(id)[0]);
+  if (state.demo) hint(p, '当前使用虚构示例星盘。');
+  if (current === 6) {
+    const strip = node('div', undefined, p, 'aiCoverage');
+    for (let i = 0; i < 6; i++) {
+      const done = (state.messages[i] || []).some((m) => m.role === 'assistant');
+      const mark = node('span', shortTitles[i], strip, done ? 'complete' : '');
+      mark.title = done ? '已有 AI 解读' : '尚无 AI 解读';
+      mark.setAttribute('aria-label', shortTitles[i] + '：' + mark.title);
+    }
+    hint(p, '综合报告包含前六章已记录的内容。尚无对话的章节会标明缺失，你仍可生成报告。');
+  }
+  const settings = fold(p, 'DeepSeek 设置与连接测试');
+  settings.classList.add('aiSettings');
+  const keyLabel = node('label', '本机 API Key', settings);
+  const key = node('input', undefined, keyLabel);
+  key.type = 'password';
+  key.autocomplete = 'off';
+  key.spellcheck = false;
+  key.maxLength = 500;
+  key.value = deepseekSettings.key;
+  key.placeholder = '在此粘贴你的 API Key';
+  choice(
+    settings,
+    '模型',
+    {
+      'deepseek-flash': 'DeepSeek Flash · 日常探索',
+      'deepseek-v4-pro': 'DeepSeek V4 Pro · 深度解读',
+    },
+    deepseekSettings.model,
+    (value) => {
+      deepseekSettings.model = value;
+      changed();
+    },
+  );
+  hint(
+    settings,
+    '仅保留在本次页面内存。刷新页面、关闭页面或清除密钥后需要重新填写。连接测试仅发送固定测试文字，可能产生少量费用。',
+  );
+  const testStatus = node('p', '', settings, 'aiTestStatus');
+  testStatus.setAttribute('role', 'status');
+  const actions = cmd(settings);
+  button(
+    actions,
+    '测试连接',
+    async () => {
+      if (busy || !configured()) return;
+      lock(true);
+      testStatus.textContent = '正在请求 DeepSeek…';
+      try {
+        const res = await post('/api/deepseek/test', { ...config(), consent: true });
+        deepseekSettings.tested = '连接成功 · ' + usageText(res);
+        testStatus.textContent = deepseekSettings.tested + '\n回复：' + res.text;
+      } catch (e) {
+        deepseekSettings.tested = null;
+        testStatus.textContent = e.message;
+        testStatus.classList.remove('success');
+        return;
+      } finally {
+        lock(false);
+      }
+      testStatus.classList.add('success');
+    },
+    'primary',
+  );
+  button(actions, '清除密钥', () => {
+    key.value = deepseekSettings.key = '';
+    changed();
+    testStatus.textContent = '密钥已从页面内存清除。';
+  });
+  const options = node('div', undefined, p, 'aiExploreControls');
+  const chat = node('div', undefined, p, 'aiConversation');
+  const defaultQuestion =
+    id && current !== 6
+      ? '请以「' + focusText(id)[0] + '」为当前探索重点。' + aiPrompts[current]
+      : aiPrompts[current];
+  node('p', defaultQuestion, options, 'aiPrompt');
+  choice(
+    options,
+    '关注方向',
+    Object.fromEntries(['整体', ...titles].map((t) => [t, t])),
+    state.focus,
+    (value) => (state.focus = value),
+  );
+  const question = node('textarea', undefined, options);
+  question.maxLength = 4000;
+  question.rows = 3;
+  question.placeholder = '也可以写下你自己的问题…';
+  question.setAttribute('aria-label', '向导提问');
+  const consentLabel = node('label', undefined, options, 'check');
+  const consent = node('input', undefined, consentLabel);
+  consent.type = 'checkbox';
+  consentLabel.append(
+    document.createTextNode(
+      '同意将星盘计算数据、当前章节、相关回顾及对话发送至 DeepSeek。本章请求可能产生费用，服务商可能留存内容。',
+    ),
+  );
+  const controls = cmd(options);
+  const ask = button(
+    controls,
+    current === 6 ? '生成命运之书' : '开始 AI 解读',
+    async () => {
+      if (busy || !configured()) return;
+      if (!consent.checked) {
+        $('status').textContent = '请先确认本章数据传输授权。';
+        consent.focus();
+        return;
+      }
+      const q = question.value.trim() || defaultQuestion;
+      lock(true);
+      ask.textContent = '星语向导正在解读…';
+      $('status').textContent = '正在读取当前章节资料，请稍候。';
+      try {
+        const payload = AIContext.build(state, current, id);
+        const result = await post('/api/deepseek/explore', {
+          ...config(),
+          consent: true,
+          stage: current + 1,
+          payload,
+          question: q,
+        });
+        (state.messages[current] ??= []).push(
+          { role: 'user', text: q },
+          { role: 'assistant', text: result.text, truncated: result.truncated },
+        );
+        question.value = '';
+        redraw();
+        chat.lastElementChild?.scrollIntoView({
+          block: 'start',
+          behavior: calm.matches ? 'auto' : 'smooth',
+        });
+        $('status').textContent = '解读完成 · ' + usageText(result);
+      } catch (e) {
+        $('status').textContent = e.message;
+      } finally {
+        lock(false);
+        ask.textContent = current === 6 ? '继续完善报告' : '继续 AI 解读';
+      }
+    },
+    'primary',
+  );
+  button(controls, current === 6 ? '阅读并导出命运之书' : '继续下一章', () => {
+    if (busy) return;
+    if (current === 6) return openReading('b7');
+    $('panel').close();
+    go(current + 1);
+  });
+  button(p, '其他模型与使用说明', legacyGuidePanel, 'subtle');
+  button(p, '返回本章资料', () => openReading(id), 'subtle');
+  function config() {
+    return { key: deepseekSettings.key.trim(), model: deepseekSettings.model };
+  }
+  function configured() {
+    if (config().key) return true;
+    settings.open = true;
+    key.focus();
+    testStatus.textContent = '请填写自己的 DeepSeek API Key。';
+    return false;
+  }
+  function changed() {
+    deepseekSettings.tested = null;
+    consent.checked = false;
+    testStatus.classList.remove('success');
+    testStatus.textContent = '尚未测试连接。';
+  }
+  function lock(on) {
+    busy = on;
+    for (const el of p.querySelectorAll('button,input,select,textarea')) el.disabled = on;
+    $('closePanel').disabled = on;
+  }
+  function redraw() {
+    chat.replaceChildren();
+    for (const m of state.messages[current] || []) {
+      const card = node('article', undefined, chat, m.role === 'user' ? 'aiQuestion' : 'aiAnswer');
+      node('h3', m.role === 'user' ? '我的提问' : '星语向导', card);
+      node('p', m.text, card, 'bookText');
+      if (m.truncated) hint(card, '本次回复达到长度上限，可继续解读。');
+    }
+  }
+  key.oninput = () => {
+    deepseekSettings.key = key.value;
+    changed();
+  };
+  if (!deepseekSettings.key) settings.open = true;
+  testStatus.textContent = deepseekSettings.tested || '尚未测试连接。';
+  testStatus.classList.toggle('success', !!deepseekSettings.tested);
+  redraw();
+}

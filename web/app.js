@@ -233,7 +233,12 @@ $('back').onclick = () => selectStar(null);
 $('read').onclick = () => state && openReading(selected);
 $('profile').onclick = () => state && birthPanel();
 $('archiveToggle').onclick = () => state && archivePanel();
-$('guide').onclick = () => state && guidePanel();
+$('guide').onclick = () => state && guidePanel(selected);
+if (isLocal) {
+  $('guide').setAttribute('aria-label', 'AI 向导与模型设置');
+  $('guide').title = 'AI 向导与模型设置';
+  $('guide').lastElementChild.textContent = 'AI 向导';
+}
 $('closePanel').onclick = () => {
   if (!busy) $('panel').close();
 };

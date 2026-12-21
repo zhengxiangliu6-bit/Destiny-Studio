@@ -1982,3 +1982,80 @@ tr:last-child td {
     display: none;
   }
 }
+
+/* DeepSeek stays within the reading drawer, keeping the main sky clear. */
+#content .aiEntry {
+  width: 100%;
+  justify-content: center;
+  border: 1px solid #dfc48b90;
+  border-radius: 3px;
+  padding: 0.9em 1em;
+  margin: 0.4em 0 1.1em;
+  background: linear-gradient(110deg, #acabff12, #ffd68c1c, #acabff12);
+  color: #ffdf9d;
+  letter-spacing: 0.12em;
+}
+#content .aiEntry:hover {
+  background: #c89f4844;
+}
+.aiSettings {
+  margin: 1.2em 0;
+}
+.aiTestStatus {
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.aiTestStatus.success {
+  color: #a0d9c2;
+}
+.aiPrompt {
+  color: #d9c69e;
+  border-left: 1px solid #d7b86a88;
+  padding-left: 0.9em;
+}
+.aiExploreControls textarea {
+  min-height: 88px;
+}
+.aiCoverage {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+.aiCoverage span {
+  border: 1px solid #8c92b33d;
+  text-align: center;
+  padding: 0.55em 0.12em;
+  color: #9ca4be;
+  font-size: 0.83rem;
+}
+.aiCoverage span.complete {
+  border-color: #e8c77b95;
+  background: #e8c77b12;
+  color: #ffe0a1;
+}
+.aiConversation:empty {
+  display: none;
+}
+.aiAnswer,
+.aiQuestion {
+  margin: 1.1em 0;
+  padding: 0.2em 1em;
+  border-left: 1px solid #e8c77b75;
+  background: #e8c77b08;
+}
+.aiQuestion {
+  border-color: #a8b5e263;
+  background: #d3daff07;
+}
+#content .aiQuestion h3,
+#content .aiAnswer h3 {
+  margin: 0.7em 0 0.4em;
+  font-size: 0.92rem;
+  color: #f5d8a0;
+}
+.aiAnswer .bookText,
+.aiQuestion .bookText {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

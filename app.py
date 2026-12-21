@@ -110,4 +110,17 @@ async def dialogue(r:Dialogue):
         obj=res.json();return {'text':obj['choices'][0]['message']['content'],'usage':obj.get('usage')}
     except HTTPException:raise
     except Exception:raise HTTPException(502,'模型请求失败，请检查网络、地址及配置')
+# Validation errors must never echo submitted secrets.
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
+from starlette.responses import JSONResponse
+from deepseek import router as deepseek_router
+
+@app.exception_handler(RequestValidationError)
+async def safe_validation(request: Request, exc: RequestValidationError):
+    if request.url.path in ('/api/reading', '/api/dialogue') or request.url.path.startswith('/api/deepseek/'):
+        return JSONResponse({'detail': '模型请求参数无效，请检查密钥、模型和输入格式。'}, 422)
+    return await request_validation_exception_handler(request, exc)
+
+app.include_router(deepseek_router)
 app.mount('/',StaticFiles(directory=ROOT/'web',html=True),name='web')
