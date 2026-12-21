@@ -186,15 +186,21 @@ function scene(d) {
 function focusText(id) {
   const d = state.data,
     i = +id.slice(1);
-  if (id.startsWith('z')) {
-    const names = Object.entries(d.natal.planets)
-      .filter(([, v]) => v.sign === zodiac[i])
-      .map(([k]) => label(k));
+  if (stage === 0 && /^[hz]/.test(id)) {
+    const h = SkyGeometry.house(d.natal, SkyGeometry.numberFor(d.natal, id));
+    const heading = id.startsWith('z') ? signNames[h.sign] + '座' : '第 ' + h.number + ' 宫';
+    const subtitle = id.startsWith('z') ? '第 ' + h.number + ' 宫' : signNames[h.sign] + '座';
     return [
-      signNames[i] + '座',
-      `第 ${((i - Math.floor(d.natal.asc / 30) + 12) % 12) + 1} 宫 · 宫主星 ${label(rulers[i])}`,
-      names.length ? '落入此处的星体有' + names.join('、') + '。' : '此宫没有本命行星落入。',
-      '查看宫位',
+      heading,
+      subtitle + ' · ' + houseThemes[h.number - 1],
+      h.planets.length
+        ? ''
+        : '空宫 · 宫主星' +
+          label(rulers[h.sign]) +
+          '落第 ' +
+          d.natal.planets[rulers[h.sign]].whole_sign_house +
+          ' 宫',
+      '宫位解读',
     ];
   }
   if (meanings[id]) {

@@ -112,21 +112,6 @@ function frame() {
 function zodiacIcon(i, size = 37, color = '#ffe3b2') {
   return `<path d="${zodiacArt[i]}" transform="scale(${size / 48}) translate(-24 -24)" stroke="${color}" fill="none" stroke-width="2.45" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
-function zodiacBand(offset) {
-  let out = '';
-  for (let i = 0; i < 12; i++) {
-    const a = offset - 30 * i;
-    out += line(at(a, 276), at(a, 339), gold, 0.47) + pole(a, 281, point(2.6)) + pole(a, 338, point(2));
-    out += pole(a - 6, 310, point(1.25)) + pole(a - 24, 310, point(1.25));
-    out += target(
-      'z' + i,
-      signNames[i] + '座',
-      `<circle fill="transparent" r="34"/>${ring(25, 1, 1.1, gold).replace('<circle', '<circle class="chosen"')}${zodiacIcon(i, 36)}`,
-      ...xy(a - 15, 310),
-    );
-  }
-  return out;
-}
 function compass() {
   let rays = '';
   for (let i = 0; i < 8; i++) {
@@ -166,55 +151,58 @@ function aspectList(c) {
   );
   return result.sort((a, b) => a.orb - b.orb);
 }
+
+// One engraved wedge for each whole-sign house. Its faces remain native SVG
+// hit targets; labels are projected separately to stay legible at high pitch.
+function wedge(a, inner, outer) {
+  const b = a - 15,
+    e = a + 15;
+  return `M${at(b, inner)} L${at(b, outer)} A${outer} ${outer} 0 0 1 ${at(e, outer)} L${at(e, inner)} A${inner} ${inner} 0 0 0 ${at(b, inner)}Z`;
+}
 function natalWheel(c) {
-  const offset = 180 + c.asc;
-  const sizes = [64, 53, 34, 44, 43, 61, 79, 40, 39, 34],
-    radii = [183, 184, 230, 222, 151, 153, 222, 138, 214, 217];
-  const planets = Object.entries(c.planets);
-  // Keep the actual angular markers fixed even when a label needs to shift.
-  const placed = {};
-  planets.forEach(([key, p], i) => {
-    const a = offset - p.longitude;
-    let best = null;
-    for (const shift of [0, -4, 4, -9, 9, -15, 15, -22, 22, -30, 30])
-      for (const radius of [radii[i], 221, 139, 183, 103]) {
-        const [x, y] = xy(a + shift, radius);
-        const cost =
-          Math.abs(shift) * 3 +
-          Math.abs(radius - radii[i]) * 0.15 +
-          Object.values(placed).reduce(
-            (tot, q) => tot + Math.pow(Math.max(0, 83 - Math.hypot(x - q.x, (y - q.y) * 0.85)), 2),
-            0,
-          );
-        if (!best || cost < best.cost) best = { x, y, cost, a };
-      }
-    placed[key] = best;
-  });
-  let s = frame() + zodiacBand(offset);
-  s +=
-    ring(224, 0.34, 0.95) +
-    ring(181, 0.24, 1.1) +
-    ring(138, 0.45, 0.9, gold, '2.5 5') +
-    ring(92, 0.28, 0.85);
-  for (let i = 0; i < 12; i++) {
-    const a = offset - 30 * i;
-    s += line(at(a, 236), at(a, 269), gold, 0.27) + pole(a, 269, star(3.8));
+  let s = `<defs>
+  ${shade('innerGlass', [
+    [0, '#101832', 0.75],
+    [76, '#060e27', 0.43],
+    [100, '#060923', 0.77],
+  ])}
+  ${shade('houseBeam', [
+    [0, '#ffe9ba', 0.15],
+    [40, '#ebb96e', 0.12],
+    [74, '#f8bd64', 0.26],
+    [100, '#ffd488', 0.56],
+  ]).replace('<radialGradient', '<radialGradient gradientUnits="userSpaceOnUse" cx="0" cy="0" r="341"')}
+  </defs>`;
+  s += frame() + `<circle r="277" fill="url(#innerGlass)"/>`;
+  s += ring(236, 0.79, 1.2, 'url(#alloy)') + ring(231, 0.4, 1) + engraving(120, 230, 226, 0.5, 0.85);
+  s += ring(195, 0.27) + ring(155, 0.4, 1, blue, '1.5 4.5') + ring(113, 0.2) + ring(65, 0.42);
+  for (let i = 0; i < 36; i++) s += pole(i * 10, 155, point(1.5));
+  for (let n = 1; n <= 12; n++) {
+    const { angle } = SkyGeometry.house(c, n),
+      a = angle + 15;
+    s += line(at(a, 65), at(a, 338), gold, 0.33, 1.05) + line(at(a, 234), at(a, 338), gold, 0.72, 1);
+    s += pole(a, 236, point(2.3)) + pole(a, 281, star(4.7)) + pole(a, 338, point(2));
+    s += pole(a - 6, 310, point(1.25)) + pole(a - 24, 310, point(1.25));
   }
-  for (let i = 0; i < 36; i++) s += pole(i * 10, 181, point(i % 3 ? 1.3 : 2.3));
   s += '<g class="aspects">';
   for (const { n, m, a } of aspectList(c)) {
-    const u = placed[n],
-      v = placed[m];
-    s += line([u.x, u.y], [v.x, v.y], a === 90 || a === 180 ? '#f9a47d' : '#96ceff', 0.46, 1.15);
+    s += line(
+      at(180 + c.asc - c.planets[n].longitude, 228),
+      at(180 + c.asc - c.planets[m].longitude, 228),
+      a === 90 || a === 180 ? '#f9ad82' : '#9dcdff',
+      0.45,
+      1.25,
+    );
   }
   s += '</g>';
-  for (const { x, y, a } of Object.values(placed)) {
-    s += line([x, y], at(a, 276), gold, 0.53, 1) + pole(a, 274, star(5));
+  s += ring(52, 0.47) + engraving(36, 56, 61, 0.82) + ring(41, 0.61, 1.3, 'url(#alloy)') + ring(36, 0.55);
+  for (let n = 1; n <= 12; n++) {
+    const { angle, sign } = SkyGeometry.house(c, n);
+    s += `<g class="house" data-house="${n}">
+      <path d="${wedge(angle, 63, 281)}" data-pick="h${n}" />
+      <path d="${wedge(angle, 281, 342)}" data-pick="z${sign}" />
+      <path d="${wedge(angle, 332, 338)}" class="crown" />
+    </g>`;
   }
-  s += compass();
-  planets.forEach(([k], i) => {
-    const { x, y } = placed[k];
-    s += target(k, label(k), planet(i, k, sizes[i], label(k)), x, y);
-  });
   return s;
 }

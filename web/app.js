@@ -95,9 +95,33 @@ function intro() {
   $('intro').classList.toggle('long', title.length > 5);
   const wrap = $('copy');
   wrap.replaceChildren();
+  const byHouse = stage === 0 && !!selected && /^[hz]/.test(selected);
+  $('app').classList.toggle('by-house', byHouse);
+  $('housePrev').hidden = $('houseNext').hidden = !byHouse;
   if (selected) {
     node('strong', a, wrap);
-    node('p', b, wrap);
+    if (byHouse) {
+      const c = state.data.natal,
+        h = SkyGeometry.house(c, SkyGeometry.numberFor(c, selected));
+      if (h.planets.length) {
+        const list = node('div', undefined, wrap, 'residents');
+        for (const [key, planet] of h.planets) {
+          const el = button(list, '', () => selectStar(key));
+          el.setAttribute('aria-label', '查看' + label(key) + '落点');
+          const dot = node('span', undefined, el, 'mini');
+          dot.innerHTML =
+            '<svg viewBox="-32 -32 64 64" aria-hidden="true">' +
+            sphere(namesOfPlanets.indexOf(key), 64) +
+            '</svg>';
+          node('span', label(key), el);
+          node('small', degrees(planet.longitude), el);
+        }
+      } else node('p', b, wrap, 'empty');
+    } else if (stage === 0) {
+      const n = state.data.natal.planets[selected].whole_sign_house;
+      node('p', b, wrap);
+      button(wrap, '查看第 ' + n + ' 宫全部落星', () => selectStar('h' + n), 'sameHouse');
+    } else node('p', b, wrap);
   } else wrap.append(a, document.createElement('br'), b);
   $('read').innerHTML = icon(stage === 6 ? 'book' : 'star');
   $('read').append(action);
@@ -106,12 +130,14 @@ function intro() {
 }
 function selectStar(id) {
   if (!state || busy) return;
-  $('wheel').querySelector('.selected')?.classList.remove('selected');
+  lens.stop();
   if (id && stage === 6) return openReading(id);
   if (id && selected === id) return openReading(id);
+  $('stage').querySelector('.selected')?.classList.remove('selected');
   selected = id;
+  instrument.show(id);
   if (id) {
-    const el = $('wheel').querySelector(`[data-id="${id}"]`);
+    const el = $('stage').querySelector(`[data-id="${id}"]`);
     el.classList.add('selected');
     const r = el.getBoundingClientRect();
     fog.clear(r.x + r.width / 2, r.y + r.height / 2, true);
@@ -121,6 +147,7 @@ function selectStar(id) {
 }
 function renderSky() {
   $('wheel').innerHTML = defs() + scene(state.data);
+  instrument.mount(stage === 0 ? state.data.natal : null);
   $('wheel').setAttribute('aria-label', shortTitles[stage]);
   $('wheel').querySelector(`[data-id="${selected}"]`)?.classList.add('selected');
 }
@@ -134,7 +161,7 @@ function go(n) {
   $('options').hidden = true;
   $('viewOptions').setAttribute('aria-expanded', 'false');
   audioScene.chime(n);
-  lens.reset();
+  $('viewMode').hidden = n !== 0;
   for (const [i, el] of [...$('nav').children].entries()) {
     if (i === n) el.setAttribute('aria-current', 'step');
     else el.removeAttribute('aria-current');
@@ -142,7 +169,7 @@ function go(n) {
   $('prev').hidden = n === 0;
   $('nextLabel').textContent = n === 6 ? '回到起点' : '下一章';
   $('gesture').textContent = [
-    '拖动星盘 · 点选星体',
+    '左右旋转 · 上下倾斜 · 点选宫位',
     '点选主星 · 查看周期',
     '外环福点 · 内环精神点',
     '点选年份 · 记录往事',
@@ -163,6 +190,7 @@ function go(n) {
   ][n];
   intro();
   renderSky();
+  lens.reset();
   fog.paint((state.reveals[n] ??= []));
   if (!calm.matches) {
     $('projection').animate(
@@ -173,10 +201,12 @@ function go(n) {
       { duration: 700, easing: 'cubic-bezier(.17,.7,.14,1)' },
     );
     $('mist').animate(
-      [
-        { opacity: 1, transform: 'scale(1.6)' },
-        { opacity: 1, transform: 'scale(1)' },
-      ],
+      n === 0
+        ? [{ opacity: 0.25 }, { opacity: 0.82 }]
+        : [
+            { opacity: 1, transform: 'scale(1.6)' },
+            { opacity: 1, transform: 'scale(1)' },
+          ],
       { duration: 1200, easing: 'ease-out' },
     );
   }
@@ -189,6 +219,13 @@ shortTitles.forEach((t, i) => {
   b.onclick = () => go(i);
   $('nav').append(b);
 });
+function stepHouse(delta) {
+  if (!state || stage !== 0) return;
+  const n = SkyGeometry.numberFor(state.data.natal, selected);
+  selectStar('h' + (SkyGeometry.wrap(n - 1 + delta, 12) + 1));
+}
+$('housePrev').onclick = () => stepHouse(-1);
+$('houseNext').onclick = () => stepHouse(1);
 $('prev').onclick = () => go(stage - 1);
 $('next').onclick = () => go((stage + 1) % 7);
 $('home').onclick = () => go(0);
@@ -207,7 +244,7 @@ $('panel').onclick = (e) => {
 $('viewReset').onclick = () => {
   if (!state) return;
   selectStar(null);
-  lens.reset();
+  lens.home();
   fog.paint((state.reveals[stage] = []));
   notice('已恢复初始视角');
 };

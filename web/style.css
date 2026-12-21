@@ -1516,3 +1516,469 @@ tr:last-child td {
     height: 8.2svh;
   }
 }
+
+/* The first chapter places the plate in a camera and keeps its control
+   surfaces facing the viewer. Later chapters retain their original layout. */
+#plinth,
+#sky {
+  display: none;
+}
+#projection:has(.natal) {
+  perspective: none;
+}
+#stage.natal {
+  transform: none;
+  clip-path: none;
+  will-change: auto;
+  --yaw: 0deg !important;
+}
+.natal :is(#plinth, #wheel, #sky, #mist) {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.natal #wheel {
+  transform-origin: 50% 50%;
+  isolation: auto;
+}
+.natal #mist {
+  opacity: 0.82;
+  mask-image: radial-gradient(black 35%, transparent 45%);
+}
+.natal .house path {
+  fill: url(#houseBeam);
+  stroke: #f3c472;
+  stroke-width: 1.25;
+  opacity: 0;
+  cursor: pointer;
+  pointer-events: all;
+  transition: opacity 0.19s;
+}
+.natal .house path.crown {
+  fill: #ffdb91;
+  stroke: none;
+  pointer-events: none;
+}
+.natal .house.warm path {
+  opacity: 0.45;
+}
+.natal .house.lit path {
+  opacity: 1;
+}
+.natal .aspects {
+  transition: opacity 0.25s;
+}
+.natal .studying .aspects {
+  opacity: 0.21;
+}
+#sky .target {
+  pointer-events: none;
+}
+#sky .target .upright > circle:first-child,
+#sky .target text {
+  pointer-events: all;
+  cursor: pointer;
+}
+#sky .target .sphere,
+#sky .target .chosen {
+  pointer-events: none;
+}
+#sky .target:not(:hover, :focus-visible) .crowded,
+#app[data-labels='off'] #sky .target:not(:hover, :focus-visible, .selected) .planet-label {
+  visibility: hidden;
+  pointer-events: none;
+}
+.natal.dragging #stones .target:not(.lit) .planet-label {
+  opacity: 0;
+}
+#sky .target .planet-label {
+  transition: opacity 0.12s;
+}
+#sky .target .upright {
+  transform: none;
+}
+#sky .target:hover .upright,
+#sky .target:focus-visible .upright {
+  filter: drop-shadow(0 0 6px #ffe8a7b5);
+}
+#sky .target:focus-visible .upright > circle:first-child {
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+#sky text {
+  font-family: var(--serif);
+  paint-order: stroke;
+  stroke: #080b20ba;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+#sky .houseDigit {
+  font-family: var(--roman);
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0;
+  stroke-width: 2px;
+  font-weight: bold;
+}
+.medallion {
+  fill: #10162c;
+  stroke: #dbc59299;
+  stroke-width: 1.2;
+}
+#sky .houseKey:is(.warm, .lit, :hover, :focus-visible) .medallion {
+  fill: #ffdfa4;
+  stroke: #fff2c2;
+  stroke-width: 1.5;
+}
+#sky .houseKey:is(.warm, .lit, :hover, :focus-visible) .houseDigit {
+  fill: #2c1921;
+  stroke: none;
+}
+#sky .signKey.lit path {
+  stroke: #fff;
+  filter: drop-shadow(0 0 5px #ffbd5b);
+}
+#sky #gimbal path {
+  pointer-events: none;
+}
+#gimbal > path {
+  fill: none;
+  stroke: url(#alloy);
+  stroke-width: 1.1;
+  opacity: 0.86;
+}
+#stones .target,
+#feet > g {
+  transition: opacity 0.25s;
+}
+#stones .target.lit {
+  --reveal: 1;
+}
+#stones .packed:not(:hover, :focus-visible, .selected) .chosen {
+  transform: scale(0.78);
+}
+#stones .packed:not(:hover, :focus-visible, .selected) .chosen circle:nth-child(2) {
+  display: none;
+}
+#stones .lit .planet-label {
+  fill: #ffdea1;
+}
+#stones .target.dim:not(:hover, :focus-visible) {
+  opacity: 0.35;
+}
+#feet > g.dim {
+  opacity: 0.12;
+}
+#feet path {
+  opacity: 0.65;
+}
+#feet .lit path {
+  stroke: #ffefba;
+  stroke-width: 2;
+  opacity: 1;
+}
+#stage.dragging * {
+  cursor: grabbing !important;
+}
+#headline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.houseStep {
+  flex: none;
+  color: var(--gold);
+  border: 1px solid #eac68655;
+  background: #0a102747;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+}
+.houseStep:hover {
+  border-color: var(--gold);
+}
+.by-house h1 {
+  font-size: clamp(1.8rem, 2.74vw, 3.3rem);
+  margin: 0.38em 0;
+}
+.by-house .intro-actions {
+  margin-top: clamp(15px, 2.8svh, 30px);
+}
+.residents {
+  margin-top: 8px;
+  width: min(100%, 242px);
+  max-height: 28svh;
+  overflow: auto;
+  scrollbar-width: thin;
+  pointer-events: auto;
+}
+.residents button {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+  min-height: 43px;
+  color: #fff7e9;
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 4px #070b23;
+}
+.residents button + button {
+  border-top: 1px solid #f9dc9926;
+}
+.residents:has(button:nth-child(5)) {
+  max-height: 34svh;
+  padding-right: 5px;
+}
+.residents:has(button:nth-child(5)) button {
+  line-height: 1.25;
+  min-height: 37px;
+}
+.residents button:hover {
+  color: var(--gold);
+}
+.residents small {
+  font: 1.02rem var(--roman);
+  margin-left: auto;
+  color: var(--gold);
+}
+.mini {
+  display: block;
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+.mini svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+#copy .empty {
+  margin-top: 8px;
+  color: #e2deed;
+}
+.sameHouse {
+  color: var(--gold);
+  font: 0.94rem/1.5 var(--serif);
+  margin-top: 9px;
+  border-bottom: 1px solid #ffd0806b;
+  padding: 4px 0;
+}
+#viewbar #viewMode:before {
+  display: none;
+}
+#viewMode {
+  gap: 7px;
+  padding-left: 5px;
+}
+#viewbar .tool-word:before {
+  margin-left: 2px;
+  margin-right: 6px;
+}
+@media (min-width: 761px) and (min-aspect-ratio: 10/11) {
+  .natal #sky .houseDigit {
+    font-size: 23px;
+  }
+  #cosmos:has(.natal) #caption {
+    top: 99.5%;
+  }
+}
+@media (max-width: 1000px) {
+  #headline {
+    gap: 7px;
+  }
+  .houseStep {
+    width: 30px;
+    height: 30px;
+  }
+  .by-house h1 {
+    font-size: 1.7rem;
+  }
+  .by-house .etched {
+    padding: 0 1.06em;
+  }
+  #copy .residents button {
+    min-height: 36px;
+  }
+}
+@media (max-aspect-ratio: 10/11), (max-width: 760px) and (orientation: portrait) {
+  #headline {
+    justify-content: center;
+    gap: 20px;
+  }
+  .by-house h1 {
+    font-size: clamp(1.5rem, 3.75svh, 2.5rem);
+    margin: 0.14em 0;
+  }
+  #sky .houseDigit {
+    font-size: 27px;
+  }
+  #sky .medallion {
+    r: 18px;
+  }
+  #viewMode {
+    padding: 0;
+    gap: 3px;
+  }
+  #viewbar .tool-word:before {
+    display: none;
+  }
+  #viewbar {
+    gap: 8px;
+  }
+  #guide span + span {
+    display: none;
+  }
+  #guide {
+    width: 32px;
+  }
+  #caption {
+    letter-spacing: 0.08em;
+  }
+  #caption:before,
+  #caption:after {
+    width: 15px;
+  }
+  #app.by-house #copy {
+    top: 66svh;
+  }
+  #app.by-house #copy .empty {
+    display: block;
+    margin-top: 0;
+    font-size: 0.95rem;
+  }
+  #copy .residents {
+    display: flex;
+    justify-content: safe center;
+    gap: 12px;
+    width: 100%;
+    margin: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    pointer-events: auto;
+  }
+  #copy .residents button {
+    flex: none;
+    width: auto;
+    gap: 5px;
+    border: none;
+    font-size: 0.95rem;
+  }
+  #copy .residents small {
+    font-size: 0.89rem;
+  }
+  .residents .mini {
+    width: 26px;
+    height: 26px;
+  }
+  #copy .residents:has(button:nth-child(3)) small {
+    display: none;
+  }
+  #app[data-selected='yes']:has(.natal) #copy:has(.sameHouse) {
+    top: 65svh;
+  }
+  #app:has(.natal) #copy:has(.sameHouse) p {
+    display: none;
+  }
+  .sameHouse {
+    margin-top: 3px;
+    font-size: 0.86rem;
+  }
+  #app.by-house .intro-actions {
+    margin-top: 0;
+  }
+  /* Reserve a clear band for the house summary in portrait, even in overhead view. */
+  #cosmos:has(.natal) {
+    --wheel: min(101vw, 47svh);
+    --center: 41.9%;
+  }
+  #cosmos:has(.natal) #caption {
+    top: 103.3%;
+  }
+}
+@media (max-width: 385px) and (orientation: portrait) {
+  #modeName {
+    display: none;
+  }
+  #viewMode {
+    width: 27px;
+  }
+  #viewbar {
+    gap: 5px;
+  }
+  #viewbar #guide {
+    width: 27px;
+  }
+  #viewbar .round {
+    width: 34px;
+    height: 34px;
+  }
+  #app > footer .paging {
+    gap: 4px;
+  }
+  #next {
+    gap: 5px;
+    letter-spacing: 0.05em;
+  }
+  #next .round,
+  #prev {
+    width: 33px;
+    height: 33px;
+  }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  #app.by-house #copy {
+    top: 65.3svh;
+  }
+  #copy .residents button {
+    min-height: 30px;
+  }
+  #copy strong {
+    font-size: 0.92rem;
+  }
+  .by-house h1 {
+    font-size: 1.46rem;
+  }
+  #copy .empty {
+    font-size: 0.82rem;
+  }
+  .sameHouse {
+    margin: 0;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  #copy .residents {
+    max-height: 20svh;
+  }
+  #viewbar {
+    gap: 8px;
+  }
+  #copy:has(.sameHouse) p {
+    display: none;
+  }
+  .sameHouse {
+    margin-top: 3px;
+    font-size: 0.75rem;
+  }
+  .by-house h1 {
+    font-size: 1.2rem;
+  }
+  .by-house .intro-actions {
+    margin-top: 8px;
+    gap: 8px;
+  }
+  .by-house .etched {
+    font-size: 0.77rem;
+  }
+  #headline {
+    gap: 3px;
+  }
+  #guide span + span {
+    display: none;
+  }
+}

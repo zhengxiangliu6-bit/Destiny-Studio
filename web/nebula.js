@@ -70,9 +70,14 @@ const fog = (() => {
   }
   function clear(clientX, clientY, burst = false) {
     if (!marks || !$('clouds').checked) return;
-    const r = canvas.getBoundingClientRect(),
-      x = ((clientX - r.left) * n) / r.width,
-      y = ((clientY - r.top) * n) / r.height;
+    const camera = instrument.camera;
+    const r = (camera ? $('stage') : canvas).getBoundingClientRect();
+    const px = (clientX - r.left) / r.width - 0.5,
+      py = (clientY - r.top) / r.height - 0.5;
+    const hit = camera ? camera.toPlane(px * 840, py * 840) : { x: px * 840, y: py * 840 };
+    const x = (hit.x / 840 + 0.5) * n,
+      y = (hit.y / 840 + 0.5) * n;
+    if (!Number.isFinite(x + y) || Math.hypot(x - n / 2, y - n / 2) > n * 0.68) return;
     if (!burst && trail && Math.hypot(trail[0] - x, trail[1] - y) < 9) return;
     trail = [Math.round(x), Math.round(y)];
     if (marks.length < 300) marks.push(trail);
@@ -95,8 +100,10 @@ const fog = (() => {
 })();
 
 const lens = (() => {
-  const stage = $('stage'),
-    pointers = new Map();
+  const root = $('stage'),
+    pointers = new Map(),
+    clamp = SkyGeometry.clamp;
+  const startPitch = 34;
   let yaw = 0,
     tilt = 0,
     zoom = 1,
@@ -104,92 +111,198 @@ const lens = (() => {
     dragged = false,
     pinch = 0,
     flat = false;
-  function sync() {
-    frame = 0;
-    stage.style.setProperty('--yaw', yaw + 'deg');
-    stage.style.setProperty('--tilt', tilt + 'deg');
-    stage.style.setProperty('--scale', zoom);
+  let speed = 0,
+    lastFrame = 0,
+    transition = null;
+
+  function draw() {
+    const isNatal = instrument.active;
+    if (isNatal) instrument.draw(SkyGeometry.camera(yaw, tilt, zoom));
+    else {
+      root.style.setProperty('--yaw', yaw + 'deg');
+      root.style.setProperty('--tilt', tilt + 'deg');
+      root.style.setProperty('--scale', zoom);
+    }
     $('scale').value = Math.round(zoom * 100);
   }
+  function step(now) {
+    frame = 0;
+    const dt = clamp(now - lastFrame, 0, 42);
+    lastFrame = now;
+    if (transition) {
+      const t = clamp((now - transition.start) / 400, 0, 1);
+      tilt = transition.from + (transition.to - transition.from) * (1 - (1 - t) ** 3);
+      if (t === 1) transition = null;
+    }
+    if (!pointers.size && speed) {
+      yaw += speed * dt;
+      speed *= Math.exp(-dt / 178);
+      if (Math.abs(speed) < 0.005) speed = 0;
+    }
+    draw();
+    if (transition || (!pointers.size && speed)) schedule();
+  }
   function schedule() {
-    if (!frame) frame = requestAnimationFrame(sync);
+    if (!frame) frame = requestAnimationFrame(step);
+  }
+  function stop() {
+    speed = 0;
   }
   function scale(z) {
-    zoom = Math.max(0.75, Math.min(1.45, z));
+    zoom = clamp(z, 0.75, 1.45);
     schedule();
   }
   function reset() {
+    stop();
+    transition = null;
+    dragged = false;
     yaw = 0;
-    tilt = 0;
-    scale(1);
+    tilt = !flat && instrument.active ? startPitch : 0;
+    zoom = 1;
+    draw();
   }
   function separation() {
     const [a, b] = [...pointers.values()];
     return Math.hypot(a.x - b.x, a.y - b.y);
   }
-  stage.addEventListener('pointerdown', (e) => {
+  function pick(e) {
+    const target = e.target.closest('[data-id],[data-pick]');
+    return target?.dataset.id || target?.dataset.pick;
+  }
+
+  root.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
+    stop();
+    if (transition) {
+      tilt = transition.to;
+      transition = null;
+      schedule();
+    }
     if (!pointers.size) dragged = false;
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp });
     if (pointers.size === 2) {
       pinch = separation();
       dragged = true;
     }
     fog.clear(e.clientX, e.clientY, true);
   });
-  stage.addEventListener('pointermove', (e) => {
+  root.addEventListener('pointermove', (e) => {
     const p = pointers.get(e.pointerId);
     if (!p) return;
     const dx = e.clientX - p.x,
       dy = e.clientY - p.y;
-    if (!dragged && Math.hypot(dx, dy) < 4) return;
+    if (!dragged && Math.hypot(dx, dy) < (e.pointerType === 'touch' ? 7 : 4)) return;
+    if (!dragged) instrument.hover(null);
     dragged = true;
-    if (!stage.hasPointerCapture(e.pointerId)) stage.setPointerCapture(e.pointerId);
-    stage.classList.add('dragging');
+    if (!root.hasPointerCapture(e.pointerId)) root.setPointerCapture(e.pointerId);
+    root.classList.add('dragging');
+    const dt = clamp(e.timeStamp - p.t, 8, 100);
     p.x = e.clientX;
     p.y = e.clientY;
+    p.t = e.timeStamp;
     fog.clear(p.x, p.y);
-    if (pointers.size === 2) {
+    if (pointers.size > 1) {
       const d = separation();
       scale((zoom * d) / Math.max(1, pinch));
       pinch = d;
+      speed = 0;
       return;
     }
-    yaw += (dx * 235) / stage.clientWidth;
-    if (!flat) tilt = Math.min(54, Math.max(-42, tilt - (dy * 110) / stage.clientHeight));
+    const size = root.clientWidth;
+    const move = (dx * 222) / size;
+    yaw += move;
+    if (!flat) {
+      const next = tilt - (dy * 118) / size;
+      tilt = instrument.active ? clamp(next, 0, 63) : clamp(next, -42, 54);
+    }
+    if (instrument.active && !calm.matches) speed = clamp(0.68 * speed + (0.32 * move) / dt, -0.39, 0.39);
     schedule();
   });
   function end(e) {
+    if (e.type === 'lostpointercapture' && e.target !== root) return;
+    const p = pointers.get(e.pointerId);
+    if (!p) return;
     pointers.delete(e.pointerId);
-    if (!pointers.size) stage.classList.remove('dragging');
+    if (e.type !== 'pointerup' || e.timeStamp - p.t > 74 || !dragged || pointers.size) stop();
+    if (!pointers.size) {
+      root.classList.remove('dragging');
+      if (speed) {
+        lastFrame = performance.now();
+        schedule();
+      }
+    }
   }
-  for (const name of ['pointerup', 'pointercancel', 'lostpointercapture', 'pointerleave'])
-    stage.addEventListener(name, end);
-  stage.addEventListener(
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture', 'pointerleave'])
+    root.addEventListener(event, end);
+  root.addEventListener(
     'wheel',
     (e) => {
       if (!e.ctrlKey) {
         e.preventDefault();
+        stop();
         scale(zoom - e.deltaY * 0.0009);
       }
     },
     { passive: false },
   );
-  $('wheel').addEventListener('click', (e) => {
-    const el = e.target.closest('.target');
-    if (el && (!dragged || e.detail === 0)) selectStar(el.dataset.id);
+  root.addEventListener('click', (e) => {
+    const id = pick(e);
+    if (!dragged || e.detail === 0) {
+      if (id) selectStar(id);
+      else if (instrument.active && selected) selectStar(null);
+    }
   });
-  $('wheel').addEventListener('keydown', (e) => {
+  root.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'touch' && !pointers.size && !speed) instrument.hover(pick(e));
+  });
+  root.addEventListener('pointerleave', () => instrument.hover(null));
+  root.addEventListener('focusin', (e) => {
+    stop();
+    instrument.hover(pick(e));
+  });
+  root.addEventListener('focusout', () => instrument.hover(null));
+  root.addEventListener('keydown', (e) => {
     if (['Enter', ' '].includes(e.key) && e.target.matches('.target')) {
       e.preventDefault();
       selectStar(e.target.dataset.id);
+      return;
+    }
+    if (!instrument.active) return;
+    const delta = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+    if (delta && !flat) {
+      e.preventDefault();
+      transition = null;
+      tilt = clamp(tilt + delta * 6, 0, 63);
+      schedule();
     }
   });
   $('scale').oninput = (e) => scale(e.target.value / 100);
-  $('viewFlat').onclick = () => {
+  function viewLabel() {
+    const name = flat ? '切换至立体视角' : '切换至平面视角';
+    $('viewFlat').textContent = name;
+    $('viewMode').setAttribute('aria-label', name);
+    $('viewMode').title = name;
+    $('modeName').textContent = flat ? '立体' : '俯视';
+  }
+  function changePitch() {
     flat = !flat;
-    $('viewFlat').textContent = flat ? '切换至立体视角' : '切换至平面视角';
+    stop();
+    const to = flat ? 0 : startPitch;
+    viewLabel();
+    if (calm.matches) {
+      transition = null;
+      tilt = to;
+    } else transition = { from: tilt, to, start: performance.now() };
+    schedule();
+  }
+  $('viewFlat').onclick = changePitch;
+  $('viewMode').onclick = changePitch;
+  function home() {
+    if (instrument.active) {
+      flat = false;
+      viewLabel();
+    }
     reset();
-  };
-  return { reset };
+  }
+  return { reset, home, stop };
 })();

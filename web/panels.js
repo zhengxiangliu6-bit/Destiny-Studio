@@ -74,19 +74,18 @@ function natalData(p, k) {
   const c = state.data.natal,
     entries = Object.entries(c.planets),
     links = aspectList(c);
-  if (k?.startsWith('z')) {
-    const i = Number(k.slice(1)),
-      h = ((i - Math.floor(c.asc / 30) + 12) % 12) + 1;
+  if (k && /^[zh]/.test(k)) {
+    const { sign: i, number: h, planets: found } = SkyGeometry.house(c, SkyGeometry.numberFor(c, k));
     lead(p, `第 ${h} 宫 · ${houseThemes[h - 1]}`);
     desc(
       p,
       `${signNames[i]}座的传统宫主星是${label(rulers[i])}，它落在第 ${c.planets[rulers[i]].whole_sign_house} 宫。`,
     );
-    const found = entries.filter(([, v]) => v.sign === zodiac[i]);
+    heading(p, found.length ? '本宫落星 · ' + found.length : '空宫');
     if (found.length)
       for (const [key, v] of found)
         button(p, label(key) + ' · ' + pos(v.longitude), () => openReading(key), 'row');
-    else hint(p, '此宫没有行星，可以继续看宫主星。');
+    else hint(p, '这十颗星体都没有落入此宫，仍可从宫主星了解这一主题。');
     button(p, '查看' + label(rulers[i]), () => openReading(rulers[i]), 'primary');
   } else if (k) {
     const v = c.planets[k],
@@ -111,6 +110,8 @@ function natalData(p, k) {
           t.orb.toFixed(2) + '°',
         ]),
       );
+    button(p, '查看第 ' + house + ' 宫', () => openReading('h' + house), 'subtle');
+    node('br', undefined, p);
     button(p, '全部星体', () => openReading(null), 'subtle');
   } else {
     lead(p, `太阳${signName(c.planets.Sun.longitude)} · 月亮${signName(c.planets.Moon.longitude)}`);
@@ -120,6 +121,20 @@ function natalData(p, k) {
       `${c.sect === 'night' ? '夜盘' : '日盘'} · 热带黄道 · 整宫制 · ${c.ephemeris} · ${state.birth.certainty}`,
     );
     if (state.demo) button(p, '生成我的星盘', birthPanel, 'primary');
+    const houseList = fold(p, '十二宫落星一览 · 整宫制');
+    for (let h = 1; h <= 12; h++) {
+      const row = SkyGeometry.house(c, h);
+      const b = button(
+        houseList,
+        '第 ' + h + ' 宫 · ' + signNames[row.sign] + '座',
+        () => {
+          $('panel').close();
+          if (selected !== 'h' + h) selectStar('h' + h);
+        },
+        'row',
+      );
+      node('span', row.planets.map(([k]) => label(k)).join('、') || '空宫', b);
+    }
     heading(p, '选择一颗星，阅读它的落点');
     for (const [name, v] of entries) {
       const b = button(p, '', () => openReading(name), 'row planet-row');
@@ -147,7 +162,10 @@ function natalData(p, k) {
       ]),
     );
   }
-  hint(p, '星盘按黄经定位，径向间距和星体大小为视觉示意。占星解读仅供自我探索。');
+  hint(
+    p,
+    '星盘按整宫制划分十二宫。细线末端的光点标记实际黄经，星体高度、大小与间距为视觉示意。占星解读仅供自我探索。',
+  );
 }
 function clockData(p, id) {
   const d = state.data,
@@ -764,7 +782,7 @@ function guidePanel() {
   const p = panel('探索向导', 'GUIDE  /  ' + pad(stage + 1));
   lead(p, chapterTitles[stage]);
   const help = [
-    '拖动星盘拨开星云，左右旋转，上下倾斜。点一颗行星看落点，再点一次打开解读。滚轮和双指可缩放星图。',
+    '左右拖动旋转，上下拖动倾斜。点击宫号或扇区查看落星，点击星体可查看具体位置。使用滚轮或双指缩放。左下角可在俯视和立体视角之间切换。',
     '点选表盘上的主星，查看对应的主限与副限。再将日期与年度小限对照。',
     '外环从福点出发，内环从精神点出发。选中任意星座，可以往下读一层时间周期。',
     '每颗星对应一年。你可以记录具体事件，也可以留下不符合或记不清的地方。',
