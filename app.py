@@ -58,7 +58,13 @@ async def local_guard(request:Request, call_next):
     origin=request.headers.get('origin')
     if origin and urlsplit(origin).netloc != request.headers.get('host'):
         return __import__('starlette.responses',fromlist=['JSONResponse']).JSONResponse({'detail':'跨站请求被拒绝'},403)
-    response=await call_next(request); response.headers['Cache-Control']='no-store'; return response
+    response=await call_next(request)
+    response.headers['Cache-Control']='no-store'
+    response.headers['X-Content-Type-Options']='nosniff'
+    response.headers['X-Frame-Options']='DENY'
+    response.headers['Referrer-Policy']='no-referrer'
+    response.headers['Content-Security-Policy']="frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+    return response
 
 def intersections(cy):
     out=[]
