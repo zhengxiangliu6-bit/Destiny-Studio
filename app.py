@@ -19,7 +19,7 @@ from advanced import releasing_l2, progressions
 from context_packet import context
 from deepseek import router as deepseek_router
 
-app = FastAPI(title='Destiny Studio', docs_url=None, redoc_url=None)
+app = FastAPI(title='Destiny Studio', version='2.0.0', docs_url=None, redoc_url=None)
 PROMPTS = json.loads((ROOT / 'web/review-prompts.json').read_text(encoding='utf-8'))
 
 

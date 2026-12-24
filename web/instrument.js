@@ -265,16 +265,18 @@ const instrument = (() => {
     }
     tick(start);
   }
-  function show(id) {
+  function show(id, others = []) {
     if (!chart) return;
     const number = SkyGeometry.numberFor(chart, id);
+    const additional = others.map((k) => SkyGeometry.numberFor(chart, k));
     for (const h of houses) {
-      const on = number === h.number;
+      const on = number === h.number || additional.includes(h.number);
       for (const el of [h.sector, h.num, h.signEl]) el.classList.toggle('lit', on);
       h.num.setAttribute('aria-pressed', String(on));
     }
     for (const b of bodies) {
-      const lit = !!number && (chart.planets[id] ? b.key === id : b.number === number);
+      const lit =
+        others.includes(b.key) || (!!number && (chart.planets[id] ? b.key === id : b.number === number));
       b.from = b.lift;
       b.active = lit;
       b.el.classList.toggle('lit', lit);

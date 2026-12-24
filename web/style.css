@@ -121,10 +121,10 @@ button:disabled {
   transform: translate(-50%, -50%) rotate(90deg);
 }
 @keyframes flicker {
-  0$ {
+  0% {
     opacity: 0.18;
   }
-  100$ {
+  100% {
     opacity: 1;
   }
 }

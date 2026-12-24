@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#060c20">
-  <title>命运星图 · Destiny Studio</title>
+  <title>命运星图 · Destiny Studio 2.0</title>
   <link rel="icon" href="emblem.svg" type="image/svg+xml">
   <link rel="preload" href="sky.webp" as="image">
   <link rel="preload" href="planets.webp" as="image">
@@ -20,19 +20,25 @@
   <script defer src="ai-context.js"></script>
   <script defer src="field-guide.js"></script>
   <script defer src="panels.js"></script>
+  <link rel="stylesheet" href="journey.css">
+  <script defer src="journey.js"></script>
+  <script defer src="life-book.js"></script>
+  <script defer src="explore.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
-  <main id="app" aria-label="命运星图">
+  <main id="app" class="cover-mode" aria-label="命运星图">
     <div id="land" aria-hidden="true"></div>
     <div class="shade"></div>
     <div id="sparkles" aria-hidden="true"></div>
     <header>
-      <button id="home" class="brand" aria-label="命运星图，返回第一章">
+      <button id="home" class="brand" aria-label="命运星图，返回首页">
         <img src="emblem.svg" alt="" width="56" height="56">
         <span>命运星图<small>DESTINY STUDIO</small></span>
       </button>
       <div class="tools">
+        <button id="restoreHome" class="tool-word"><span data-icon="book"></span>恢复档案</button>
+        <button id="topic" class="tool-word"><span data-icon="guide"></span><span id="topicName">整体</span><span data-icon="chevron"></span></button>
         <button id="profile" class="tool-word" aria-label="选择或生成星盘"><span data-icon="person"></span><span id="profileName">示例星盘</span><span data-icon="chevron"></span></button>
         <button id="archiveToggle" class="tool-word" aria-label="探索档案" title="探索档案"><span data-icon="book"></span><span>探索档案</span></button>
         <i></i>
@@ -40,6 +46,23 @@
         <button id="expand" class="round" title="全屏" aria-label="全屏" data-icon="expand"></button>
       </div>
     </header>
+    <section id="welcome" aria-labelledby="openingTitle">
+      <div id="orrery" aria-hidden="true"></div>
+      <div class="invitation">
+        <span class="ornament"><span data-icon="star"></span>七章 · 星盘探索</span>
+        <h1 id="openingTitle">读懂你的星盘</h1>
+        <p>从出生那一刻的天空出发，<br>沿着星轨，写下属于你的《人生之书》。</p>
+        <div class="begin">
+          <button class="gilded" id="create" disabled>开启我的探索 <span data-icon="next"></span></button>
+          <button class="try" id="sampleStart" disabled><span data-icon="orbit"></span>体验示例星盘</button>
+        </div>
+        <button id="resume" hidden>继续上次探索</button>
+      </div>
+      <p id="footnote">出生信息默认不保存 · 占星象征仅供自我探索</p>
+    </section>
+    <section id="journey" aria-label="章节导读">
+      <div id="story" aria-live="polite" aria-atomic="true"></div>
+    </section>
     <div id="cosmos">
       <div id="projection">
         <div id="stage" aria-label="可互动星图">
@@ -51,17 +74,6 @@
       </div>
       <div id="caption"><span data-icon="drag"></span><span id="gesture">拖动旋转 · 上下倾斜 · 点选宫位</span></div>
     </div>
-    <section id="intro" aria-live="polite">
-      <div id="chapter"></div>
-      <div id="headline">
-        <button id="housePrev" class="houseStep" aria-label="上一宫" data-icon="prev" hidden></button>
-        <h1 id="heading">命运的起点</h1>
-        <button id="houseNext" class="houseStep" aria-label="下一宫" data-icon="next" hidden></button>
-      </div>
-      <div class="divider" aria-hidden="true"></div>
-      <div id="copy"></div>
-      <div class="intro-actions"><button id="read" class="etched"></button><button id="back" class="round" data-icon="close" aria-label="返回章节概览" title="返回概览" hidden></button></div>
-    </section>
     <nav id="nav" aria-label="探索章节"></nav>
     <footer>
       <div id="viewbar">
@@ -77,7 +89,7 @@
           <button id="viewFlat">切换至平面视角</button>
         </div>
       </div>
-      <div class="paging"><button id="prev" class="round" aria-label="上一章" title="上一章" data-icon="prev"></button>
+      <div class="paging"><div id="dock"></div><button id="prev" class="round" aria-label="上一章" title="上一章" data-icon="prev"></button>
         <button id="next"><span id="nextLabel">下一章</span><span class="round" data-icon="next"></span></button>
       </div>
     </footer>
@@ -88,6 +100,7 @@
     <div id="content"></div>
     <div id="status" role="status"></div>
   </dialog>
+  <input id="archiveFile" type="file" hidden accept=".json">
   <div id="notice" role="status" hidden></div>
   <noscript>请在浏览器中开启 JavaScript 来探索星图。</noscript>
 </body>

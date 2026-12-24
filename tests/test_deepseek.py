@@ -86,7 +86,7 @@ class DeepSeekTests(unittest.TestCase):
                 self.assertIn('h5', body['messages'][1]['content'])
                 self.assertIn('问题', body['messages'][1]['content'])
                 if stage == 7:
-                    self.assertIn('命运之书', body['messages'][0]['content'])
+                    self.assertIn('人生之书', body['messages'][0]['content'])
                     self.assertIn('未探索', body['messages'][0]['content'])
 
     def test_no_consent_no_calls(self):
@@ -212,6 +212,18 @@ class DeepSeekTests(unittest.TestCase):
         self.assertTrue(any(s['anchor']=='b1' and '平北交点' in s['label'] for s in table))
         self.assertTrue(any(s['anchor']=='b4' and '不符合' in s['label'] for s in table))
         self.assertTrue(any(s['anchor']=='b5' and 'UTC' in s['label'] for s in table))
+
+    def test_book_evidence_respects_exclusions_even_with_extra_data(self):
+        d = json.loads((Path(__file__).parents[1] / 'web/sample.json').read_text(encoding='utf-8'))['data']
+        d['visual_targets'] = [{'anchor': f'b{i}', 'label': str(i)} for i in range(1, 8)]
+        d['retrospective'] = [{'period': '2007', 'result': 'mismatch'}]
+        d['excluded_chapters'] = [1, 3, 4]
+        table = list(catalogue(d, 7).values())
+        self.assertTrue(any(s['anchor'] == 'b5' for s in table))
+        self.assertFalse(any(s['anchor'] in ('b1', 'b3', 'b4') for s in table))
+        d['excluded_chapters'] = [8]
+        with self.assertRaises(ValueError):
+            catalogue(d, 7)
 
     def test_lot_and_theme_sources_link_to_their_calculated_targets(self):
         d = json.loads((Path(__file__).parents[1] / 'web/sample.json').read_text(encoding='utf-8'))['data']

@@ -26,7 +26,13 @@ def catalogue(data, stage):
                isinstance(v.get('label'), str) and len(v['label']) <= 120}
     sources = {}
 
+    excluded = data.get('excluded_chapters', []) if stage == 7 else []
+    if not isinstance(excluded, list) or any(type(n) is not int or not 1 <= n <= 6 for n in excluded):
+        raise ValueError('invalid chapter selection')
+
     def add(text, anchor='', chapter=1):
+        if chapter in excluded:
+            return
         if stage == 7:
             anchor = 'b' + str(chapter)
         sources['E' + str(len(sources) + 1)] = {

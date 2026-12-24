@@ -6,3 +6,5 @@ __pycache__/
 *.log
 destiny-session*.json
 destiny-book.*
+destiny-life-book.*
+destiny-research.*

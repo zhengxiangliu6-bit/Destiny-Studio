@@ -132,6 +132,7 @@ const lens = (() => {
     if (transition) {
       const t = clamp((now - transition.start) / 400, 0, 1);
       tilt = transition.from + (transition.to - transition.from) * (1 - (1 - t) ** 3);
+      if (transition.delta !== undefined) yaw = transition.yaw + transition.delta * (1 - (1 - t) ** 3);
       if (t === 1) transition = null;
     }
     if (!pointers.size && speed) {
@@ -304,5 +305,17 @@ const lens = (() => {
     }
     reset();
   }
-  return { reset, home, stop };
+  function pointAt(angle) {
+    if (!instrument.active || !Number.isFinite(angle) || pointers.size) return;
+    stop();
+    const delta = SkyGeometry.wrap(72 - angle - yaw + 180) - 180;
+    const to = flat ? 0 : Math.min(tilt, 32);
+    if (calm.matches) {
+      transition = null;
+      yaw += delta;
+      tilt = to;
+    } else transition = { from: tilt, to, start: performance.now(), delta, yaw };
+    schedule();
+  }
+  return { reset, home, stop, pointAt };
 })();

@@ -18,7 +18,12 @@ const AIContext = (() => {
       };
     }).filter((x) => x.recent.length);
   }
-  function build(state, stage, selected, { includeMemories = false, includePrior = false } = {}) {
+  function build(
+    state,
+    stage,
+    selected,
+    { includeMemories = false, includePrior = false, includeNotes = false } = {},
+  ) {
     selected = StudyTools.focus(state, stage, selected);
     const d = state.data,
       c = d.natal,
@@ -45,6 +50,19 @@ const AIContext = (() => {
       if (c.planets[selected]) selection.planet = c.planets[selected];
     }
     const all = stage === 6;
+    const excluded =
+      all && state.journey
+        ? [0, 1, 2, 3, 4, 5].filter((i) => state.journey.excluded.includes(i) || !state.visited.includes(i))
+        : [];
+    const inBook = (i) => !excluded.includes(i);
+    if (state.journey) {
+      payload.journey = Journey.brief(state, stage, includeNotes);
+      if (all) {
+        payload.excluded_chapters = excluded.map((i) => i + 1);
+        payload.visited = payload.visited.filter((n) => inBook(n - 1));
+        payload.prior = payload.prior.filter((x) => x.chapter < 7 && inBook(x.chapter - 1));
+      }
+    }
     if (stage === 1 || stage === 2 || stage >= 5) payload.timing = StudyTools.timeline(state);
     if (stage === 1 || stage === 5 || all) {
       const chosen = stage === 1 && selected ? d.cycles.firdaria[+selected.slice(1)] : null;
@@ -65,12 +83,13 @@ const AIContext = (() => {
         payload[level] = {};
         for (const lot of ['fortune', 'spirit']) {
           payload[level][lot] = (d.cycles[level]?.[lot] || []).filter(
-            (x) => between(x, year) || (lot === k && chosen && x.start < chosen.end && x.end > chosen.start),
+            (x) =>
+              between(x, year) || (lot === k && chosen && x.start < chosen.end && x.end > chosen.start),
           );
         }
       }
     }
-    if (stage === 3 || (stage >= 5 && includeMemories)) {
+    if (stage === 3 || (stage >= 5 && includeMemories && inBook(3))) {
       const i = stage === 3 && selected ? +selected.slice(1) : null;
       payload.retrospective = d.hypotheses.map((h, j) => {
         const record = state.history[j];
@@ -121,6 +140,19 @@ const AIContext = (() => {
       visited: state.visited.includes(i),
       ai_answered: (state.messages[i] || []).some((m) => m.role === 'assistant'),
     }));
+    if (all && state.journey) {
+      payload.coverage = payload.coverage.filter((row) => inBook(row.chapter - 1));
+      if (!inBook(1)) {
+        for (const k of ['firdaria', 'profections', 'overlaps']) delete payload[k];
+        payload.timing = { time: payload.timing.time, today: payload.timing.today };
+      }
+      if (!inBook(2)) {
+        for (const k of ['zr_l1', 'zr_l2', 'shared_lot_sign']) delete payload[k];
+        delete payload.timing.lotIndices;
+      }
+      if (!inBook(4)) for (const k of ['transits', 'progressions']) delete payload[k];
+      if (!inBook(5)) delete payload.themes;
+    }
     // Avoid accidental oversized requests. Keep the chart intact; discard older excerpts first.
     while (JSON.stringify(payload).length > 89000 && payload.prior.length) {
       payload.prior.shift();

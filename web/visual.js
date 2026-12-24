@@ -67,7 +67,7 @@ function marker(id, text, x, y, col = gold, sz = 23) {
   );
 }
 function clock(d) {
-  let html = dial(hub('法达主限', '选择主星'));
+  let html = dial(hub('时间之轮', '选择主星'));
   d.cycles.firdaria.forEach(({ start, lord }, i) => {
     const a = i * 40 - 90,
       k = namesOfPlanets.indexOf(lord),
@@ -131,7 +131,7 @@ function memory(d) {
   );
 }
 function future(d) {
-  let html = dial(hub('十年行运', '选择年份'));
+  let html = dial(hub('未来星象', '选择年份'));
   for (let i = 0; i < 10; i++) {
     const a = -90 + i * 36,
       r = i % 2 ? 182 : 219;
@@ -183,7 +183,7 @@ function book() {
     '翻开书页',
     `<rect x="-245" y="-76" width="490" height="228" fill="transparent"/>` +
       place(-117, 10, ring(63) + ring(68, 0.7, 1, gold, '2 3') + star(41)) +
-      type(120, -9, '命运之书', 27) +
+      type(120, -9, '人生之书', 27) +
       type(120, 33, '点击翻开', 18, blue),
   );
   for (let i = 0; i < 7; i++) {
@@ -253,7 +253,9 @@ function focusText(id) {
   if (stage === 5)
     return [
       titles[i],
-      ['第十宫', '第二、八、十一宫', '第七宫', '第四宫'][i] + ' · 起点宫主星' + label(themeRuler(d.natal, i)),
+      ['第十宫', '第二、八、十一宫', '第七宫', '第四宫'][i] +
+        ' · 起点宫主星' +
+        label(themeRuler(d.natal, i)),
       [
         '你想因为什么被人记住？',
         '哪些资源让你更有选择？',
@@ -262,5 +264,5 @@ function focusText(id) {
       ][i],
       '查看主线',
     ];
-  return [chapterTitles[Math.max(0, i - 1)], '命运之书', '阅读这一章的记录。', '翻开书页'];
+  return [chapterTitles[Math.max(0, i - 1)], '人生之书', '阅读这一章的记录。', '翻开书页'];
 }

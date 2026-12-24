@@ -186,13 +186,16 @@ function natalWheel(c) {
   }
   s += '<g class="aspects">';
   for (const { n, m, a } of aspectList(c)) {
-    s += line(
-      at(180 + c.asc - c.planets[n].longitude, 228),
-      at(180 + c.asc - c.planets[m].longitude, 228),
-      a === 90 || a === 180 ? '#f9ad82' : '#9dcdff',
-      0.45,
-      1.25,
-    );
+    s +=
+      `<g data-pair="${n}-${m}">` +
+      line(
+        at(180 + c.asc - c.planets[n].longitude, 228),
+        at(180 + c.asc - c.planets[m].longitude, 228),
+        a === 90 || a === 180 ? '#f9ad82' : '#9dcdff',
+        0.45,
+        1.25,
+      ) +
+      '</g>';
   }
   s += '</g>';
   s += ring(52, 0.47) + engraving(36, 56, 61, 0.82) + ring(41, 0.61, 1.3, 'url(#alloy)') + ring(36, 0.55);

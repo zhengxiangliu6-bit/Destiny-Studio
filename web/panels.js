@@ -8,7 +8,7 @@ function node(tag, text, parent, cls) {
 }
 function panel(title, sub = 'DESTINY STUDIO') {
   resetReadingAnchor();
-  $('panel').classList.remove('guided');
+  $('panel').classList.remove('guided', 'choices', 'reader');
   const root = $('content');
   root.replaceChildren();
   root.scrollTop = 0;
@@ -137,7 +137,7 @@ function natalData(p, k, back) {
     const topics = node('div', undefined, p, 'switches');
     titles.forEach((title, i) =>
       button(topics, title, () => {
-        state.focus = title;
+        setTopic(title);
         openReading('h' + themeHouses[i][0]);
       }),
     );
@@ -337,6 +337,7 @@ function memoryData(p, id) {
         entry.experience = a.value;
         const result = StudyTools.verdict(entry);
         state.history[i] = { ...entry, result };
+        revise();
         const star = $('wheel').querySelector('[data-id="m' + i + '"]');
         star?.classList.toggle('recorded', !!entry.experience.trim() || result !== 'unknown');
       }
@@ -365,13 +366,14 @@ function memoryData(p, id) {
             }
             record();
             $('panel').close();
-            notice('已记入本次探索，导出档案可保留记录');
+            selected = null;
+            notice('已记入本次探索');
           },
           'primary',
         );
       }
       if (entry.revealed) reveal(false);
-      hint(q, '仅保留在当前页面，刷新前请导出档案。');
+      hint(q, saveHere ? '已开启此浏览器自动保存。' : '仅保留在当前页面，刷新前请导出档案。');
     },
   );
 }
@@ -391,6 +393,11 @@ function yearData(p, id) {
         hint(q, r.date + ' · 太阳弧 ' + r.solar_arc.toFixed(2) + '°');
       }
       const hits = d.transits.filter((t) => t.utc_date.startsWith(y));
+      const pick = Journey.windowOf(state, state.journey.months).pick;
+      if (pick && pick.utc_date.startsWith(y)) {
+        heading(q, '你在导读中看到的交会');
+        desc(q, Journey.transitMeaning(pick));
+      }
       heading(q, '行运相位');
       if (hits.length) {
         const groups = StudyTools.transitGroups(hits);
@@ -479,20 +486,28 @@ function pathData(p, id) {
 let readingFocus = null;
 function setReadingFocus(id) {
   readingFocus = id;
-  if (stage === 5 && id) state.focus = titles[+id.slice(1)];
+
   if (stage !== 6 && selected !== id && !busy) selectStar(id);
 }
 function openReading(id, back) {
+  if (stage === 6 && !back?.appendix) return LifeBook.open(id);
   setReadingFocus(id);
   const p = panel(
     stage === 0 && id
       ? state.data.natal.planets[id]
         ? placementCard(id, state.data.natal.planets[id]).title
         : focusText(id)[0]
-      : shortTitles[stage],
+      : back?.appendix
+        ? '完整研究资料'
+        : shortTitles[stage],
     'CHAPTER ' + pad(stage + 1) + '  /  07',
   );
   const house = stage === 0 && /^[hz]/.test(id) ? SkyGeometry.numberFor(state.data.natal, id) : null;
+  if (stage > 0 && stage < 6) {
+    $('panel').classList.add('guided');
+    const guide = Journey.chapters(state)[stage];
+    desc(fold(p, '这一章怎么看'), guide.why);
+  }
   if (stage === 0 && id) natalData(p, id, back);
   if (isLocal) {
     const a = button(
@@ -644,7 +659,8 @@ function pageText(i, withLog = true) {
       '',
       '探索向导 · 对话记录',
       ...state.messages[i].map(
-        (m) => (m.role === 'user' ? '我　' : '向导　') + m.text + (m.truncated ? '（正文达到输出上限）' : ''),
+        (m) =>
+          (m.role === 'user' ? '我　' : '向导　') + m.text + (m.truncated ? '（正文达到输出上限）' : ''),
       ),
     );
   return text.join('\n');
@@ -654,11 +670,13 @@ function exportBook(html) {
     // Encode free text as Markdown text, including imported prompts and model answers.
     const escape = (v) => v.replace(/[\\`*_{}[\]()#+!|~<>]/g, '\\$&');
     const mark =
-      '# 命运之书\n\n' +
-      chapterTitles.map((n, i) => '## ' + pad(i + 1) + '　' + n + '\n\n' + escape(pageText(i))).join('\n\n');
-    return download('destiny-book.md', mark, 'text/markdown');
+      '# 命运星图 · 完整研究资料\n\n' +
+      chapterTitles
+        .map((n, i) => '## ' + pad(i + 1) + '　' + n + '\n\n' + escape(pageText(i)))
+        .join('\n\n');
+    return download('destiny-research.md', mark, 'text/markdown');
   }
-  const doc = document.implementation.createHTMLDocument('命运之书');
+  const doc = document.implementation.createHTMLDocument('命运星图 · 完整研究资料');
   const meta = doc.createElement('meta');
   meta.setAttribute('charset', 'UTF-8');
   doc.head.prepend(meta);
@@ -670,7 +688,7 @@ function exportBook(html) {
     'body{color:#f9e0b4;background:#0a1024;margin:2em auto;max-width:48em;padding:0 5vw;font:18px/1.8 serif;overflow-wrap:anywhere}article{padding:.5em 1.2em;margin:1em 0;border:1px solid #675a49;border-radius:14px;background:#121a31}article small{color:#f2cd8d}blockquote{margin:.7em 0;color:#f9e0b4}h2{margin-top:2em;border-top:1px solid #675a49;padding-top:1em}p{color:#e2e5f1;white-space:pre-wrap;overflow-wrap:anywhere}',
     doc.head,
   );
-  node('h1', '命运之书', doc.body);
+  node('h1', '命运星图 · 完整研究资料', doc.body);
   chapterTitles.forEach((title, i) => {
     node('h2', pad(i + 1) + '　' + title, doc.body);
     node('p', pageText(i, false), doc.body);
@@ -695,7 +713,7 @@ function exportBook(html) {
       } else node('p', (m.role === 'user' ? '我　' : '向导　') + m.text, doc.body);
     }
   });
-  download('destiny-book.html', '<!doctype html>' + doc.documentElement.outerHTML, 'text/html');
+  download('destiny-research.html', '<!doctype html>' + doc.documentElement.outerHTML, 'text/html');
 }
 function renderCards(chat, last, id, house = null) {
   const cards = last.sections;
@@ -849,10 +867,10 @@ function bookData(p, id) {
     p.scrollTop = 0;
   }
   flip(i);
-  hint(p, '导出包含出生资料、回顾和向导对话，请妥善保管。');
+  hint(p, '这里将导出全部出生资料、回顾和向导对话，包含未收录的章节。请妥善保管。');
   const acts = cmd(p);
-  button(acts, '导出 Markdown', () => exportBook(false));
-  button(acts, '导出离线 HTML', () => exportBook(true));
+  button(acts, '全部资料 Markdown', () => exportBook(false));
+  button(acts, '全部资料 HTML', () => exportBook(true));
 }
 function checkBirth(b) {
   if (
@@ -916,12 +934,17 @@ async function calculate(b) {
   });
 }
 function hasNotes() {
-  return Object.keys(state.history).length > 0 || Object.values(state.messages).some((m) => m.length);
+  return (
+    !!state.journey.signoff ||
+    state.journey.revision > 0 ||
+    Object.keys(state.history).length > 0 ||
+    Object.values(state.messages).some((m) => m.length)
+  );
 }
 function replaceAllowed() {
   return !hasNotes() || confirm('继续将替换本次记录。若尚未导出，可先取消并前往探索档案。');
 }
-async function runStudy(b, old) {
+async function runStudy(b, old, remember = false) {
   if (busy || !replaceAllowed()) return;
   busy = true;
   $('status').textContent = '正在推算星体与周期，请稍候…';
@@ -932,7 +955,8 @@ async function runStudy(b, old) {
       s = fresh(b, d, demo);
     if (old) {
       d.hypotheses = StudyTools.restoreQuestions(old, d.hypotheses);
-      s.focus = ['整体', ...titles].includes(old.focus) ? old.focus : '整体';
+      s.focus = Object.hasOwn(Journey.topics, old.focus) ? old.focus : '整体';
+      s.journey = Journey.restore(old.journey);
       s.unlocked = old.unlocked;
       s.stage = old.stage ?? old.unlocked;
       s.visited = Array.from(new Set(old.visited || Array.from({ length: old.unlocked + 1 }, (_, i) => i)));
@@ -941,20 +965,24 @@ async function runStudy(b, old) {
         if (Array.isArray(messages))
           s.messages[i] = messages
             .filter((v) => v && ['assistant', 'user'].includes(v.role) && typeof v.text === 'string')
-            .map(({ role, text, truncated, sections, cardIndex, scope }) => ({
-              role,
-              text,
-              ...(typeof scope === 'string' && /^[a-zA-Z0-9-]{1,25}$/.test(scope) ? { scope } : {}),
-              ...(truncated ? { truncated: true } : {}),
-              ...(validSections(sections)
-                ? {
-                    sections,
-                    cardIndex: Number.isInteger(cardIndex)
-                      ? Math.min(Math.max(cardIndex, 0), sections.length - 1)
-                      : 0,
-                  }
-                : {}),
-            }));
+            .map((v) => {
+              const { role, text, truncated, sections, cardIndex, scope } = v;
+              return {
+                role,
+                text,
+                ...(Number.isSafeInteger(v.revision) ? { revision: v.revision } : {}),
+                ...(typeof scope === 'string' && /^[a-zA-Z0-9-]{1,25}$/.test(scope) ? { scope } : {}),
+                ...(truncated ? { truncated: true } : {}),
+                ...(validSections(sections)
+                  ? {
+                      sections,
+                      cardIndex: Number.isInteger(cardIndex)
+                        ? Math.min(Math.max(cardIndex, 0), sections.length - 1)
+                        : 0,
+                    }
+                  : {}),
+              };
+            });
         const marks = old.reveals?.[i];
         if (Array.isArray(marks))
           s.reveals[i] = marks
@@ -978,8 +1006,8 @@ async function runStudy(b, old) {
     }
     busy = false;
     clearModel();
-    setStudy(s);
-    notice(old ? '已恢复探索档案' : '已生成你的星盘');
+    setStudy(s, !old, remember);
+    if (old) notice('已恢复探索档案');
   } catch (err) {
     $('status').textContent = err.message;
     if (!$('panel').open) notice(err.message);
@@ -1008,7 +1036,7 @@ const cities = {
   新加坡: [1.3521, 103.8198, 'Asia/Singapore'],
 };
 function birthPanel() {
-  const p = panel('我的星盘', 'BIRTH CHART');
+  const p = panel('你的出生信息', 'BIRTH CHART');
   hint(
     p,
     isLocal
@@ -1020,38 +1048,57 @@ function birthPanel() {
   form.autocomplete = 'off';
   form.innerHTML = `<label>出生日期与当地时间<input name="birth" type="datetime-local" min="1800-01-01T00:00" max="2099-12-31T23:59" required></label>
     <label>出生地点<select name="city"><option value="">选择城市中心或手动输入坐标</option></select></label>
-    <div class="fields">
+    <details id="coordinates"><summary>确认坐标和时区</summary><div class="fields">
       <label>纬度 · 北为正<input type="number" name="lat" inputmode="decimal" step="any" min="-65.99999" max="65.99999" required placeholder="例如 31.23"></label>
       <label>经度 · 东为正<input type="number" name="lon" inputmode="decimal" step="any" min="-180" max="180" required placeholder="例如 121.47"></label>
     </div>
-    <label>当地时区<input name="tz" value="Asia/Shanghai" required></label>
+    <label>当地时区<input name="tz" value="Asia/Shanghai" required></label></details>
     <div class="fields"><label>时间来源<select name="certainty"><option>家人回忆</option><option>档案记录</option><option>估计</option></select></label>
     <label>探索起始年<input name="year" type="number" min="1900" max="2100" required></label></div>
     <details><summary>夏令时重复时间</summary><label>钟表时间出现两次时<select name="fold"><option value="">自动检测</option><option value="0">第一次</option><option value="1">第二次</option></select></label></details>`;
   const f = form.elements;
   f.year.value = new Date().getFullYear();
   Object.keys(cities).forEach((name) => node('option', name, f.city));
+  const coords = $('coordinates');
+  function locationText() {
+    coords.querySelector('summary').textContent =
+      f.lat.value && f.lon.value
+        ? f.lat.value + '°, ' + f.lon.value + '° · ' + f.tz.value + ' · 修改'
+        : '手动选择坐标和时区';
+  }
+  form.addEventListener(
+    'invalid',
+    (e) => {
+      if (coords.contains(e.target)) coords.open = true;
+    },
+    true,
+  );
   f.city.onchange = () => {
-    if (!f.city.value) return;
+    if (!f.city.value) {
+      coords.open = true;
+      return;
+    }
     const [lat, lon, tz = 'Asia/Shanghai'] = cities[f.city.value];
     f.lat.value = lat;
     f.lon.value = lon;
     f.tz.value = tz;
+    locationText();
+    coords.open = false;
   };
-  for (const k of ['lat', 'lon', 'tz']) f[k].oninput = () => (f.city.value = '');
+  for (const k of ['lat', 'lon', 'tz'])
+    f[k].oninput = () => {
+      f.city.value = '';
+      locationText();
+    };
   if (!state.demo)
     for (const k of ['birth', 'lat', 'lon', 'tz', 'certainty', 'year', 'fold'])
       f[k].value = state.birth[k] ?? '';
+  locationText();
   hint(form, '城市中心是近似位置。请核对经纬度和时区，时间偏差会影响上升与宫位。');
   const actions = cmd(form),
     submit = node('button', '生成我的星盘', actions, 'primary');
   submit.type = 'submit';
-  button(actions, '使用示例星盘', () => {
-    if (!busy && replaceAllowed()) {
-      clearModel();
-      setStudy(fresh(sample.birth, sample.data, true));
-    }
-  });
+  button(actions, '使用示例星盘', startSample);
   form.onsubmit = async (e) => {
     e.preventDefault();
     if (busy) return;
@@ -1087,52 +1134,28 @@ function archivePanel() {
     node('span', stage === i ? '所在章节' : state.visited.includes(i) ? '已到访' : '', b);
   });
   heading(p, '保留进度');
-  hint(p, '资料只在当前页面中保留。档案包含出生信息、回顾与对话，请妥善保管。');
+  localOptions(p);
+  hint(p, '导出的档案包含出生信息、回顾与对话，请妥善保管。');
   const acts = cmd(p);
   button(
     acts,
     '导出档案',
-    () => download('destiny-session.json', JSON.stringify(state, null, 2), 'application/json'),
+    () => download('destiny-session.json', JSON.stringify(archiveData(), null, 2), 'application/json'),
     'primary',
   );
-  const input = node('input', undefined, p);
-  input.type = 'file';
-  input.accept = '.json';
-  input.hidden = true;
-  button(acts, '恢复档案', () => input.click());
-  input.onchange = async () => {
-    try {
-      const f = input.files[0];
-      if (!f) return;
-      if (f.size > 5000000) throw Error('请选择小于 5 MB 的档案文件。');
-      const o = JSON.parse(await f.text()),
-        valid = (i) => Number.isInteger(i) && i >= 0 && i <= 6;
-      if (
-        o?.version !== 1 ||
-        !o.messages ||
-        !o.history ||
-        !valid(o.unlocked) ||
-        !valid(o.stage ?? o.unlocked) ||
-        (o.visited && (!Array.isArray(o.visited) || !o.visited.every(valid)))
-      )
-        throw Error('档案格式不支持。');
-      checkBirth(o.birth);
-      const { birth, tz, lat, lon, year, fold, certainty } = o.birth;
-      await runStudy(
-        { birth, tz, lat, lon, year, fold: fold ?? null, certainty: String(certainty || '估计') },
-        o,
-      );
-    } catch (e) {
-      $('status').textContent = e.message;
-    } finally {
-      input.value = '';
-    }
-  };
+  button(acts, '恢复档案', () => $('archiveFile').click());
   button(
     p,
     '清除本次记录',
     () => {
-      if (!busy && confirm('清除当前页面中的资料并返回示例星盘？')) location.reload();
+      if (
+        !busy &&
+        confirm(
+          saveHere ? '清除本次资料和浏览器保存的进度并返回首页？' : '清除当前页面中的资料并返回首页？',
+        )
+      ) {
+        if (!saveHere || forgetProgress()) location.reload();
+      }
     },
     'subtle',
   );
@@ -1143,17 +1166,16 @@ function clearModel() {
 }
 function focusControl(parent, chapter, id, onChange) {
   if (chapter === 5 && id) {
-    state.focus = titles[+id.slice(1)];
-    hint(parent, '关注方向 · ' + state.focus + '。可回到星图切换主线。');
+    hint(parent, '关注方向 · ' + titles[+id.slice(1)] + '。可回到星图切换主线。');
     return;
   }
   choice(
     parent,
     '关注方向',
-    Object.fromEntries(['整体', ...titles].map((t) => [t, t])),
+    Object.fromEntries(Object.keys(Journey.topics).map((t) => [t, t])),
     state.focus,
     (value) => {
-      state.focus = value;
+      setTopic(value);
       onChange();
     },
   );
@@ -1170,14 +1192,14 @@ function legacyGuidePanel() {
     '每颗星对应一年。你可以记录具体事件，也可以留下不符合或记不清的地方。',
     '点选年份，查看该年的行运与次限。日期列使用世界时，星象无法预测具体事件。',
     '选择一条人生主线，把宫主星和落点当作问题的起点，再联系实际经历。',
-    '点书页阅读章节，或导出一份离线阅读的命运之书。若要下次继续编辑，请在探索档案中导出 JSON。',
+    '点书页阅读章节，或导出一份离线阅读的人生之书。若要下次继续编辑，请在探索档案中导出 JSON。',
   ];
   desc(p, help[stage]);
   const acts = cmd(p);
   button(acts, copy[stage][2], () => openReading(selected), 'primary');
   if (state.demo) button(acts, '生成我的星盘', birthPanel);
   heading(p, '操作提示');
-  desc(p, '使用左右方向键切换章节。按 Esc 关闭详情或取消选中。显示选项可调整视角、缩放与云雾。');
+  desc(p, '使用左右方向键切换段落。按 Esc 关闭详情或取消选中。显示选项可调整视角、缩放与云雾。');
   hint(p, '占星仅供象征性探索，不构成科学预测。');
   const chat = node('div', undefined, p);
   function redraw() {
@@ -1277,8 +1299,17 @@ $('panel').addEventListener('cancel', (e) => {
 $('panel').addEventListener('close', () => {
   if (!busy && !$('panel').open) {
     resetReadingAnchor();
-    $('panel').classList.remove('guided');
+    const bookmark = readingReturn;
+    readingReturn = null;
+    $('panel').classList.remove('guided', 'choices', 'reader');
     $('content').replaceChildren();
+    if (!state || atHome()) return;
+    if (bookmark) {
+      selected = null;
+      if (bookmark.stage !== stage) go(bookmark.stage);
+      else tellStory(true);
+      if (bookmark.book) LifeBook.open();
+    } else tellStory();
   }
 });
 
@@ -1297,7 +1328,7 @@ const aiPrompts = [
   '请逐项对照我的经历，指出符合、反例和未知。按实际记录判断。',
   '请解读所选年份的行运和次限主题，给出对应依据。',
   '从当前关注方向出发，结合我的真实经历提出可实践的思考方向。',
-  '请整合前六章，生成我的命运之书，标明未完成的探索。',
+  '请整合前六章，生成我的人生之书，标明未完成的探索。',
 ];
 function usageText(res) {
   return [
@@ -1317,19 +1348,28 @@ function guidePanel(id = selected) {
   const current = stage;
   id = StudyTools.focus(state, current, id);
   const scope = StudyTools.scope(state, current, id);
-  const p = panel(current === 6 ? '命运之书 · AI' : '星语向导', 'DEEPSEEK / ' + pad(current + 1));
+  if (current === 6 && !state.visited.some((i) => i < 6 && !state.journey.excluded.includes(i))) {
+    LifeBook.settings();
+    $('status').textContent = '请先收录至少一章，再生成 AI 书页。';
+    return;
+  }
+  const p = panel(current === 6 ? '人生之书 · AI' : '星语向导', 'DEEPSEEK / ' + pad(current + 1));
   lead(p, current === 6 ? '汇聚你的七章探索' : chapterTitles[current]);
   if (id && current !== 6) hint(p, '正在探索 · ' + focusText(id).slice(0, 2).join(' · '));
   if (state.demo) hint(p, '当前使用虚构示例星盘。');
   if (current === 6) {
     const strip = node('div', undefined, p, 'aiCoverage');
     for (let i = 0; i < 6; i++) {
-      const done = (state.messages[i] || []).some((m) => m.role === 'assistant');
+      if (state.journey.excluded.includes(i) || !state.visited.includes(i)) continue;
+      const done = state.journey.finished.includes(i);
       const mark = node('span', shortTitles[i], strip, done ? 'complete' : '');
-      mark.title = done ? '已有 AI 解读' : '尚无 AI 解读';
+      mark.title = done ? '已读小结' : state.visited.includes(i) ? '探索中' : '未到访';
       mark.setAttribute('aria-label', shortTitles[i] + '：' + mark.title);
     }
-    hint(p, '勾选附上记录后，向导会结合已有回顾和对话。缺失部分保留为空白。');
+    hint(
+      p,
+      '以本命盘计算数据为基础，只综合上方已收录的章节。手记与回应、回顾和对话需分别勾选。给未来的信始终留在本地。',
+    );
   }
   $('panel').classList.add('guided');
   if (findReadingAnchor(id)) emphasizeReadingAnchor(id);
@@ -1458,7 +1498,9 @@ function guidePanel(id = selected) {
   }
   const chat = node('div', undefined, p, 'aiConversation');
   const askFold = fold(p, '提问与本章授权');
-  askFold.open = StudyTools.latest(state.messages[current] || [], scope) < 0;
+  askFold.open =
+    StudyTools.latest(state.messages[current] || [], scope) < 0 ||
+    (current === 6 && !LifeBook.currentAI(state));
   if (!askFold.open) askFold.querySelector('summary').textContent = '继续提问';
   const options = node('div', undefined, askFold, 'aiExploreControls');
   const defaultQuestion =
@@ -1487,14 +1529,20 @@ function guidePanel(id = selected) {
   }
   const memories = optionalContext(
     current === 3 && id ? '附上所选年份的回顾原文（最多 1800 字）' : '附上回顾记录（每年最多 1800 字）',
-    (current === 3 || current >= 5) &&
+    (current === 3 || current === 5 || (current === 6 && !state.journey.excluded.includes(3))) &&
       Object.values(state.history).some((x) => x.experience?.trim() || x.result !== 'unknown'),
   );
   const prior = optionalContext(
-    current === 6 ? '附上前六章及本章的对话摘录' : '附上这个落点此前的对话摘录',
+    current === 6 ? '附上已选章节对话摘录（可能含私密经历）' : '附上这个落点此前的对话摘录',
     current === 6
-      ? Object.values(state.messages).some((x) => x.length)
+      ? Object.entries(state.messages).some(
+          ([i, x]) => i < 6 && !state.journey.excluded.includes(+i) && x.length,
+        )
       : StudyTools.latest(state.messages[current] || [], scope) >= 0,
+  );
+  const notes = optionalContext(
+    '附上已选章节的手记和回应',
+    Journey.brief(state, current, true).some((x) => x.note || x.response),
   );
   const consentLabel = node('label', undefined, options, 'check');
   const consent = node('input', undefined, consentLabel);
@@ -1509,7 +1557,7 @@ function guidePanel(id = selected) {
   const controls = cmd(options);
   const ask = button(
     controls,
-    current === 6 ? '生成命运之书' : '开始 AI 解读',
+    current === 6 ? '生成人生之书' : '开始 AI 解读',
     async () => {
       if (busy || !configured()) return;
       if (!consent.checked) {
@@ -1524,12 +1572,15 @@ function guidePanel(id = selected) {
       $('status').textContent = '正在读取当前章节资料，请稍候。';
       try {
         const payload = AIContext.build(state, current, id, {
+          includeNotes: notes.checked,
           includeMemories: memories.checked,
           includePrior: prior.checked,
         });
         payload.visual_targets = [
           ...new Set([...$('stage').querySelectorAll('[data-id]')].map((el) => el.dataset.id)),
-        ].map((anchor) => ({ anchor, label: focusText(anchor).slice(0, 2).join(' · ') }));
+        ]
+          .filter((anchor) => current !== 6 || !payload.excluded_chapters.includes(Number(anchor.slice(1))))
+          .map((anchor) => ({ anchor, label: focusText(anchor).slice(0, 2).join(' · ') }));
         const result = await post('/api/deepseek/explore', {
           consent: true,
           stage: current + 1,
@@ -1542,12 +1593,18 @@ function guidePanel(id = selected) {
             role: 'assistant',
             text: result.text,
             sections: result.sections,
+            revision: state.journey.revision,
             scope,
             truncated: result.truncated,
           },
         );
+        if (current !== 6) revise();
+        else {
+          state.journey.page = 1;
+          persist();
+        }
         question.value = '';
-        prior.parentElement.hidden = false;
+        if (current !== 6) prior.parentElement.hidden = false;
         askFold.open = false;
         askFold.querySelector('summary').textContent = '继续提问';
         settings.open = false;
@@ -1566,9 +1623,9 @@ function guidePanel(id = selected) {
     },
     'primary',
   );
-  button(cmd(p), current === 6 ? '阅读并导出命运之书' : '继续下一章', () => {
+  button(cmd(p), current === 6 ? '阅读并导出人生之书' : '继续下一章', () => {
     if (busy) return;
-    if (current === 6) return openReading('b7');
+    if (current === 6) return LifeBook.open(LifeBook.currentAI(state) ? 'b7' : 'b0');
     $('panel').close();
     go(current + 1);
   });
@@ -1601,7 +1658,11 @@ function guidePanel(id = selected) {
     const messages = state.messages[current] || [];
     const indexInLog = StudyTools.latest(messages, scope);
     const last = messages[indexInLog];
+    if (current === 6 && last && last.revision !== state.journey.revision)
+      hint(chat, '以下为此前的 AI 版本，不会收入当前书稿。');
     if (last && validSections(last.sections)) {
+      if (current === 6 && last.revision === state.journey.revision)
+        button(cmd(chat), '进入 AI 书页', () => LifeBook.open('b7'), 'primary');
       renderCards(chat, last, id);
     } else if (last) {
       const old = fold(chat, '阅读旧版完整解读');
@@ -1651,7 +1712,8 @@ function validSections(v) {
         ['title', 'insight', 'detail', 'question', 'anchor'].every((k) => typeof c[k] === 'string') &&
         Array.isArray(c.evidence) &&
         c.evidence.length <= 3 &&
-        c.evidence.every((x) => typeof x === 'string'),
+        c.evidence.every((x) => typeof x === 'string') &&
+        (!c.anchors || (Array.isArray(c.anchors) && c.anchors.every((x) => typeof x === 'string'))),
     )
   );
 }
@@ -1668,7 +1730,7 @@ function resetReadingAnchor() {
 }
 function emphasizeReadingAnchor(id) {
   resetReadingAnchor();
-  instrument.show(id);
+  stageLights([id], null, true);
   for (const el of $('stage').querySelectorAll('[data-id]')) {
     if (el.dataset.id !== id) continue;
     el.classList.add('reading-lit');
@@ -1677,4 +1739,41 @@ function emphasizeReadingAnchor(id) {
       fog.clear(rect.x + rect.width / 2, rect.y + rect.height / 2);
     }
   }
+}
+
+async function importFile(input) {
+  try {
+    const f = input.files[0];
+    if (!f) return;
+    if (f.size > 5000000) throw Error('请选择小于 5 MB 的档案文件。');
+    await loadArchive(JSON.parse(await f.text()), false);
+  } catch (e) {
+    archiveError(e);
+  } finally {
+    input.value = '';
+  }
+}
+async function loadArchive(o, remember) {
+  const valid = (i) => Number.isInteger(i) && i >= 0 && i <= 6;
+  if (
+    ![1, 2].includes(o?.version) ||
+    !o.messages ||
+    !o.history ||
+    !valid(o.unlocked) ||
+    !valid(o.stage ?? o.unlocked) ||
+    (o.visited && (!Array.isArray(o.visited) || !o.visited.every(valid)))
+  )
+    throw Error('档案格式不支持。');
+  checkBirth(o.birth);
+  const { birth, tz, lat, lon, year, fold, certainty } = o.birth;
+  await runStudy(
+    { birth, tz, lat, lon, year, fold: fold ?? null, certainty: String(certainty || '估计') },
+    o,
+    remember,
+  );
+}
+function archiveError(e) {
+  const message = e instanceof SyntaxError ? '档案格式错误，请选择有效的 JSON 文件。' : e.message;
+  if ($('panel').open) $('status').textContent = message;
+  else notice(message);
 }

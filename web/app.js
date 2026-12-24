@@ -69,7 +69,8 @@ function notice(text) {
 }
 function fresh(birth, data, demo = false) {
   return {
-    version: 1,
+    version: 2,
+    journey: Journey.fresh(),
     birth,
     data,
     demo,
@@ -82,61 +83,25 @@ function fresh(birth, data, demo = false) {
     visited: [],
   };
 }
-function setStudy(s) {
+function setStudy(s, introduce = false, remember = false) {
   state = s;
+  saveHere = remember;
   $('profileName').textContent = s.demo ? '示例星盘' : '我的星盘';
+  $('app').classList.remove('cover-mode');
+  $('orrery').replaceChildren();
   if ($('panel').open) $('panel').close();
   go(s.stage || 0);
-}
-function intro() {
-  const [title, a, b, action] = selected ? focusText(selected) : [chapterTitles[stage], ...copy[stage]];
-  $('chapter').textContent = 'CHAPTER  ' + pad(stage + 1);
-  $('heading').textContent = title;
-  $('intro').classList.toggle('long', title.length > 5);
-  const wrap = $('copy');
-  wrap.replaceChildren();
-  const byHouse = stage === 0 && !!selected && /^[hz]/.test(selected);
-  $('app').classList.toggle('by-house', byHouse);
-  $('housePrev').hidden = $('houseNext').hidden = !byHouse;
-  if (selected) {
-    node('strong', a, wrap);
-    if (byHouse) {
-      const c = state.data.natal,
-        h = SkyGeometry.house(c, SkyGeometry.numberFor(c, selected));
-      node('p', PlacementGuide.house(h.number).about, wrap, 'houseBrief');
-      if (h.planets.length) {
-        const list = node('div', undefined, wrap, 'residents');
-        for (const [key, planet] of h.planets) {
-          const el = button(list, '', () => openReading(key));
-          el.setAttribute('aria-label', '查看' + label(key) + '落点');
-          const dot = node('span', undefined, el, 'mini');
-          dot.innerHTML =
-            '<svg viewBox="-32 -32 64 64" aria-hidden="true">' +
-            sphere(namesOfPlanets.indexOf(key), 64) +
-            '</svg>';
-          node('span', label(key), el);
-          node('small', degrees(planet.longitude), el);
-        }
-      } else node('p', b, wrap, 'empty');
-    } else if (stage === 0) {
-      const n = state.data.natal.planets[selected].whole_sign_house;
-      node('p', b, wrap, 'placementBrief');
-      button(wrap, '查看第 ' + n + ' 宫全部落星', () => openReading('h' + n), 'sameHouse');
-    } else node('p', b, wrap);
-  } else wrap.append(a, document.createElement('br'), b);
-  $('read').innerHTML = icon(stage === 6 ? 'book' : 'star');
-  $('read').append(action);
-  $('back').hidden = !selected;
-  $('app').dataset.selected = selected ? 'yes' : 'no';
+  if (introduce) chooseTopic(true);
 }
 function selectStar(id) {
   if (!state || busy) return;
   lens.stop();
-  if (id && stage === 6) return openReading(id);
+  if (id && stage === 6) return LifeBook.open(id);
+  if (id && !findReadingAnchor(id)) return;
   if (id && selected === id) return openReading(id);
   $('stage').querySelector('.selected')?.classList.remove('selected');
   selected = id;
-  instrument.show(id);
+  stageLights(id ? [id] : []);
   if (id) {
     const el = $('stage').querySelector(`[data-id="${id}"]`);
     el.classList.add('selected');
@@ -144,7 +109,7 @@ function selectStar(id) {
     fog.clear(r.x + r.width / 2, r.y + r.height / 2, true);
     audioScene.chime(id.charCodeAt(0));
   }
-  intro();
+  tellStory();
 }
 function renderSky() {
   $('wheel').innerHTML = defs() + scene(state.data);
@@ -154,10 +119,14 @@ function renderSky() {
 }
 function go(n) {
   if (!state || busy || n < 0 || n > 6) return;
+  readingReturn = null;
   stage = n;
   state.stage = n;
   state.unlocked = Math.max(n, state.unlocked);
-  if (!state.visited.includes(n)) state.visited.push(n);
+  if (!state.visited.includes(n)) {
+    state.visited.push(n);
+    if (n < 6 && state.messages[6]?.length && !state.journey.excluded.includes(n)) revise();
+  }
   selected = null;
   $('options').hidden = true;
   $('viewOptions').setAttribute('aria-expanded', 'false');
@@ -168,7 +137,7 @@ function go(n) {
     else el.removeAttribute('aria-current');
   }
   $('prev').hidden = n === 0;
-  $('nextLabel').textContent = n === 6 ? '回到起点' : '下一章';
+  $('nextLabel').textContent = n === 6 ? '阅读全书' : '本章小结';
   $('gesture').textContent = [
     '左右旋转 · 上下倾斜 · 点选宫位',
     '点选主星 · 查看周期',
@@ -189,10 +158,10 @@ function go(n) {
     'hue-rotate(8deg)',
     'sepia(.16)',
   ][n];
-  intro();
   renderSky();
   lens.reset();
   fog.paint((state.reveals[n] ??= []));
+  tellStory(true);
   if (!calm.matches) {
     $('projection').animate(
       [
@@ -220,21 +189,27 @@ shortTitles.forEach((t, i) => {
   b.onclick = () => go(i);
   $('nav').append(b);
 });
-function stepHouse(delta) {
-  if (!state || stage !== 0) return;
-  const n = SkyGeometry.numberFor(state.data.natal, selected);
-  selectStar('h' + (SkyGeometry.wrap(n - 1 + delta, 12) + 1));
-}
-$('housePrev').onclick = () => stepHouse(-1);
-$('houseNext').onclick = () => stepHouse(1);
 $('prev').onclick = () => go(stage - 1);
-$('next').onclick = () => go((stage + 1) % 7);
-$('home').onclick = () => go(0);
-$('back').onclick = () => selectStar(null);
-$('read').onclick = () => state && openReading(selected);
+$('next').onclick = () => {
+  if (stage === 6) return LifeBook.open();
+  const end = Journey.chapters(state)[stage].steps.length;
+  if (state.journey.steps[stage] === end) go(stage + 1);
+  else turn(end);
+};
+$('home').onclick = () => {
+  if (!state || atHome()) return;
+  $('app').classList.add('cover-mode');
+  $('wheel').replaceChildren();
+  instrument.mount(null);
+  openingSky();
+  $('resume').hidden = false;
+  $('resume').textContent = '继续本次探索 · ' + shortTitles[stage];
+  $('resume').onclick = () => setStudy(state, false, saveHere);
+};
+$('topic').onclick = () => chooseTopic();
 $('profile').onclick = () => state && birthPanel();
 $('archiveToggle').onclick = () => state && archivePanel();
-$('guide').onclick = () => state && guidePanel(selected);
+$('guide').onclick = () => state && guidePanel(selected || currentAnchor());
 if (isLocal) {
   $('guide').setAttribute('aria-label', 'AI 向导与模型设置');
   $('guide').title = 'AI 向导与模型设置';
@@ -280,24 +255,40 @@ document.addEventListener('pointerdown', (e) => {
   if (!e.target.closest('#options,#viewOptions')) options(false);
 });
 document.addEventListener('keydown', (e) => {
-  if ($('panel').open || e.altKey || e.ctrlKey || e.metaKey || e.target.matches('input,textarea,select'))
+  if (
+    !state ||
+    atHome() ||
+    $('panel').open ||
+    e.altKey ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.target.matches('input,textarea,select,summary')
+  )
     return;
   if (e.key === 'Escape') {
     if (!$('options').hidden) options(false);
     else selectStar(null);
   }
-  if (e.key === 'ArrowRight') go(stage + 1);
-  if (e.key === 'ArrowLeft') go(stage - 1);
+  if (e.key === 'ArrowRight') advanceStory();
+  if (e.key === 'ArrowLeft') previousStory();
 });
+openingSky();
 fetch('sample.json')
   .then((r) => r.json())
   .then((s) => {
     sample = s;
-    setStudy(fresh(s.birth, s.data, true));
+    state = fresh(s.birth, s.data, true);
+    $('create').disabled = $('sampleStart').disabled = false;
+    $('create').onclick = birthPanel;
+    $('sampleStart').onclick = startSample;
+    $('restoreHome').onclick = () => $('archiveFile').click();
+    $('archiveFile').onchange = () => importFile($('archiveFile'));
+    offerResume();
   })
   .catch((e) => {
     console.error(e);
-    $('copy').textContent = '加载星盘失败，请刷新重试。';
-    $('read').textContent = '重新载入';
-    $('read').onclick = () => location.reload();
+    $('create').disabled = false;
+    $('create').textContent = '重新载入';
+    $('create').onclick = () => location.reload();
+    notice('加载失败，请从本机服务打开星图。');
   });
