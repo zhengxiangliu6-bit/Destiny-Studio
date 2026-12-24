@@ -160,15 +160,20 @@ function future(d) {
   }
   return html;
 }
-function paths() {
+const themeHouses = [[10], [2, 8, 11], [7], [4]];
+function themeRuler(c, i) {
+  return rulers[SkyGeometry.house(c, themeHouses[i][0]).sign];
+}
+function paths(d) {
   let html = frame() + compass() + ring(210, 0.32) + ring(150, 0.5, 0.9, blue, '2 8');
-  [6, 5, 3, 1].forEach((k, i) => {
+  titles.forEach((title, i) => {
+    const k = namesOfPlanets.indexOf(themeRuler(d.natal, i));
     const a = i * 90 - 90,
       c = [gold, '#b7ffdf', '#ffc5da', '#bcd8ff'][i];
     html += line(at(a, 83), at(a, 126), c) + pole(a, 307, star(10, c));
     html += target(
       'p' + i,
-      titles[i],
+      title + ' · ' + label(namesOfPlanets[k]),
       ring(85, 0.55, 1.2, c) +
         ring(91, 0.75, 1, c, '1 5') +
         planet(k, '', 96, '') +
@@ -232,12 +237,7 @@ function focusText(id) {
   }
   if (meanings[id]) {
     const p = d.natal.planets[id];
-    return [
-      label(id),
-      pos(p.longitude) + ' · 第 ' + p.whole_sign_house + ' 宫',
-      meanings[id][1],
-      '落点解读',
-    ];
+    return [label(id), pos(p.longitude) + ' · 第 ' + p.whole_sign_house + ' 宫', meanings[id][1], '落点解读'];
   }
   if (stage === 1) {
     const t = d.cycles.firdaria[i];
@@ -263,7 +263,7 @@ function focusText(id) {
   if (stage === 5)
     return [
       titles[i],
-      ['第十宫', '第二、八、十一宫', '第七宫', '第四宫'][i],
+      ['第十宫', '第二、八、十一宫', '第七宫', '第四宫'][i] + ' · 起点宫主星' + label(themeRuler(d.natal, i)),
       [
         '你想因为什么被人记住？',
         '哪些资源让你更有选择？',

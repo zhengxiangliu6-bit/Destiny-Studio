@@ -72,40 +72,36 @@ function choice(p, title, items, initial, change) {
   sel.onchange = () => change(sel.value);
   return sel;
 }
-function natalData(p, k) {
+function natalData(p, k, back) {
   const c = state.data.natal,
     entries = Object.entries(c.planets),
     links = aspectList(c);
   if (k && /^[zh]/.test(k)) {
-    const { sign: i, number: h, planets: found } = SkyGeometry.house(c, SkyGeometry.numberFor(c, k));
-    lead(p, `第 ${h} 宫 · ${houseThemes[h - 1]}`);
-    node('p', houseGuide[h - 1], p, 'houseDefinition');
-    hint(p, signNames[i] + '座 · ' + signStyle[i] + '。');
-    desc(
-      p,
-      `${signNames[i]}座的传统宫主星是${label(rulers[i])}，它落在第 ${c.planets[rulers[i]].whole_sign_house} 宫。`,
-    );
-    heading(p, found.length ? '本宫落星 · ' + found.length : '空宫');
-    if (found.length)
-      for (const [key, v] of found) {
-        const row = button(p, '', () => openReading(key), 'planetGuideRow');
-        const orb = node('span', undefined, row, 'guideOrb');
-        orb.innerHTML =
-          '<svg viewBox="-32 -32 64 64" aria-hidden="true">' +
-          sphere(namesOfPlanets.indexOf(key), 64) +
-          '</svg>';
-        const words = node('span', undefined, row);
-        node('strong', bodyTitle(key, v) + ' · ' + pos(v.longitude), words);
-        node('small', planetGuide[key], words);
-      }
-    else hint(p, '空宫不代表这个领域不存在或运气不好。仍可观察宫主星的位置与相位。');
+    const h = SkyGeometry.numberFor(c, k);
+    $('panel').classList.add('guided');
+    const trail = { sections: houseTrail(c, h), cardIndex: back?.resume || 0 };
+    renderCards(p, trail, 'h' + h, h);
+    if (back?.house && back.house !== h)
+      button(
+        p,
+        '返回第 ' + back.house + ' 宫',
+        () => openReading('h' + back.house, { resume: back.index }),
+        'subtle',
+      );
     nodeAxis(p, c, h);
     sensitivity(p, c);
-    button(p, '查看' + label(rulers[i]), () => openReading(rulers[i]), 'primary');
+    return;
   } else if (k) {
     const v = c.planets[k],
       house = v.whole_sign_house,
       i = namesOfPlanets.indexOf(k);
+    if (back?.house)
+      button(
+        p,
+        '返回第 ' + back.house + ' 宫导读',
+        () => openReading('h' + back.house, { resume: back.index }),
+        'subtle',
+      );
     const portrait = node('div', undefined, p, 'portrait');
     portrait.innerHTML = `<svg viewBox="-82 -82 164 164">${defs().replaceAll('knockout', 'port')}${ring(74, 0.55)}${ring(66, 0.7, 1, gold, '1 4')}${sphere(i, 121).replace('knockout', 'port')}</svg>`;
     lead(p, `${pos(v.longitude)} · 第 ${house} 宫`);
@@ -132,6 +128,14 @@ function natalData(p, k) {
       `${c.sect === 'night' ? '夜盘' : '日盘'} · 热带黄道 · 整宫制 · ${c.ephemeris} · ${state.birth.certainty}`,
     );
     if (state.demo) button(p, '生成我的星盘', birthPanel, 'primary');
+    heading(p, '从你关心的事出发');
+    const topics = node('div', undefined, p, 'switches');
+    titles.forEach((title, i) =>
+      button(topics, title, () => {
+        state.focus = title;
+        openReading('h' + themeHouses[i][0]);
+      }),
+    );
     const ruler = rulers[Math.floor(c.asc / 30)];
     button(
       p,
@@ -147,10 +151,7 @@ function natalData(p, k) {
       const b = button(
         houseList,
         '第 ' + h + ' 宫 · ' + signNames[row.sign] + '座',
-        () => {
-          $('panel').close();
-          if (selected !== 'h' + h) selectStar('h' + h);
-        },
+        () => openReading('h' + h),
         'row',
       );
       node('span', row.planets.map(([k]) => label(k)).join('、') || '空宫', b);
@@ -232,11 +233,13 @@ function clockData(p, id) {
       .map((x) => [label(x.major) + ' / ' + label(x.sub), label(x.annual), date(x.start), date(x.end)]),
   );
 }
+const lotNote = '两点落在同一星座。这套算法从星座起算，两条轨迹的时间表相同，只换一个角度来读。';
 function lotData(p, id) {
   const d = state.data,
     c = d.natal;
   lead(p, '福点 · ' + pos(c.fortune));
   desc(p, '精神点 · ' + pos(c.spirit));
+  if (StudyTools.sharedLotSign(c)) desc(p, lotNote);
   hint(
     p,
     c.sect === 'night'
@@ -382,9 +385,20 @@ function yearData(p, id) {
       }
       const hits = d.transits.filter((t) => t.utc_date.startsWith(y));
       heading(q, '行运相位');
-      if (hits.length)
+      if (hits.length) {
+        const groups = StudyTools.transitGroups(hits);
+        desc(q, groups.length + ' 组相位，共 ' + hits.length + ' 次交会。');
+        const repeats = groups.filter((t) => t.dates.length > 1);
+        if (repeats.length) {
+          hint(q, '同一组相位可在顺行、逆行中反复出现，次数不代表事件数量。');
+          const rep = fold(q, '往返经过的相位 · ' + repeats.length + ' 组');
+          for (const item of repeats) {
+            heading(rep, label(item.planet) + aspects[item.aspect] + '本命' + label(item.target));
+            desc(rep, item.dates.join('　') + ' UTC');
+          }
+        }
         table(
-          q,
+          fold(q, '按日期查看全部交会'),
           ['日期 · UTC', '行运星', '本命点', '相位'],
           hits.map((t) => [
             t.utc_date,
@@ -393,12 +407,11 @@ function yearData(p, id) {
             aspects[t.aspect] + ' ' + t.aspect + '°',
           ]),
         );
-      else hint(q, '这一年没有扫描到所选相位。');
+      } else hint(q, '这一年没有扫描到所选相位。');
     },
   );
   hint(p, '逐日扫描木星至冥王星的合相、四分和对分，可能遗漏相切。日期表示相位位置，无法预言生活事件。');
 }
-const themeHouses = [[10], [2, 8, 11], [7], [4]];
 function houseData(c, h) {
   const i = (Math.floor(c.asc / 30) + h - 1) % 12,
     n = rulers[i],
@@ -412,6 +425,7 @@ function houseData(c, h) {
 function pathData(p, id) {
   const d = state.data,
     c = d.natal;
+  id = StudyTools.focus(state, 5, id);
   tabs(p, titles, id ? +id.slice(1) : 0, (i, q) => {
     setReadingFocus('p' + i);
     const topic = focusText('p' + i);
@@ -423,6 +437,7 @@ function pathData(p, id) {
       '想想你希望从家里保留什么，又希望重新定义什么。',
     ];
     desc(q, descriptions[i]);
+    hint(q, '图上的' + label(themeRuler(c, i)) + '是第 ' + themeHouses[i][0] + ' 宫的传统宫主星。');
     heading(q, '宫主星与落点');
     table(
       q,
@@ -454,24 +469,27 @@ function pathData(p, id) {
 let readingFocus = null;
 function setReadingFocus(id) {
   readingFocus = id;
+  if (stage === 5 && id) state.focus = titles[+id.slice(1)];
   if (stage !== 6 && selected !== id && !busy) selectStar(id);
 }
-function openReading(id) {
+function openReading(id, back) {
   setReadingFocus(id);
   const p = panel(
     stage === 0 && id ? focusText(id)[0] : shortTitles[stage],
     'CHAPTER ' + pad(stage + 1) + '  /  07',
   );
+  const house = stage === 0 && /^[hz]/.test(id) ? SkyGeometry.numberFor(state.data.natal, id) : null;
+  if (house) natalData(p, id, back);
   if (isLocal) {
     const a = button(
       p,
-      stage === 6 ? '✧  AI 综合解读' : '✧  与 AI 探索此处',
+      house ? '用 AI 解读第 ' + house + ' 宫' : stage === 6 ? '✧  AI 综合解读' : '✧  与 AI 探索此处',
       () => guidePanel(readingFocus),
       'aiEntry',
     );
     a.title = '使用当前章节和落点作为上下文';
   }
-  [natalData, clockData, lotData, memoryData, yearData, pathData, bookData][stage](p, id);
+  if (!house) [natalData, clockData, lotData, memoryData, yearData, pathData, bookData][stage](p, id, back);
   if (!isLocal && stage !== 6) button(p, '探索向导', () => guidePanel(id), 'subtle');
 }
 function download(name, text, type) {
@@ -532,6 +550,7 @@ function pageText(i, withLog = true) {
     for (const m of d.cycles.firdaria)
       text.push(label(m.lord) + '主限　' + date(m.start) + ' 至 ' + date(m.end));
   }
+  if (i === 2 && StudyTools.sharedLotSign(c)) text.push(lotNote);
   if (i === 2)
     zodiacKeys.forEach((k, j) => {
       text.push(
@@ -567,8 +586,10 @@ function pageText(i, withLog = true) {
           ' · 月亮 ' +
           pos(q.secondary.Moon) +
           '　行运相位 ' +
+          StudyTools.transitGroups(hits).length +
+          ' 组 · ' +
           hits.length +
-          ' 次',
+          ' 次交会',
       );
     }
   }
@@ -631,14 +652,16 @@ function exportBook(html) {
   });
   download('destiny-book.html', '<!doctype html>' + doc.documentElement.outerHTML, 'text/html');
 }
-function renderCards(chat, last, id) {
+function renderCards(chat, last, id, house = null) {
   const cards = last.sections;
   const reader = node('section', undefined, chat, 'guidedReader');
   const stars = node('nav', undefined, reader, 'readingStars');
-  stars.setAttribute('aria-label', '解读段落');
+  if (house) stars.classList.add('houseSteps');
+  stars.setAttribute('aria-label', house ? '宫位导读' : '解读段落');
   const body = node('div', undefined, reader, 'guidedCard');
   body.setAttribute('aria-live', 'polite');
   const nav = cmd(reader);
+  const browse = cmd(reader);
   let index = Math.min(last.cardIndex || 0, cards.length - 1);
   function reveal(n, scroll = false) {
     index = n;
@@ -649,20 +672,24 @@ function renderCards(chat, last, id) {
       el.classList.toggle('passed', i <= n);
       el.setAttribute('aria-current', i === n ? 'step' : 'false');
     });
-    node('small', '星语 · ' + (n + 1) + ' / ' + cards.length, body, 'readingCount');
+    const line = node('div', undefined, body, 'readingHeader');
+    node('small', (house ? '星盘导读 · ' : '星语 · ') + (n + 1) + ' / ' + cards.length, line, 'readingCount');
     const anchor = findReadingAnchor(c.anchor) || findReadingAnchor(id);
-    if (anchor) {
-      emphasizeReadingAnchor(anchor);
-      const target = node('div', undefined, body, 'readingTarget');
-      if (stage === 0 && namesOfPlanets.includes(anchor)) {
+    const target = node('div', undefined, line, 'readingTarget');
+    function light(point) {
+      target.replaceChildren();
+      if (!point) return resetReadingAnchor();
+      emphasizeReadingAnchor(point);
+      if (stage === 0 && namesOfPlanets.includes(point)) {
         const orb = node('span', undefined, target, 'guideOrb');
         orb.innerHTML =
           '<svg viewBox="-32 -32 64 64" aria-hidden="true">' +
-          sphere(namesOfPlanets.indexOf(anchor), 64) +
+          sphere(namesOfPlanets.indexOf(point), 64) +
           '</svg>';
       }
-      node('span', focusText(anchor)[0], target);
-    } else resetReadingAnchor();
+      node('span', focusText(point)[0], target);
+    }
+    light(anchor);
     node('h2', c.title, body);
     node('p', c.insight, body, 'guidedInsight');
     const evidence = node('div', undefined, body, 'evidenceChips');
@@ -670,11 +697,9 @@ function renderCards(chat, last, id) {
       const point = findReadingAnchor(c.anchors?.[j]);
       if (!point) return node('span', v, evidence);
       const b = button(evidence, v, () => {
-        emphasizeReadingAnchor(point);
+        light(point);
         for (const peer of evidence.querySelectorAll('button'))
           peer.setAttribute('aria-pressed', String(peer === b));
-        const target = body.querySelector('.readingTarget');
-        if (target) target.textContent = focusText(point)[0];
       });
       b.setAttribute('aria-pressed', String(point === anchor));
       b.title = '在星图上查看' + focusText(point)[0];
@@ -682,19 +707,42 @@ function renderCards(chat, last, id) {
     node('p', c.detail, body, 'guidedDetail');
     if (c.question) node('blockquote', c.question, body);
     prev.disabled = n === 0;
-    next.disabled = n === cards.length - 1;
-    next.textContent = n === cards.length - 1 ? '本次探索完成' : '点亮下一段';
+    const end = n === cards.length - 1;
+    next.disabled = end && !house;
+    next.textContent = house
+      ? end
+        ? c.destination
+          ? '前往第 ' + c.destination + ' 宫'
+          : '回看宫意'
+        : '读' + cards[n + 1].tab
+      : end
+        ? '本次探索完成'
+        : '点亮下一段';
+    next.onclick = () => {
+      if (!end) reveal(n + 1, true);
+      else if (house && c.destination) openReading('h' + c.destination, { house, index: n });
+      else if (house) reveal(0, true);
+    };
+    browse.replaceChildren();
+    if (house && c.inspect)
+      button(
+        browse,
+        '查看' + label(c.inspect) + '的相位与落点',
+        () => openReading(c.inspect, { house, index: n }),
+        'subtle',
+      );
+    browse.hidden = !browse.children.length;
     body.classList.remove('cardReveal');
     void body.offsetWidth;
     body.classList.add('cardReveal');
     if (scroll) reader.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
   }
   cards.forEach((c, i) => {
-    const b = button(stars, '✧', () => reveal(i, true));
-    b.setAttribute('aria-label', '第 ' + (i + 1) + ' 段：' + c.title);
+    const b = button(stars, house ? c.tab : '✧', () => reveal(i, true));
+    b.setAttribute('aria-label', (house ? c.tab + ' · ' : '') + '第 ' + (i + 1) + ' 段 · ' + c.title);
   });
   const prev = button(nav, '上一段', () => reveal(index - 1, true));
-  const next = button(nav, '点亮下一段', () => reveal(index + 1, true), 'primary');
+  const next = button(nav, '点亮下一段', null, 'primary');
   reveal(index);
 }
 function bookData(p, id) {
@@ -1023,6 +1071,23 @@ let credentials = {};
 function clearModel() {
   credentials = {};
 }
+function focusControl(parent, chapter, id, onChange) {
+  if (chapter === 5 && id) {
+    state.focus = titles[+id.slice(1)];
+    hint(parent, '关注方向 · ' + state.focus + '。可回到星图切换主线。');
+    return;
+  }
+  choice(
+    parent,
+    '关注方向',
+    Object.fromEntries(['整体', ...titles].map((t) => [t, t])),
+    state.focus,
+    (value) => {
+      state.focus = value;
+      onChange();
+    },
+  );
+}
 function legacyGuidePanel() {
   const id = StudyTools.focus(state, stage, selected);
   const scope = StudyTools.scope(state, stage, id);
@@ -1081,13 +1146,9 @@ function legacyGuidePanel() {
     };
   }
   $('endpoint').parentElement.hidden = $('provider').value !== 'custom';
-  choice(
-    p,
-    '关注方向',
-    Object.fromEntries(['整体', ...titles].map((t) => [t, t])),
-    state.focus,
-    (s) => (state.focus = s),
-  );
+  focusControl(p, stage, id, () => {
+    $('consent').checked = false;
+  });
   const input = node('textarea', undefined, p);
   input.placeholder = '写下想进一步了解的问题，也可以留空。';
   input.maxLength = 4000;
@@ -1234,7 +1295,7 @@ function guidePanel(id = selected) {
   }
   key.oninput = clearTest;
   const actions = cmd(settings);
-  button(actions, '保存配置', async () => {
+  button(actions, '直接保存（不测试）', async () => {
     lock(true);
     try {
       await saveConfig();
@@ -1335,16 +1396,9 @@ function guidePanel(id = selected) {
       ? '请以「' + focusText(id)[0] + '」为当前探索重点。' + aiPrompts[current]
       : aiPrompts[current];
   node('p', defaultQuestion, options, 'aiPrompt');
-  choice(
-    options,
-    '关注方向',
-    Object.fromEntries(['整体', ...titles].map((t) => [t, t])),
-    state.focus,
-    (value) => {
-      state.focus = value;
-      consent.checked = false;
-    },
-  );
+  focusControl(options, current, id, () => {
+    consent.checked = false;
+  });
   const question = node('textarea', undefined, options);
   question.maxLength = 4000;
   question.rows = 3;
@@ -1546,6 +1600,11 @@ function emphasizeReadingAnchor(id) {
   resetReadingAnchor();
   instrument.show(id);
   for (const el of $('stage').querySelectorAll('[data-id]')) {
-    if (el.dataset.id === id) el.classList.add('reading-lit');
+    if (el.dataset.id !== id) continue;
+    el.classList.add('reading-lit');
+    if (stage === 0 && namesOfPlanets.includes(id) && !calm.matches) {
+      const rect = el.getBoundingClientRect();
+      fog.clear(rect.x + rect.width / 2, rect.y + rect.height / 2);
+    }
   }
 }

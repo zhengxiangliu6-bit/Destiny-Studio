@@ -50,6 +50,25 @@ const StudyTools = (() => {
       lotIndices: ['fortune', 'spirit'].map((lot) => at(c.zr_l1[lot], time)),
     };
   }
+  const themeNames = ['事业', '财富', '感情', '家庭'];
+  function sharedLotSign(chart) {
+    return (
+      Number.isFinite(chart.fortune) &&
+      Number.isFinite(chart.spirit) &&
+      Math.floor(chart.fortune / 30) === Math.floor(chart.spirit / 30)
+    );
+  }
+  // Count repeated passes of the same aspect without inventing a new life event per pass.
+  function transitGroups(hits) {
+    const groups = new Map();
+    for (const t of hits) {
+      const key = [t.planet, t.target, t.aspect].join('/');
+      if (!groups.has(key))
+        groups.set(key, { planet: t.planet, target: t.target, aspect: t.aspect, dates: [] });
+      groups.get(key).dates.push(t.utc_date);
+    }
+    return [...groups.values()];
+  }
   function focus(state, stage, id) {
     if (id) return id;
     if (stage === 1) {
@@ -61,6 +80,7 @@ const StudyTools = (() => {
       return i >= 0 ? 'l0-' + i : null;
     }
     if (stage === 4) return 'y0';
+    if (stage === 5 && themeNames.includes(state.focus)) return 'p' + themeNames.indexOf(state.focus);
     return null;
   }
   // Scope cached cards to their original selection. A sign and its whole-sign house are equivalent.
@@ -81,7 +101,8 @@ const StudyTools = (() => {
       : 'unknown';
   }
   function restoreQuestions(previous, fresh) {
-    if (!previous?.data?.hypotheses || !Object.keys(previous.history || {}).length) return fresh;
+    const hasNotes = Object.keys(previous?.history || {}).length || previous?.messages?.[3]?.length;
+    if (!previous?.data?.hypotheses || !hasNotes) return fresh;
     const old = previous.data.hypotheses;
     const valid =
       Array.isArray(old) &&
@@ -110,6 +131,18 @@ const StudyTools = (() => {
       event: { utc_date: event.utc_date, planet: event.planet, target: event.target, aspect: event.aspect },
     }));
   }
-  return { reference, at, timeline, focus, scope, latest, verdict, restoreQuestions };
+  return {
+    reference,
+    at,
+    timeline,
+    focus,
+    scope,
+    latest,
+    verdict,
+    restoreQuestions,
+    sharedLotSign,
+    transitGroups,
+    themeNames,
+  };
 })();
 if (typeof module !== 'undefined') module.exports = StudyTools;

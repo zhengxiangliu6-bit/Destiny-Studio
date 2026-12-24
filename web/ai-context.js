@@ -56,6 +56,7 @@ const AIContext = (() => {
       if (chosen) selection.major = chosen;
     }
     if (stage === 2 || all) {
+      payload.shared_lot_sign = StudyTools.sharedLotSign(c);
       const [which, index] = selected && stage === 2 ? selected.slice(1).split('-').map(Number) : [];
       const k = ['fortune', 'spirit'][which],
         chosen = k ? d.cycles.zr_l1[k]?.[index] : null;
@@ -110,7 +111,10 @@ const AIContext = (() => {
       payload.themes = Object.fromEntries(
         Object.entries(d.evidence?.themes || {}).map(([name, { year_refs, ...theme }]) => [name, theme]),
       );
-      if (stage === 5 && selected) selection.theme = ['事业', '财富', '感情', '家庭'][+selected.slice(1)];
+      if (stage === 5 && selected) {
+        selection.theme = StudyTools.themeNames[+selected.slice(1)];
+        payload.focus = selection.theme;
+      }
     }
     payload.coverage = Array.from({ length: 6 }, (_, i) => ({
       chapter: i + 1,

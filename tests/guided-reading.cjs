@@ -1,0 +1,119 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+const sample = require('../web/sample.json');
+global.SkyGeometry = require('../web/geometry.js');
+global.StudyTools = require('../web/study-tools.js');
+const { build } = require('../web/ai-context.js');
+
+// Exercise the same lexicon, whole-sign lookup and imagery functions used by the browser.
+const context = vm.createContext({ SkyGeometry, document: { querySelectorAll: () => [] } });
+for (const file of ['icons', 'chart', 'visual', 'field-guide']) {
+  const source = readFileSync(join(__dirname, '../web', file + '.js'), 'utf8');
+  vm.runInContext(source, context, { filename: file });
+}
+const { houseTrail, themeRuler, paths } = context;
+const state = { ...sample, focus: '事业', history: {}, messages: {}, visited: [0] };
+const chart = sample.data.natal;
+
+test('each of twelve trails shows exactly the residents, the traditional lord and a usable destination', () => {
+  const before = JSON.stringify(chart);
+  const lords = 'Venus Mars Jupiter Saturn Saturn Jupiter Mars Venus Mercury Moon Sun Mercury'.split(' ');
+  for (let h = 1; h <= 12; h++) {
+    const cards = houseTrail(chart, h);
+    assert.equal(cards[0].anchor, 'h' + h);
+    assert.deepEqual(
+      Array.from(cards.slice(1, -1), (c) => c.anchor),
+      SkyGeometry.house(chart, h).planets.map((p) => p[0]),
+    );
+    const lord = lords[h - 1];
+    assert.equal(cards.at(-1).anchor, lord);
+    const destination = chart.planets[lord].whole_sign_house;
+    assert.equal(cards.at(-1).destination, destination === h ? null : destination);
+    for (const c of cards) {
+      assert.ok(c.title && c.tab && c.insight && c.question);
+      assert.equal(c.evidence.length, c.anchors.length);
+      assert.ok(c.anchors.every((a) => SkyGeometry.numberFor(chart, a)));
+    }
+  }
+  assert.equal(JSON.stringify(chart), before);
+});
+
+test('the demo follows Neptune, Uranus and Saturn to house nine, and the empty house two to Mars', () => {
+  const trail = houseTrail(chart, 5);
+  assert.deepEqual(
+    Array.from(trail, (c) => c.anchor),
+    ['h5', 'Neptune', 'Uranus', 'Saturn'],
+  );
+  assert.deepEqual(Array.from(trail.at(-1).anchors), ['h5', 'Saturn', 'h9']);
+  assert.match(trail[1].insight, /现代占星/);
+  const empty = houseTrail(chart, 2);
+  assert.equal(empty.length, 2);
+  assert.match(empty[0].detail, /空宫/);
+  assert.equal(empty[1].anchor, 'Mars');
+  assert.equal(empty[1].destination, 3);
+});
+
+test('a lord in its own house never offers an endless link back to itself', () => {
+  const c = structuredClone(chart);
+  Object.assign(c.planets.Venus, { whole_sign_house: 1, longitude: 190 });
+  const end = houseTrail(c, 1).at(-1);
+  assert.equal(end.destination, null);
+  assert.match(end.title, /本宫/);
+  assert.deepEqual(Array.from(end.anchors), ['h1', 'Venus']);
+});
+
+test('topic images come from the chart and the selected topic reaches the model even after switching', () => {
+  const guide = [0, 1, 2, 3].map((i) => themeRuler(chart, i));
+  assert.deepEqual(guide, ['Moon', 'Mars', 'Mars', 'Saturn']);
+  assert.match(paths(sample.data), /财富 · 火星/);
+  const other = { ...chart, asc: 1 };
+  assert.equal(themeRuler(other, 1), 'Venus');
+  assert.notEqual(paths({ natal: other }), paths(sample.data));
+  assert.equal(build(state, 5, 'p1').focus, '财富');
+  assert.equal(build(state, 5, 'p1').selection.theme, '财富');
+  assert.equal(build(state, 5, null).selection.id, 'p0');
+  assert.equal(state.focus, '事业');
+});
+
+test('same-sign lots are flagged in both the timing chapter and summary', () => {
+  const s = structuredClone(state);
+  s.data.natal.spirit = s.data.natal.fortune + 1;
+  for (const stage of [2, 6]) {
+    assert.equal(build(s, stage, null).shared_lot_sign, true);
+    assert.equal(build(state, stage, null).shared_lot_sign, false);
+  }
+});
+test('repeat passes stay together with all original UTC dates', () => {
+  const hits = sample.data.transits.filter((t) => t.utc_date.startsWith('2026'));
+  const groups = StudyTools.transitGroups(hits);
+  assert.equal(hits.length, 11);
+  assert.equal(groups.length, 9);
+  assert.equal(groups.flatMap((g) => g.dates).length, hits.length);
+  assert.deepEqual(
+    groups.find((g) => g.planet === 'Jupiter' && g.target === 'Moon' && g.aspect === 90).dates,
+    ['2026-01-24', '2026-04-25'],
+  );
+});
+test('an archived question stays linked to its original year even with only chat and no note', () => {
+  const s = { ...state, messages: { 3: [{ role: 'assistant', text: '既有对话', scope: 'm0' }] } };
+  const restored = StudyTools.restoreQuestions(s, []);
+  assert.equal(restored[0].archived, true);
+  assert.equal(restored[0].period, s.data.hypotheses[0].period);
+});
+test('all ten body symbols have a distinct situated prompt for every house', () => {
+  const keys = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
+  const prompts = new Set();
+  for (let h = 1; h <= 12; h++) {
+    for (const key of keys) {
+      const question = context.placementQuestion(h, key);
+      assert.match(question, /？$/);
+      prompts.add(question);
+    }
+  }
+  assert.equal(prompts.size, 120);
+  assert.match(houseTrail(chart, 5)[1].question, /作品/);
+  assert.match(houseTrail(chart, 5)[2].question, /打破惯例/);
+});

@@ -2059,13 +2059,9 @@ tr:last-child td {
 }
 
 /* A small field guide attached to the actual celestial objects. */
-.houseDefinition { color: #e1d5bb; border-left: 1px solid #e5c58a88; padding-left: 13px; }
 .houseBrief { font-size: .86em; color: #e1ceac; margin: .32em 0; }
-.planetGuideRow { display: flex; width: 100%; align-items: center; gap: 12px; text-align: left; padding: 10px; margin: 6px 0; }
 .guideOrb { flex: 0 0 54px; width: 54px; height: 54px; display: inline-flex; align-items: center; }
 .guideOrb svg { width: 100%; height: 100%; }
-.planetGuideRow strong, .planetGuideRow small { display: block; }
-.planetGuideRow small { color: #c4bbab; font-size: .8rem; line-height: 1.6; margin-top: 4px; }
 #panel.guided::backdrop { background: #03071928; backdrop-filter: none; }
 .readingStars { display: flex; justify-content: center; gap: 8px; margin: 12px 0; }
 .readingStars button { width: 34px; height: 34px; padding: 0; border-radius: 50%; color: #7d849d; border: 1px solid #747a9a55; }
@@ -2088,12 +2084,11 @@ tr:last-child td {
 .reading-lit { --reveal: 1; }
 #content .guidedCard .guidedInsight { color: #ffe4b4; }
 #content .guidedCard .guidedDetail { color: #cad0dc; }
-#panel .planetGuideRow small { font-family: inherit; letter-spacing: 0; color: #c4bbab; }
 #panel.guided .aiSettings { margin: 12px 0; }
 #panel.guided .guidedCard blockquote { font-size: .94rem; padding: 10px 12px; margin: 14px 0 0; }
 @media (min-width: 900px) and (orientation: landscape) {
   body:has(#panel.guided[open]) #cosmos { left: calc((100vw - 496px) / 2); width: min(64svh, calc(100vw - 540px)); height: min(64svh, calc(100vw - 540px)); top: 49%; }
-  body:has(#panel.guided[open]) :is(#intro,#nav,#viewbar,.paging) { visibility: hidden; }
+  body:has(#panel.guided[open]) :is(#intro,#nav,#viewbar,.paging,#caption,.tools) { visibility: hidden; }
 }
 @media (max-width: 899px) and (orientation: portrait) {
   #panel.guided { height: 69svh; margin: auto 0 0; width: 100%; border-radius: 20px 20px 0 0; }
@@ -2127,3 +2122,40 @@ tr:last-child td {
 }
 #content [hidden] {display:none !important}
 #panel .cycleNow small {font: 0.85rem/1.6 var(--serif)}
+
+/* Labelled, wrapping steps keep the most populated houses usable on narrow screens. */
+#content .readingStars { flex-wrap: wrap; }
+#content .readingStars.houseSteps { justify-content: flex-start; gap: 6px; margin-top: 0; }
+#content .houseSteps button {
+  height: auto; min-height: 38px; width: auto; padding: 6px 12px;
+  font-size: .87rem; color: #c8cce0; border-radius: 24px;
+}
+#content .houseSteps button[aria-current="step"] { color: #ffe6ae; border-color: #e3bc7c; }
+#content .guidedReader .cmd[hidden] { display: none; }
+#content .guidedReader .cmd { flex-wrap: wrap; }
+#content .guidedReader .cmd .subtle { text-align: left; }
+#content .readingTarget:empty { display: none; }
+@media (max-width: 480px) {
+  #content .guidedCard { padding: 13px 15px; }
+  #content .guidedCard h2 { margin-top: .4em; font-size: 1.23rem; }
+  #content .guidedCard p { font-size: .95rem; line-height: 1.65; }
+  #content .houseSteps button { padding: 5px 9px; }
+}
+.readingHeader { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.readingHeader .readingTarget { margin: 0; font-size: .93rem; }
+.readingHeader .guideOrb { width: 32px; height: 32px; flex-basis: 32px; }
+@media (max-width: 540px) and (orientation: portrait) {
+  #panel.guided > header { padding-block: 9px; }
+  #panel.guided #eyebrow { display: none; }
+  #panel.guided #panelTitle { margin: 0; font-size: 1.18rem; }
+  #panel.guided #content { padding-top: 10px; }
+  #panel.guided .readingHeader .readingTarget { font-size: .85rem; }
+  #panel.guided .readingStars.houseSteps { margin-bottom: 8px; }
+  #panel.guided .guidedCard blockquote { margin-top: 8px; padding: 6px 10px; }
+  #panel.guided .evidenceChips { margin: 8px 0; }
+}
+@media (max-width: 360px) {
+  #panel.guided #content { padding-inline: 12px; }
+  #content .houseSteps button { font-size: .8rem; padding-inline: 6px; }
+  #content .guidedCard { padding: 10px; }
+}
