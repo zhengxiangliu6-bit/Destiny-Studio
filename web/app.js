@@ -103,11 +103,11 @@ function intro() {
     if (byHouse) {
       const c = state.data.natal,
         h = SkyGeometry.house(c, SkyGeometry.numberFor(c, selected));
-      node('p', houseGuide[h.number - 1], wrap, 'houseBrief');
+      node('p', PlacementGuide.house(h.number).about, wrap, 'houseBrief');
       if (h.planets.length) {
         const list = node('div', undefined, wrap, 'residents');
         for (const [key, planet] of h.planets) {
-          const el = button(list, '', () => selectStar(key));
+          const el = button(list, '', () => openReading(key));
           el.setAttribute('aria-label', '查看' + label(key) + '落点');
           const dot = node('span', undefined, el, 'mini');
           dot.innerHTML =
@@ -120,8 +120,8 @@ function intro() {
       } else node('p', b, wrap, 'empty');
     } else if (stage === 0) {
       const n = state.data.natal.planets[selected].whole_sign_house;
-      node('p', b, wrap);
-      button(wrap, '查看第 ' + n + ' 宫全部落星', () => selectStar('h' + n), 'sameHouse');
+      node('p', b, wrap, 'placementBrief');
+      button(wrap, '查看第 ' + n + ' 宫全部落星', () => openReading('h' + n), 'sameHouse');
     } else node('p', b, wrap);
   } else wrap.append(a, document.createElement('br'), b);
   $('read').innerHTML = icon(stage === 6 ? 'book' : 'star');

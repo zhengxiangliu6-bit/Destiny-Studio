@@ -10,7 +10,7 @@ const { build } = require('../web/ai-context.js');
 
 // Exercise the same lexicon, whole-sign lookup and imagery functions used by the browser.
 const context = vm.createContext({ SkyGeometry, document: { querySelectorAll: () => [] } });
-for (const file of ['icons', 'chart', 'visual', 'field-guide']) {
+for (const file of ['icons', 'chart', 'placement-guide', 'visual', 'field-guide']) {
   const source = readFileSync(join(__dirname, '../web', file + '.js'), 'utf8');
   vm.runInContext(source, context, { filename: file });
 }
@@ -48,7 +48,9 @@ test('the demo follows Neptune, Uranus and Saturn to house nine, and the empty h
     ['h5', 'Neptune', 'Uranus', 'Saturn'],
   );
   assert.deepEqual(Array.from(trail.at(-1).anchors), ['h5', 'Saturn', 'h9']);
-  assert.match(trail[1].insight, /现代占星/);
+  assert.match(trail[1].factors[0][1], /现代占星/);
+  assert.match(trail[1].insight, /创作灵感/);
+  assert.match(trail[2].insight, /打破惯例/);
   const empty = houseTrail(chart, 2);
   assert.equal(empty.length, 2);
   assert.match(empty[0].detail, /空宫/);
@@ -116,4 +118,69 @@ test('all ten body symbols have a distinct situated prompt for every house', () 
   assert.equal(prompts.size, 120);
   assert.match(houseTrail(chart, 5)[1].question, /作品/);
   assert.match(houseTrail(chart, 5)[2].question, /打破惯例/);
+});
+
+test('each house explains its field and gives a concrete example, even when empty', () => {
+  const domains = [
+    '外在气质',
+    '收入',
+    '信息',
+    '家庭',
+    '恋爱',
+    '每天',
+    '伴侣',
+    '借贷',
+    '高等教育',
+    '职业',
+    '朋友',
+    '独处',
+  ];
+  const examples = new Set();
+  for (let h = 1; h <= 12; h++) {
+    const [intro] = houseTrail(chart, h);
+    assert.ok(intro.insight.includes(domains[h - 1]), 'house ' + h);
+    assert.match(intro.insight, /宫看/);
+    assert.ok(intro.example.length >= 20);
+    examples.add(intro.example);
+    assert.equal(intro.residents.length, SkyGeometry.house(chart, h).planets.length);
+    if (!intro.residents.length) assert.match(intro.detail, /空宫.*宫主星/);
+  }
+  assert.equal(examples.size, 12);
+});
+
+test('every planet-house pair gives an interpretation and example before the optional question', () => {
+  const summaries = new Set(),
+    explanations = new Set();
+  for (let h = 1; h <= 12; h++) {
+    for (const key of Object.keys(chart.planets)) {
+      const c = structuredClone(chart);
+      const sign = SkyGeometry.house(c, h).sign;
+      const point = c.planets[key];
+      Object.assign(point, { whole_sign_house: h, longitude: sign * 30 + 3 });
+      const trail = houseTrail(c, h);
+      const fromHouse = trail.slice(1, -1).find((card) => card.anchor === key);
+      const direct = context.placementCard(key, point);
+      assert.deepEqual(fromHouse, direct);
+      assert.equal(trail[0].residents.find((card) => card.anchor === key).insight, direct.insight);
+      assert.equal(direct.anchors[1], 'h' + h);
+      assert.ok(direct.title.endsWith('落第 ' + h + ' 宫'));
+      assert.ok(direct.insight.length >= 10 && direct.detail.length >= 30);
+      assert.doesNotMatch(direct.insight + direct.detail, /？|undefined|必然|注定|一定会/);
+      assert.match(direct.question, /？$/);
+      summaries.add(direct.insight);
+      explanations.add(direct.detail);
+    }
+  }
+  assert.equal(summaries.size, 120);
+  assert.equal(explanations.size, 120);
+});
+test('a resident lord differs from a lord living elsewhere and a sign never changes membership', () => {
+  const empty = houseTrail(chart, 2);
+  assert.equal(empty[0].residents.length, 0);
+  assert.match(empty[0].detail, /火星.*第 3 宫/);
+  const h5 = houseTrail(chart, SkyGeometry.numberFor(chart, 'z10'));
+  assert.equal(h5[0].residents.length, 2);
+  assert.ok(h5[0].residents.every((c) => c.anchor !== 'Saturn'));
+  assert.equal(h5.at(-1).anchor, 'Saturn');
+  assert.equal(h5.at(-1).destination, 9);
 });

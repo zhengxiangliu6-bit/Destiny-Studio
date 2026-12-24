@@ -26,21 +26,6 @@ const houseThemes = [
   '群体愿景',
   '独处休整',
 ];
-// Offline reference: houses represent life domains; planets represent symbolic functions.
-const houseGuide = [
-  '外在气质、身体形象、行动起点与看待世界的方式。',
-  '个人收入、财物、技能、自我价值与资源管理。',
-  '日常学习、表达、信息交流、手足与近距离出行。',
-  '家庭、成长环境、私人空间、归属感与内在根基。',
-  '创造力、兴趣、恋爱体验、玩乐与自我表达。',
-  '日常工作、习惯、服务、技能磨练与生活照料。',
-  '伴侣、合作、契约，以及如何与他人建立平等关系。',
-  '共享资金、债务、信任、亲密界限与深层转变。',
-  '高等学习、远行、世界观、信念与跨文化探索。',
-  '职业方向、社会角色、责任、声誉与长期目标。',
-  '朋友、组织、社会网络、共同理想与群体资源。',
-  '独处、幕后活动、休整、内在反思与难觉察的习惯。',
-];
 const planetGuide = {
   Sun: '象征意志、身份认同与主动选择的方向。',
   Moon: '象征情绪反应、习惯、本能需求与安全感。',
@@ -224,7 +209,7 @@ function focusText(id) {
     const subtitle = id.startsWith('z') ? '第 ' + h.number + ' 宫' : signNames[h.sign] + '座';
     return [
       heading,
-      subtitle + ' · ' + houseThemes[h.number - 1],
+      subtitle + ' · ' + PlacementGuide.house(h.number).topic,
       h.planets.length
         ? ''
         : '空宫 · 宫主星' +
@@ -237,7 +222,12 @@ function focusText(id) {
   }
   if (meanings[id]) {
     const p = d.natal.planets[id];
-    return [label(id), pos(p.longitude) + ' · 第 ' + p.whole_sign_house + ' 宫', meanings[id][1], '落点解读'];
+    return [
+      label(id),
+      pos(p.longitude) + ' · 第 ' + p.whole_sign_house + ' 宫',
+      PlacementGuide.read(p.whole_sign_house, id).summary,
+      '落点解读',
+    ];
   }
   if (stage === 1) {
     const t = d.cycles.firdaria[i];

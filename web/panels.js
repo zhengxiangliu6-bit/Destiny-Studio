@@ -102,14 +102,19 @@ function natalData(p, k, back) {
         () => openReading('h' + back.house, { resume: back.index }),
         'subtle',
       );
-    const portrait = node('div', undefined, p, 'portrait');
+    $('panel').classList.add('guided');
+    emphasizeReadingAnchor(k);
+    const header = node('div', undefined, p, 'placementHeader');
+    const portrait = node('div', undefined, header, 'portrait');
     portrait.innerHTML = `<svg viewBox="-82 -82 164 164">${defs().replaceAll('knockout', 'port')}${ring(74, 0.55)}${ring(66, 0.7, 1, gold, '1 4')}${sphere(i, 121).replace('knockout', 'port')}</svg>`;
-    lead(p, `${pos(v.longitude)} · 第 ${house} 宫`);
+    const words = node('div', undefined, header);
+    node('strong', PlacementGuide.house(house).topic, words);
+    node('span', pos(v.longitude) + ' · ' + motion(v), words);
     planetStory(p, c, k, v);
     const related = links.filter((t) => [t.m, t.n].includes(k));
     if (related.length)
       table(
-        p,
+        fold(p, '与其他行星的相位 · ' + related.length),
         ['关联星体', '相位', '容许度'],
         related.map((t) => [
           label(t.m === k ? t.n : t.m),
@@ -136,6 +141,19 @@ function natalData(p, k, back) {
         openReading('h' + themeHouses[i][0]);
       }),
     );
+    const houseList = fold(p, '十二宫分别看什么');
+    houseList.classList.add('houseIndex');
+    for (let h = 1; h <= 12; h++) {
+      const row = SkyGeometry.house(c, h);
+      const b = button(houseList, '', () => openReading('h' + h), 'guideLine');
+      node('strong', '第 ' + h + ' 宫 · ' + PlacementGuide.house(h).topic, b);
+      const residents = row.planets.map(([key]) => label(key)).join('、');
+      node(
+        'span',
+        signNames[row.sign] + '座 · ' + (residents || '空宫，宫主星为' + label(rulers[row.sign])),
+        b,
+      );
+    }
     const ruler = rulers[Math.floor(c.asc / 30)];
     button(
       p,
@@ -145,17 +163,6 @@ function natalData(p, k, back) {
     );
     sensitivity(p, c);
     nodeAxis(p, c);
-    const houseList = fold(p, '十二宫落星一览 · 整宫制');
-    for (let h = 1; h <= 12; h++) {
-      const row = SkyGeometry.house(c, h);
-      const b = button(
-        houseList,
-        '第 ' + h + ' 宫 · ' + signNames[row.sign] + '座',
-        () => openReading('h' + h),
-        'row',
-      );
-      node('span', row.planets.map(([k]) => label(k)).join('、') || '空宫', b);
-    }
     heading(p, '选择一颗星，阅读它的落点');
     for (const [name, v] of entries) {
       const b = button(p, '', () => openReading(name), 'row planet-row');
@@ -454,7 +461,10 @@ function pathData(p, id) {
     ]);
     for (const n of targets) {
       const v = c.planets[n];
-      desc(q, label(n) + ' · ' + pos(v.longitude) + ' · 第 ' + v.whole_sign_house + ' 宫');
+      const note = fold(q, label(n) + ' · ' + pos(v.longitude) + ' · 第 ' + v.whole_sign_house + ' 宫');
+      const reading = PlacementGuide.read(v.whole_sign_house, n);
+      lead(note, reading.summary);
+      desc(note, reading.detail);
     }
     const hits = d.transits.filter((t) => targets.has(t.target) || (i === 0 && t.target === 'MC'));
     if (hits.length)
@@ -475,11 +485,15 @@ function setReadingFocus(id) {
 function openReading(id, back) {
   setReadingFocus(id);
   const p = panel(
-    stage === 0 && id ? focusText(id)[0] : shortTitles[stage],
+    stage === 0 && id
+      ? state.data.natal.planets[id]
+        ? placementCard(id, state.data.natal.planets[id]).title
+        : focusText(id)[0]
+      : shortTitles[stage],
     'CHAPTER ' + pad(stage + 1) + '  /  07',
   );
   const house = stage === 0 && /^[hz]/.test(id) ? SkyGeometry.numberFor(state.data.natal, id) : null;
-  if (house) natalData(p, id, back);
+  if (stage === 0 && id) natalData(p, id, back);
   if (isLocal) {
     const a = button(
       p,
@@ -489,7 +503,8 @@ function openReading(id, back) {
     );
     a.title = '使用当前章节和落点作为上下文';
   }
-  if (!house) [natalData, clockData, lotData, memoryData, yearData, pathData, bookData][stage](p, id, back);
+  if (stage !== 0 || !id)
+    [natalData, clockData, lotData, memoryData, yearData, pathData, bookData][stage](p, id, back);
   if (!isLocal && stage !== 6) button(p, '探索向导', () => guidePanel(id), 'subtle');
 }
 function download(name, text, type) {
@@ -499,6 +514,24 @@ function download(name, text, type) {
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+// Local interpretations stay out of the AI request, archived messages and numeric chart.
+function chartReadings(chart) {
+  return Array.from({ length: 12 }, (_, index) => {
+    const h = index + 1,
+      info = PlacementGuide.house(h),
+      { planets, sign } = SkyGeometry.house(chart, h);
+    const text = [info.about];
+    for (const [key] of planets) {
+      const { summary, detail } = PlacementGuide.read(h, key);
+      text.push(label(key) + '落第 ' + h + ' 宫 · ' + summary + detail);
+    }
+    if (!planets.length) {
+      const key = rulers[sign];
+      text.push('空宫 · 宫主星' + label(key) + '落第 ' + chart.planets[key].whole_sign_house + ' 宫。');
+    }
+    return { heading: '第 ' + h + ' 宫 · ' + info.topic, text };
+  });
 }
 function pageText(i, withLog = true) {
   const d = state.data,
@@ -602,6 +635,10 @@ function pageText(i, withLog = true) {
       `已到访 ${state.visited.length} 章。关注方向为${state.focus}。`,
       '星体与周期是计算结果，往事由你记录，解读仅供象征性探索。',
     );
+  if (withLog && i === 0) {
+    text.push('', '本盘落星解读 · 占星象征，仅供参考');
+    for (const item of chartReadings(c)) text.push('', item.heading, ...item.text);
+  }
   if (withLog && state.messages[i]?.length)
     text.push(
       '',
@@ -637,6 +674,14 @@ function exportBook(html) {
   chapterTitles.forEach((title, i) => {
     node('h2', pad(i + 1) + '　' + title, doc.body);
     node('p', pageText(i, false), doc.body);
+    if (i === 0) {
+      const local = fold(doc.body, '本盘落星解读 · 占星象征，仅供参考');
+      for (const item of chartReadings(state.data.natal)) {
+        const section = node('article', undefined, local);
+        node('h3', item.heading, section);
+        for (const paragraph of item.text) node('p', paragraph, section);
+      }
+    }
     for (const m of state.messages[i] || []) {
       if (m.role === 'assistant' && validSections(m.sections)) {
         for (const c of m.sections) {
@@ -673,7 +718,8 @@ function renderCards(chat, last, id, house = null) {
       el.setAttribute('aria-current', i === n ? 'step' : 'false');
     });
     const line = node('div', undefined, body, 'readingHeader');
-    node('small', (house ? '星盘导读 · ' : '星语 · ') + (n + 1) + ' / ' + cards.length, line, 'readingCount');
+    const heading = house ? (n === 0 ? '宫位含义' : c.factors ? '落宫解读' : '传统宫主星') : '星语';
+    node('small', heading + ' · ' + (n + 1) + ' / ' + cards.length, line, 'readingCount');
     const anchor = findReadingAnchor(c.anchor) || findReadingAnchor(id);
     const target = node('div', undefined, line, 'readingTarget');
     function light(point) {
@@ -704,8 +750,25 @@ function renderCards(chat, last, id, house = null) {
       b.setAttribute('aria-pressed', String(point === anchor));
       b.title = '在星图上查看' + focusText(point)[0];
     });
-    node('p', c.detail, body, 'guidedDetail');
-    if (c.question) node('blockquote', c.question, body);
+    if (c.detail) node('p', c.detail, body, 'guidedDetail');
+    if (house && c.residents?.length) {
+      const group = node('div', undefined, body, 'placementRows');
+      node('small', '本宫落星 · ' + c.residents.length, group);
+      for (const [i, resident] of c.residents.entries()) {
+        const row = button(group, '', () => reveal(i + 1, true), 'placementRow');
+        const orb = node('span', undefined, row, 'guideOrb');
+        orb.innerHTML =
+          '<svg viewBox="-32 -32 64 64" aria-hidden="true">' +
+          sphere(namesOfPlanets.indexOf(resident.anchor), 64) +
+          '</svg>';
+        const text = node('span', undefined, row);
+        node('strong', resident.title, text);
+        node('span', resident.insight, text);
+        row.insertAdjacentHTML('beforeend', icon('next'));
+      }
+    }
+    if (house && (c.factors || c.example)) readingNotes(body, c);
+    else if (c.question) node('blockquote', c.question, body);
     prev.disabled = n === 0;
     const end = n === cards.length - 1;
     next.disabled = end && !house;
@@ -713,7 +776,7 @@ function renderCards(chat, last, id, house = null) {
       ? end
         ? c.destination
           ? '前往第 ' + c.destination + ' 宫'
-          : '回看宫意'
+          : '回看本宫'
         : '读' + cards[n + 1].tab
       : end
         ? '本次探索完成'
@@ -771,6 +834,13 @@ function bookData(p, id) {
       for (const m of messages) {
         heading(log, m.role === 'user' ? '我的提问' : '星语向导');
         node('p', m.text, log, 'bookText');
+      }
+    }
+    if (i === 0) {
+      const reference = fold(main, '本盘落星解读 · 按宫位查看');
+      for (const line of chartReadings(state.data.natal)) {
+        const section = fold(reference, line.heading);
+        for (const paragraph of line.text) desc(section, paragraph);
       }
     }
     num.textContent = pad(i + 1) + ' / 07';

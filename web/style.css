@@ -2159,3 +2159,45 @@ tr:last-child td {
   #content .houseSteps button { font-size: .8rem; padding-inline: 6px; }
   #content .guidedCard { padding: 10px; }
 }
+
+/* The chart stays visible while reading. Put the actual placements before prompts. */
+.placementRows { margin-top: 14px; }
+#panel .placementRows > small { letter-spacing: .1em; color: #c1ad85; }
+#content .placementRow {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 9px;
+  width: 100%; padding: 12px 0; text-align: left; align-items: center;
+  font: inherit; border-bottom: 1px solid #e8c58a26;
+}
+#content .placementRow:hover, #content .placementRow:focus-visible { background: #b88e4114; }
+.placementRow .guideOrb { width: 43px; height: 43px; }
+.placementRow strong { font: 1rem/1.6 var(--serif); color: var(--gold); display:block; }
+.placementRow span span { display:block; margin-top: 2px; font-size: .92rem; color: #e4e5ed; line-height: 1.6; }
+.placementRow .ico { color: var(--gold); height: 16px; width: 16px; }
+#content .guidedCard .placementNotes { margin: 6px 0 0; padding: 0; border: none; }
+#content .placementNotes summary { font-size: .91rem; padding-block: 10px; color: #c7bcaa; }
+.placementHeader { display: flex; align-items: center; gap: 15px; }
+.placementHeader .portrait { flex: 0 0 80px; width:80px; margin:0; }
+.placementHeader strong { font: 1.08rem/1.7 var(--serif); color:var(--gold); display: block; }
+.placementHeader span { font-size:.92rem; color: #ccd4e4; }
+#content .houseIndex .guideLine { padding: 12px 6px; }
+#content .houseIndex .guideLine strong { font-weight: 400; line-height: 1.6; }
+#content .houseIndex .guideLine:hover { background: #caa96612; }
+@media (max-aspect-ratio: 10/11), (max-width: 760px) and (orientation: portrait) {
+  #app:has(.natal) #copy:has(.sameHouse) .placementBrief {
+    display:block; margin: 3px auto 0; line-height:1.5; font-size:.86rem;
+  }
+  #app:has(.natal) #copy .sameHouse { display:none; }
+  #app.by-house #copy .houseBrief { display:none; }
+}
+@media (max-width: 480px) {
+  #content .placementRow { padding: 10px 0; gap: 7px; }
+  .placementRow .guideOrb { width: 34px; height: 34px; }
+  .placementRow span span { font-size: .85rem; }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  #app[data-selected='yes']:has(.natal) #copy:has(.sameHouse) { top: 64.5svh; }
+  #app:has(.natal) #copy:has(.sameHouse) .placementBrief {
+    margin-top: 1px; font-size: .8rem; line-height: 1.28; letter-spacing: .02em;
+  }
+  #app:has(.natal) #copy:has(.sameHouse) strong { line-height: 1.35; }
+}

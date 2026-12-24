@@ -55,19 +55,44 @@ function nodeAxis(p, c, house) {
   }
   hint(box, '平交点用月球轨道与黄道交点的平均位置，单独列出，不计入十星落宫数。');
 }
+// Both entry points use one interpretation. The chart decides the house.
+function placementCard(key, point) {
+  const h = point.whole_sign_house,
+    reading = PlacementGuide.read(h, key);
+  return {
+    tab: label(key),
+    title: label(key) + '落第 ' + h + ' 宫',
+    anchor: key,
+    inspect: key,
+    insight: reading.summary,
+    detail: reading.detail,
+    evidence: [pos(point.longitude), PlacementGuide.house(h).topic],
+    anchors: [key, 'h' + h],
+    question: placementQuestion(h, key),
+    factors: [
+      [label(key), planetGuide[key]],
+      ['第 ' + h + ' 宫', PlacementGuide.house(h).about],
+      [signName(point.longitude), signStyle[Math.floor(point.longitude / 30)] + '。'],
+    ],
+  };
+}
+function readingNotes(p, card) {
+  const notes = fold(p, card.factors ? '怎么看这个落点' : '举例与思考');
+  notes.classList.add('placementNotes');
+  if (card.factors) {
+    const path = node('dl', undefined, notes, 'guidePath');
+    for (const [name, context] of card.factors) {
+      node('dt', name, path);
+      node('dd', context, path);
+    }
+  } else if (card.example) desc(notes, card.example);
+  if (card.question) node('blockquote', card.question, notes);
+}
 function planetStory(p, c, k, v) {
-  const house = v.whole_sign_house,
-    sign = Math.floor(v.longitude / 30);
-  const triptych = node('dl', undefined, p, 'guidePath');
-  for (const [name, context] of [
-    [label(k), planetGuide[k]],
-    [signName(v.longitude), signStyle[sign] + '。'],
-    ['第 ' + house + ' 宫', houseGuide[house - 1]],
-  ]) {
-    node('dt', name, triptych);
-    node('dd', context, triptych);
-  }
-  node('blockquote', placementQuestion(house, k), p);
+  const reading = placementCard(k, v);
+  lead(p, reading.insight);
+  desc(p, reading.detail);
+  readingNotes(p, reading);
   if (Number.isFinite(v.speed)) {
     const dir = motion(v);
     hint(
@@ -286,33 +311,29 @@ function houseTrail(c, h) {
   const source = 'h' + h,
     area = houseThemes[h - 1],
     signLabel = signNames[sign] + '座';
+  const guide = PlacementGuide.house(h);
+  const residents = planets.map(([key, point]) => placementCard(key, point));
   const cards = [
     {
-      tab: '宫意',
+      tab: '本宫',
       anchor: source,
-      title: area,
-      insight: houseGuide[h - 1],
-      evidence: [signLabel, ...planets.map(([key]) => label(key))],
-      anchors: ['z' + sign, ...planets.map(([key]) => key)],
+      title: guide.topic,
+      insight: guide.about,
+      evidence: [signLabel],
+      anchors: ['z' + sign],
       detail: planets.length
-        ? '从' + signLabel + '的角度看，可以试着' + signStyle[sign] + '。'
-        : '这是空宫，十颗星体都在别处。这个生活领域依然存在，可以从宫主星' + label(ruler) + '读起。',
+        ? ''
+        : '这张盘的十颗星体都在其他宫位，这一宫称为空宫。这个领域依然重要。它的宫主星是' +
+          label(ruler) +
+          '，落在第 ' +
+          destination +
+          ' 宫，可以从那里继续读。',
+      residents,
+      example: guide.example,
       question: houseQuestions[h - 1],
     },
+    ...residents,
   ];
-  for (const [key, point] of planets) {
-    cards.push({
-      tab: label(key),
-      anchor: key,
-      title: meanings[key][0],
-      insight: planetGuide[key],
-      evidence: [pos(point.longitude), '第 ' + h + ' 宫 · ' + area],
-      anchors: [key, source],
-      detail: signLabel + ' · ' + signStyle[sign] + '。' + (motion(point) === '逆行' ? '此星逆行。' : ''),
-      question: placementQuestion(h, key),
-      inspect: key,
-    });
-  }
   const same = destination === h;
   cards.push({
     tab: '宫主 · ' + label(ruler),
@@ -323,8 +344,18 @@ function houseTrail(c, h) {
     evidence: ['第 ' + h + ' 宫', pos(lord.longitude), ...(same ? [] : ['第 ' + destination + ' 宫'])],
     anchors: [source, ruler, ...(same ? [] : ['h' + destination])],
     detail: same
-      ? label(ruler) + '兼具落星和宫主星两种身份。' + planetGuide[ruler]
-      : label(ruler) + planetGuide[ruler],
+      ? label(ruler) + '兼具落星和宫主星两种身份。' + PlacementGuide.read(h, ruler).summary
+      : '第 ' +
+        h +
+        ' 宫的主题可以联系到「' +
+        houseThemes[destination - 1] +
+        '」。' +
+        '结合' +
+        label(ruler) +
+        '在第 ' +
+        destination +
+        ' 宫的象征来看，' +
+        PlacementGuide.read(destination, ruler).summary,
     question: same
       ? '关于「' + area + '」，你想保留哪个习惯，又想改变哪一个？'
       : '你' + lifeScenes[destination - 1] + '时，有没有哪一刻让你重新思考「' + area + '」？',
