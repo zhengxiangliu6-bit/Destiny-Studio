@@ -18,45 +18,127 @@ def dignity(n,x):
 def anniversary(d,n):
  try:return d.replace(year=d.year+n)
  except ValueError:return d.replace(year=d.year+n,day=28)
-def natal(dt,lat,lon):
- j=jd(dt); cusps,angles=swe.houses(j,lat,lon,b'P'); asc,mc=angles[:2]; ps={n:pos(j,p) for n,p in PLANETS.items()}; night=(ps['Sun']-asc)%360<180
- fortune=(asc+(ps['Sun']-ps['Moon'] if night else ps['Moon']-ps['Sun']))%360; spirit=(2*asc-fortune)%360
- return {'utc':dt.astimezone(UTC).isoformat(),'ephemeris':'Moshier','zodiac':'tropical','sect':'night' if night else 'day','asc':asc,'mc':mc,'placidus_cusps':cusps,'planets':{n:{'longitude':x,'sign':SIGNS[sign(x)],'whole_sign_house':(sign(x)-sign(asc))%12+1,'dignity':dignity(n,x)} for n,x in ps.items()},'fortune':fortune,'spirit':spirit}
-def cycles(dt,chart):
- day=[('Sun',10),('Venus',8),('Mercury',13),('Moon',9),('Saturn',11),('Jupiter',12),('Mars',7)]; seq=day if chart['sect']=='day' else day[3:]+day[:3]; seq=seq+[('North Node',3),('South Node',2)]; age=0; f=[]
- for n,d in seq:
-  start,end=anniversary(dt,age),anniversary(dt,age+d); item={'lord':n,'start':start.isoformat(),'end':end.isoformat()}; age+=d
-  if n in [x[0] for x in day]:
-   names=[x[0] for x in day]; i=names.index(n); item['subperiods']=[{'lord':names[(i+k)%7],'start':(start+(end-start)*k/7).isoformat(),'end':(start+(end-start)*(k+1)/7).isoformat()} for k in range(7)]
-  f.append(item)
- prof=[{'age':a,'start':anniversary(dt,a).isoformat(),'house':a%12+1,'sign':SIGNS[(sign(chart['asc'])+a)%12],'lord':RULERS[(sign(chart['asc'])+a)%12]} for a in range(76)]
- zr={}; durations=[15,8,20,25,19,20,8,15,12,27,30,12]
- for key in ['fortune','spirit']:
-  s=sign(chart[key]); t=dt; rows=[]
-  for k in range(12):
-   z=(s+k)%12; e=t+timedelta(days=durations[z]*360); rows.append({'sign':SIGNS[z],'start':t.isoformat(),'end':e.isoformat()}); t=e
-  zr[key]=rows
- return {'firdaria':f,'profections':prof,'zr_l1':zr,'zr_l2_status':'not implemented'}
-def transits(dt,chart,start,years):
- targets={n:v['longitude'] for n,v in chart['planets'].items()}; targets.update(ASC=chart['asc'],MC=chart['mc']); t=start; end=anniversary(start,years); hits=[]; prev={}
- while t<=end:
-  j=jd(t)
-  for n in ['Jupiter','Saturn','Uranus','Neptune','Pluto']:
-   x=pos(j,PLANETS[n])
-   for target,y in targets.items():
-    for a in [0,90,180,270]:
-     delta=(x-y-a+180)%360-180; key=(n,target,a); old=prev.get(key)
-     if old is not None and ((old<0<=delta) or (old>0>=delta)) and abs(delta-old)<10: 
-      lo=j-1; hi=j
-      for _ in range(20):
-       mid=(lo+hi)/2; v=(pos(mid,PLANETS[n])-y-a+180)%360-180
-       if (v<0)==(old<0):lo=mid
-       else:hi=mid
-      yy,mm,dd,hh=swe.revjul((lo+hi)/2); exact=datetime(yy,mm,dd,tzinfo=UTC)+timedelta(hours=hh)
-      hits.append({'utc_date':exact.date().isoformat(),'utc_time':exact.isoformat(),'planet':n,'target':target,'aspect':min(a,360-a),'precision':'numerical crossing; daily scan may miss tangencies'})
-     prev[key]=delta
-  t+=timedelta(days=1)
- return hits
+def natal(dt, lat, lon):
+    j = jd(dt)
+    cusps, angles = swe.houses(j, lat, lon, b'P')
+    asc, mc = angles[:2]
+
+    def point(x):
+        return {'longitude': x, 'sign': SIGNS[sign(x)],
+                'whole_sign_house': (sign(x) - sign(asc)) % 12 + 1}
+
+    planets = {}
+    for name, planet in PLANETS.items():
+        coords = swe.calc_ut(j, planet, swe.FLG_MOSEPH | swe.FLG_SPEED)[0]
+        x = coords[0] % 360
+        planets[name] = {**point(x), 'dignity': dignity(name, x), 'speed': coords[3]}
+    sun, moon = (planets[n]['longitude'] for n in ('Sun', 'Moon'))
+    night = (sun - asc) % 360 < 180
+    fortune = (asc + (sun - moon if night else moon - sun)) % 360
+    north = pos(j, swe.MEAN_NODE)
+    return {'utc': dt.astimezone(UTC).isoformat(), 'ephemeris': 'Moshier',
+            'zodiac': 'tropical', 'sect': 'night' if night else 'day', 'asc': asc, 'mc': mc,
+            'placidus_cusps': cusps, 'planets': planets,
+            'nodes': {'method': 'mean', 'north': point(north), 'south': point((north + 180) % 360)},
+            'fortune': fortune, 'spirit': (2 * asc - fortune) % 360}
+
+
+def cycles(dt, chart, through_age=75):
+    daytime = [('Sun', 10), ('Venus', 8), ('Mercury', 13), ('Moon', 9),
+               ('Saturn', 11), ('Jupiter', 12), ('Mars', 7)]
+    sequence = daytime if chart['sect'] == 'day' else daytime[3:] + daytime[:3]
+    names = [name for name, _ in daytime]
+    age = 0
+    firdaria = []
+    for lord, years in sequence + [('North Node', 3), ('South Node', 2)]:
+        start = anniversary(dt, age)
+        age += years
+        end = anniversary(dt, age)
+        item = {'lord': lord, 'start': start.isoformat(), 'end': end.isoformat()}
+        if lord in names:
+            first = names.index(lord)
+            boundaries = [(start + (end - start) * i / 7).isoformat() for i in range(8)]
+            item['subperiods'] = [
+                {'lord': names[(first + i) % 7], 'start': boundaries[i], 'end': boundaries[i + 1]}
+                for i in range(7)
+            ]
+        firdaria.append(item)
+
+    profections = []
+    for age in range(max(75, through_age) + 1):
+        zodiac = (sign(chart['asc']) + age) % 12
+        profections.append({'age': age, 'start': anniversary(dt, age).isoformat(),
+                            'house': age % 12 + 1, 'sign': SIGNS[zodiac], 'lord': RULERS[zodiac]})
+
+    zr = {}
+    durations = [15, 8, 20, 25, 19, 20, 8, 15, 12, 27, 30, 12]
+    for key in ('fortune', 'spirit'):
+        t = dt
+        rows = []
+        for i in range(12):
+            zodiac = (sign(chart[key]) + i) % 12
+            end = t + timedelta(days=durations[zodiac] * 360)
+            rows.append({'sign': SIGNS[zodiac], 'start': t.isoformat(), 'end': end.isoformat()})
+            t = end
+        zr[key] = rows
+    return {'firdaria': firdaria, 'profections': profections, 'zr_l1': zr,
+            'zr_l2_status': 'not implemented'}
+
+
+def _crossing_time(lo, hi, body, origin, old):
+    for _ in range(20):
+        mid = (lo + hi) / 2
+        delta = (pos(mid, body) - origin + 180) % 360 - 180
+        if (delta < 0) == (old < 0):
+            lo = mid
+        else:
+            hi = mid
+    year, month, day, hours = swe.revjul((lo + hi) / 2)
+    return datetime(year, month, day, tzinfo=UTC) + timedelta(hours=hours)
+
+
+def transits(dt, chart, start, years, *, until=None, past=False):
+    """Find crossings of multiples of 90 degrees in [start, end) using a daily scan."""
+    targets = {name: p['longitude'] for name, p in chart['planets'].items()}
+    targets.update(ASC=chart['asc'], MC=chart['mc'])
+    scan_planets = ['Jupiter', 'Saturn', 'Uranus']
+    if past:
+        targets = {k: targets[k] for k in ('Sun', 'Moon', 'Jupiter', 'Saturn', 'ASC', 'MC')}
+    else:
+        scan_planets.extend(['Neptune', 'Pluto'])
+
+    t = start.astimezone(UTC)
+    end = until or anniversary(t, years)
+    hits = []
+    last_j = jd(t)
+    previous = {name: pos(last_j, PLANETS[name]) for name in scan_planets}
+    while t < end:
+        next_time = min(t + timedelta(days=1), end)
+        j = jd(next_time)
+        for name in scan_planets:
+            body = PLANETS[name]
+            current = pos(j, body)
+            last, previous[name] = previous[name], current
+            for target, y in targets.items():
+                # The five slow bodies move much less than 45 degrees per day.
+                # Folding to [-45, 45) tests all four angles in a single pass.
+                old = (last - y + 45) % 90 - 45
+                delta = (current - y + 45) % 90 - 45
+                if old == 0:
+                    exact = t
+                elif old * delta >= 0 or abs(delta - old) >= 10:
+                    continue
+                else:
+                    angle = round((last - y) / 90) * 90
+                    exact = _crossing_time(last_j, j, body, y + angle, old)
+                if start <= exact < end:
+                    angle = round((last - y) / 90) * 90 % 360
+                    hits.append({'utc_date': exact.date().isoformat(), 'utc_time': exact.isoformat(),
+                                 'planet': name, 'target': target, 'aspect': min(angle, 360 - angle),
+                                 'precision': 'numerical crossing; daily scan may miss tangencies'})
+        t, last_j = next_time, j
+    return sorted(hits, key=lambda hit: hit['utc_time'])
+
 
 def main():
  p=argparse.ArgumentParser(); p.add_argument('command',choices=['natal','transits','research']); p.add_argument('--birth',required=True); p.add_argument('--tz',required=True); p.add_argument('--lat',type=float,required=True); p.add_argument('--lon',type=float,required=True); p.add_argument('--fold',type=int,choices=[0,1]); p.add_argument('--start',default='2027-01-01'); p.add_argument('--years',type=int,default=10); a=p.parse_args(); local=datetime.fromisoformat(a.birth)

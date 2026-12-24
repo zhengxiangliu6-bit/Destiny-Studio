@@ -1,33 +1,146 @@
 from pathlib import Path
-import sys, json, os
+import sys
+import json
 from datetime import datetime, timezone
-from zoneinfo import ZoneInfo
-from fastapi import FastAPI, HTTPException
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from urllib.parse import urlsplit
+
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
+from fastapi.exceptions import RequestValidationError
+from starlette.responses import JSONResponse
 from pydantic import BaseModel, Field
 import httpx
-ROOT=Path(__file__).parent
-sys.path.insert(0,str(ROOT/'core/scripts'))
+
+ROOT = Path(__file__).parent
+sys.path.insert(0, str(ROOT / 'core/scripts'))
 from astro import natal, cycles, transits, anniversary
 from advanced import releasing_l2, progressions
 from context_packet import context
-app=FastAPI(title='Destiny Studio')
+from deepseek import router as deepseek_router
+
+app = FastAPI(title='Destiny Studio', docs_url=None, redoc_url=None)
+PROMPTS = json.loads((ROOT / 'web/review-prompts.json').read_text(encoding='utf-8'))
+
+
 class Birth(BaseModel):
-    birth:str; tz:str='Asia/Shanghai'; lat:float=Field(gt=-66,lt=66); lon:float=Field(ge=-180,le=180); fold:int|None=None
+    birth: str = Field(pattern=r'^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?$')
+    tz: str = Field(default='Asia/Shanghai', max_length=100)
+    lat: float = Field(gt=-66, lt=66)
+    lon: float = Field(ge=-180, le=180)
+    fold: int | None = Field(default=None, ge=0, le=1)
+
+
+def birth_datetime(b):
+    try:
+        local = datetime.fromisoformat(b.birth)
+        zone = ZoneInfo(b.tz)
+    except (ValueError, ZoneInfoNotFoundError):
+        raise ValueError('请检查出生时间和 IANA 时区。') from None
+    if local.tzinfo or not 1800 <= local.year <= 2099:
+        raise ValueError('请使用 1800 至 2099 年的当地钟表时间。')
+    candidates = [local.replace(tzinfo=zone, fold=f) for f in (0, 1)]
+    valid = [d for d in candidates if d.astimezone(timezone.utc).astimezone(zone).replace(tzinfo=None) == local]
+    if not valid:
+        raise ValueError('当地时间不存在')
+    if len(valid) == 2 and valid[0].utcoffset() != valid[1].utcoffset() and b.fold is None:
+        raise ValueError('当地时间有歧义，请选择 fold 0 或 1')
+    return candidates[b.fold or 0]
+
 
 def calculate(b):
-    local=datetime.fromisoformat(b.birth); z=ZoneInfo(b.tz)
-    if local.tzinfo: raise ValueError('请输入当地钟表时间')
-    candidates=[local.replace(tzinfo=z,fold=f) for f in (0,1)]
-    valid=[d for d in candidates if d.astimezone(timezone.utc).astimezone(z).replace(tzinfo=None)==local]
-    if not valid: raise ValueError('当地时间不存在')
-    if len(valid)==2 and valid[0].utcoffset()!=valid[1].utcoffset() and b.fold not in (0,1): raise ValueError('当地时间有歧义，请选择 fold 0 或 1')
-    dt=local.replace(tzinfo=z,fold=b.fold or 0); c=natal(dt,b.lat,b.lon); data={'natal':c,'cycles':cycles(dt,c)}; data['cycles']['zr_l2']=releasing_l2(data['cycles']); data['cycles'].pop('zr_l2_status',None)
-    return data
+    dt = birth_datetime(b)
+    c = natal(dt, b.lat, b.lon)
+    cy = cycles(dt, c, getattr(b, 'year', dt.year) + 11 - dt.year)
+    cy['zr_l2'] = releasing_l2(cy)
+    cy.pop('zr_l2_status', None)
+    return {'natal': c, 'cycles': cy}
+
+
 @app.post('/api/natal')
-def chart(b:Birth):
-    try:return calculate(b)
-    except Exception as e:raise HTTPException(400,str(e))
+def chart(b: Birth):
+    try:
+        return calculate(b)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from None
+
+
+@app.middleware('http')
+async def local_guard(request: Request, call_next):
+    host = request.headers.get('host', '')
+    peer = request.client.host if request.client else ''
+    allowed = peer in ('127.0.0.1', '::1') and host.split(':')[0] in ('127.0.0.1', 'localhost')
+    if not allowed and not (peer == 'testclient' and host == 'testserver'):
+        return JSONResponse({'detail': '仅允许本机访问'}, 403)
+    origin = request.headers.get('origin')
+    if ((origin and origin != f'{request.url.scheme}://{host}') or
+            (request.url.path.startswith('/api/') and request.headers.get('sec-fetch-site') == 'cross-site')):
+        return JSONResponse({'detail': '跨站请求被拒绝'}, 403)
+    response = await call_next(request)
+    response.headers['Cache-Control'] = 'no-store'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'DENY'
+    response.headers['Referrer-Policy'] = 'no-referrer'
+    response.headers['Content-Security-Policy'] = (
+        "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+        "frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'")
+    return response
+
+
+def intersections(cy):
+    out = []
+    for major in cy['firdaria']:
+        for sub in major.get('subperiods', []):
+            for p, following in zip(cy['profections'], cy['profections'][1:]):
+                a, b = max(sub['start'], p['start']), min(sub['end'], following['start'])
+                if a < b:
+                    out.append({'major': major['lord'], 'sub': sub['lord'], 'age': p['age'],
+                                'annual': p['lord'], 'start': a, 'end': b})
+    return out
+
+
+def review_questions(dt, c, start):
+    # Scan UTC intervals, including the final partial day. Never scan before birth.
+    lower = max(anniversary(dt.astimezone(timezone.utc), 6), anniversary(start, -25))
+    by_year = {}
+    for event in transits(dt, c, lower, 25, until=start, past=True):
+        by_year.setdefault(event['utc_date'][:4], []).append(event)
+    years = list(by_year)
+    if len(years) > 8:
+        years = [years[round(i * (len(years) - 1) / 7)] for i in range(8)]
+    # A pre-set rotation avoids anchoring every question to January.
+    def pick(index, year):
+        month = (index * 5) % 12 + 1
+        return min(by_year[year], key=lambda x: abs(int(x['utc_date'][5:7]) - month))
+
+    return [{'period': year, 'event': event,
+             'claim': event['utc_date'][:7] + ' · ' + PROMPTS['questions'][event['target']],
+             'criterion': PROMPTS['criterion'], 'alternative': PROMPTS['alternative']}
+            for i, year in enumerate(years) for event in [pick(i, year)]]
+
+
+class Study(Birth):
+    year: int = Field(ge=1900, le=2100)
+
+
+@app.post('/api/study')
+def study(b: Study):
+    try:
+        dt = birth_datetime(b)
+        start = datetime(b.year, 1, 1, tzinfo=timezone.utc)
+        if dt.year >= b.year or start < dt:
+            raise ValueError('研究起始年须晚于出生年')
+        d = calculate(b)
+        d['transits'] = transits(dt, d['natal'], start, 10)
+        d['progressions'] = progressions(dt, d['natal'], start, 10)
+        d['overlaps'] = intersections(d['cycles'])
+        d['evidence'] = context(d)
+        d['hypotheses'] = review_questions(dt, d['natal'], start)
+        return d
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from None
+
+
 class Reading(BaseModel):
     birth:Birth; model:str=Field(min_length=1,max_length=150); key:str=Field(min_length=1,max_length=500); endpoint:str; consent:bool=False; focus:str='整体'
 @app.post('/api/reading')
@@ -40,56 +153,14 @@ async def reading(r:Reading):
         data=calculate(r.birth); packet=context(data)
         rules='\n'.join((ROOT/'core/references'/n).read_text(encoding='utf-8') for n in ['rules.md','deep-reading.md','quality.md'])
         prompt='你是中文占星象征探索向导。只完成第一阶段。先用通俗语言讲三个独特结构，再解释依据，结合关注方向，提出一个开放问题。不得虚构经历或预测事件，不把占星当科学。只使用提供的计算事实，整宫制。不要重复免责声明。\n'+rules
-        async with httpx.AsyncClient(timeout=120,follow_redirects=False) as client:
+        async with httpx.AsyncClient(timeout=120,follow_redirects=False,trust_env=False) as client:
             res=await client.post(endpoints[r.endpoint],headers={'Authorization':'Bearer '+r.key},json={'model':r.model,'messages':[{'role':'system','content':prompt},{'role':'user','content':json.dumps({'focus':r.focus,'natal':data['natal'],'evidence':packet},ensure_ascii=False)}]})
         if res.status_code!=200:raise HTTPException(502,f'模型服务返回 HTTP {res.status_code}，请检查模型名称、额度和密钥')
         obj=res.json(); return {'text':obj['choices'][0]['message']['content'],'usage':obj.get('usage')}
     except HTTPException:raise
     except Exception:raise HTTPException(502,'计算或模型请求失败，请检查网络及配置')
-from datetime import timedelta
-from functools import lru_cache
-from urllib.parse import urlsplit
-from fastapi import Request
 
-@app.middleware('http')
-async def local_guard(request:Request, call_next):
-    if request.headers.get('host','').split(':')[0] not in ('127.0.0.1','localhost','testserver'):
-        return __import__('starlette.responses',fromlist=['JSONResponse']).JSONResponse({'detail':'仅允许本机访问'},403)
-    origin=request.headers.get('origin')
-    if origin and urlsplit(origin).netloc != request.headers.get('host'):
-        return __import__('starlette.responses',fromlist=['JSONResponse']).JSONResponse({'detail':'跨站请求被拒绝'},403)
-    response=await call_next(request)
-    response.headers['Cache-Control']='no-store'
-    response.headers['X-Content-Type-Options']='nosniff'
-    response.headers['X-Frame-Options']='DENY'
-    response.headers['Referrer-Policy']='no-referrer'
-    response.headers['Content-Security-Policy']="frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
-    return response
 
-def intersections(cy):
-    out=[]
-    for major in cy['firdaria']:
-        for sub in major.get('subperiods',[]):
-            for p in cy['profections'][:-1]:
-                a=max(sub['start'],p['start']); b=min(sub['end'],cy['profections'][p['age']+1]['start'])
-                if a<b:out.append({'major':major['lord'],'sub':sub['lord'],'age':p['age'],'annual':p['lord'],'start':a,'end':b})
-    return out
-
-class Study(Birth):
-    year:int=Field(ge=1900,le=2100)
-@app.post('/api/study')
-def study(b:Study):
-    try:
-        d=calculate(b); dt=datetime.fromisoformat(b.birth).replace(tzinfo=ZoneInfo(b.tz),fold=b.fold or 0); start=datetime(b.year,1,1,tzinfo=timezone.utc)
-        if dt>start: raise ValueError('研究起始年须晚于出生年')
-        d['transits']=transits(dt,d['natal'],start,10); d['progressions']=progressions(dt,d['natal'],start,10); d['overlaps']=intersections(d['cycles']); d['evidence']=context(d)
-        past=transits(dt,d['natal'],max(dt,start-timedelta(days=365*25)), max(1,min(25,b.year-dt.year)))
-        past=[x for x in past if x['utc_date']<start.date().isoformat() and x['planet'] in ('Saturn','Jupiter','Uranus') and x['target'] in ('Sun','Moon','MC','ASC','Saturn','Jupiter')]
-        by={}
-        for x in past:by.setdefault(x['utc_date'][:4],[]).append(x)
-        d['hypotheses']=[{'period':y,'event':xs[0],'claim':'该年是否有本人认为重要的学习、工作、家庭或关系变化？','criterion':'能指出具体事件及日期；仅一般感受归为宽泛','alternative':'正常年龄发展、环境变化或偶然事件'} for y,xs in list(by.items())[-8:]]
-        return d
-    except Exception as e:raise HTTPException(400,str(e))
 class Dialogue(BaseModel):
     stage:int=Field(ge=1,le=7); endpoint:str; model:str=Field(min_length=1,max_length=150); key:str=Field(min_length=1,max_length=500); consent:bool=False; payload:dict; question:str=Field(default='',max_length=4000)
 @app.post('/api/dialogue')
@@ -116,17 +187,13 @@ async def dialogue(r:Dialogue):
         obj=res.json();return {'text':obj['choices'][0]['message']['content'],'usage':obj.get('usage')}
     except HTTPException:raise
     except Exception:raise HTTPException(502,'模型请求失败，请检查网络、地址及配置')
-# Validation errors must never echo submitted secrets.
-from fastapi.exceptions import RequestValidationError
-from fastapi.exception_handlers import request_validation_exception_handler
-from starlette.responses import JSONResponse
-from deepseek import router as deepseek_router
+
 
 @app.exception_handler(RequestValidationError)
 async def safe_validation(request: Request, exc: RequestValidationError):
     if request.url.path in ('/api/reading', '/api/dialogue') or request.url.path.startswith('/api/deepseek/'):
         return JSONResponse({'detail': '模型请求参数无效，请检查密钥、模型和输入格式。'}, 422)
-    return await request_validation_exception_handler(request, exc)
+    return JSONResponse({'detail': '请检查出生日期、当地时间、时区及坐标格式。'}, 422)
 
 app.include_router(deepseek_router)
 app.mount('/',StaticFiles(directory=ROOT/'web',html=True),name='web')

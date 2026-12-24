@@ -1096,11 +1096,9 @@ input[type='checkbox'] {
 }
 @keyframes arrive {
   from {
-    transform: translateX(30px);
     opacity: 0;
   }
   to {
-    transform: none;
     opacity: 1;
   }
 }
@@ -2108,3 +2106,24 @@ tr:last-child td {
 #content .guidedCard p { margin-bottom: 10px; }
 #content .guidedCard .readingCount { letter-spacing: .12em; }
 #panel.guided #content > .lead { margin-top: 0; }
+
+#content .guidePath { display:grid; grid-template-columns:auto 1fr; gap: .9rem 1rem; line-height:1.75; }
+.guidePath dt { color:var(--gold); font-family:var(--serif); }
+.guidePath dd { margin:0; color:#d1d6e1; }
+#content .guideLine { display:grid; gap:6px; width:100%; text-align:left; padding:12px 2px; border-bottom:1px solid #e0bc7c30; color:var(--gold); }
+#content .guideLine span { color:#c1c9dc; font-size:.89rem; }
+#content .guideLine:disabled { opacity:1; cursor:default; }
+.cycleNow { border-block:1px solid #dcb57447; padding:16px 0; display:grid; gap:7px; }
+#panel .cycleNow small { letter-spacing:.04em; color:#bdc9e0; }
+.cycleNow strong { font: 1.3rem/1.55 var(--serif); color:var(--gold); }
+.cycleNow span { color:#d7dceb; }
+.target.recorded { --reveal:1; filter:drop-shadow(0 0 7px #96ecc5); }
+#content .evidenceChips button {
+  font: inherit; font-size: .8rem; line-height: 1.5; border:1px solid #b7995a77;
+  padding: 5px 9px; text-align:left; color:#f6d79d; background:#dfbd6b0b; border-radius:12px;
+}
+#content .evidenceChips button:hover, #content .evidenceChips button[aria-pressed='true'] {
+  background:#e1bc6920; border-color:#e0bd74;
+}
+#content [hidden] {display:none !important}
+#panel .cycleNow small {font: 0.85rem/1.6 var(--serif)}

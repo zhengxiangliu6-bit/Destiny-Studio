@@ -6,7 +6,9 @@ import httpx
 from fastapi.testclient import TestClient
 from app import app
 from deepseek import URL
-from credential_store import CredentialStore, SERVICE, ACCOUNT
+from credential_store import CredentialStore
+from pathlib import Path
+from reading_sources import catalogue
 
 KEY = 'fictional-test-credential'
 BASE = {'key': KEY, 'model': 'deepseek-flash', 'consent': True}
@@ -20,7 +22,7 @@ class FakeVault:
 
 
 CARD = {'title': '主题', 'insight': '象征发现', 'detail': '依据的解释',
-        'evidence': ['第五宫'], 'question': '你如何理解？', 'anchor': 'h5'}
+        'evidence': ['E1'], 'question': '你如何理解？', 'anchor': 'h5'}
 
 
 class DeepSeekTests(unittest.TestCase):
@@ -65,17 +67,22 @@ class DeepSeekTests(unittest.TestCase):
         self.assertEqual(response.json()['usage']['total_tokens'], 13)
 
     def test_each_chapter_and_final_report(self):
+        chart = json.loads((Path(__file__).parents[1] / 'web/sample.json').read_text(encoding='utf-8'))['data']['natal']
         for stage in range(1, 8):
             with self.subTest(stage=stage):
                 self.reply['choices'][0]['message']['content'] = json.dumps({'sections':[CARD]*(5 if stage == 7 else 3)})
                 response = self.client.post('/api/deepseek/explore', json={
-                    **BASE, 'stage': stage, 'question': '问题', 'payload': {'selection': {'id': 'h5'}}})
+                    **BASE, 'stage': stage, 'question': '问题', 'payload': {'natal': chart,
+                        'selection': {'id': 'h5'},'visual_targets':[{'anchor':'h5','label':'第五宫'}]}})
                 self.assertEqual(response.status_code, 200)
                 body = json.loads(self.calls[-1].content)
                 self.assertEqual(body['max_tokens'], 3600 if stage == 7 else 2200)
                 self.assertEqual(body['response_format'], {'type':'json_object'})
                 self.assertEqual(len(response.json()['sections']), 5 if stage == 7 else 3)
-                self.assertIn('依据：第五宫', response.json()['text'])
+                sources = json.loads(body['messages'][1]['content'])['sources']
+                self.assertIn('依据：' + sources['E1']['label'], response.json()['text'])
+                if stage != 7:
+                    self.assertEqual(response.json()['sections'][0]['anchor'], 'h5')
                 self.assertIn('h5', body['messages'][1]['content'])
                 self.assertIn('问题', body['messages'][1]['content'])
                 if stage == 7:
@@ -149,7 +156,7 @@ class DeepSeekTests(unittest.TestCase):
     def test_invalid_card_output_is_not_rendered_as_chat(self):
         for content in ('plain chat', '{"sections":[]}', '{"sections":[1,2,3]}'):
             self.reply['choices'][0]['message']['content'] = content
-            r = self.client.post('/api/deepseek/explore', json={**BASE, 'stage': 1, 'payload': {}})
+            r = self.client.post('/api/deepseek/explore', json={**BASE, 'stage': 1, 'payload': {'visual_targets':[{'anchor':'h5','label':'第五宫'}]}})
             self.assertEqual(r.status_code, 502)
             self.assertNotIn(content, r.text)
 
@@ -158,3 +165,61 @@ class DeepSeekTests(unittest.TestCase):
                              headers={'Origin':'https://foreign.example'})
         self.assertEqual(r.status_code, 403)
         self.assertFalse(self.store.status()['configured'])
+
+    def test_bad_citations_rejected_and_model_cannot_steer_unrelated_anchor(self):
+        payload = {'visual_targets': [{'anchor': 'h2', 'label': '第二宫'}, {'anchor':'h5','label':'第五宫'}]}
+        for bad in ('E999', '火星位于第一宫'):
+            self.reply['choices'][0]['message']['content'] = json.dumps({'sections':[dict(CARD,evidence=[bad])]*3})
+            r = self.client.post('/api/deepseek/explore', json={**BASE,'stage':1,'payload':payload})
+            self.assertEqual(r.status_code, 502)
+            self.assertNotIn(bad, r.text)
+        self.reply['choices'][0]['message']['content'] = json.dumps({'sections':[CARD]*3})
+        r = self.client.post('/api/deepseek/explore', json={**BASE,'stage':1,'payload':payload})
+        self.assertEqual(r.json()['sections'][0]['anchor'], 'h2')
+        self.assertEqual(r.json()['sections'][0]['evidence'], ['第二宫'])
+
+    def test_invalid_candidate_does_not_replace_existing_credential(self):
+        self.store.save(KEY, 'deepseek-flash')
+        self.code = 401
+        r = self.client.post('/api/deepseek/test',json={**BASE,'key':'fictional-candidate'})
+        self.assertEqual(r.status_code,502)
+        self.assertEqual(self.store.read()[0][0],KEY)
+
+    def test_storage_failure_does_not_report_success_or_expose_secret(self):
+        with patch.object(self.vault,'set_password',side_effect=RuntimeError(KEY)):
+            r=self.client.post('/api/deepseek/config',json={'key':KEY})
+            self.assertEqual(r.status_code,503)
+            self.assertNotIn(KEY,r.text)
+        self.store.save(KEY,'deepseek-flash')
+        with patch.object(self.vault,'delete_password',return_value=None):
+            self.assertEqual(self.client.delete('/api/deepseek/config').status_code,503)
+            self.assertTrue(self.store.status()['configured'])
+        with patch.object(self.vault,'get_password',side_effect=RuntimeError(KEY)):
+            self.assertEqual(self.client.get('/api/deepseek/config').json()['storage'],'locked')
+            self.assertEqual(self.client.post('/api/deepseek/config',json={'key':KEY}).status_code,503)
+
+    def test_no_consent_or_no_sources_costs_nothing(self):
+        r=self.client.post('/api/deepseek/explore',json={**BASE,'stage':3,'payload':{}})
+        self.assertEqual(r.status_code,400)
+        self.assertFalse(self.calls)
+
+    def test_source_catalogue_points_to_actual_book_chapters(self):
+        d=json.loads((Path(__file__).parents[1] / 'web/sample.json').read_text(encoding='utf-8'))['data']
+        d['visual_targets']=[{'anchor':f'b{i}','label':str(i)} for i in range(1,8)]
+        d['chart_facts']=d['evidence']['facts']
+        d['retrospective']=[{'period':'2007','result':'mismatch'}]
+        table=list(catalogue(d,7).values())
+        self.assertTrue(any(s['anchor']=='b1' and '平北交点' in s['label'] for s in table))
+        self.assertTrue(any(s['anchor']=='b4' and '不符合' in s['label'] for s in table))
+        self.assertTrue(any(s['anchor']=='b5' and 'UTC' in s['label'] for s in table))
+
+    def test_lot_and_theme_sources_link_to_their_calculated_targets(self):
+        d = json.loads((Path(__file__).parents[1] / 'web/sample.json').read_text(encoding='utf-8'))['data']
+        d['themes'] = d['evidence']['themes']
+        d['zr_l2'] = d['cycles']['zr_l2']
+        d['visual_targets'] = [{'anchor': k, 'label': k} for k in ['p1', 'l0-0', 'b6']]
+        third = list(catalogue(d, 3).values())
+        self.assertTrue(any(s['anchor'] == 'l0-0' and '福点 L2' in s['label'] for s in third))
+        for stage, anchor in [(6, 'p1'), (7, 'b6')]:
+            sources = list(catalogue(d, stage).values())
+            self.assertTrue(any(s['anchor'] == anchor and '财富 · 第 8 宫主' in s['label'] for s in sources))

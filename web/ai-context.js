@@ -3,15 +3,23 @@
 const AIContext = (() => {
   const between = (x, year, end = year + 10) =>
     +x.start.slice(0, 4) <= end && (!x.end || +x.end.slice(0, 4) >= year);
-  const notes = (messages, stage) =>
-    Array.from({ length: 7 }, (_, i) => ({
-      chapter: i + 1,
-      recent: (messages[i] || []).slice(-(i === stage ? 6 : 2)).map((m) => ({
-        role: m.role,
-        text: m.text.slice(0, i === stage ? 2400 : 1800),
-      })),
-    })).filter((x) => x.recent.length);
-  function build(state, stage, selected) {
+  function notes(state, stage, selected, includePrior) {
+    if (!includePrior) return [];
+    const key = StudyTools.scope(state, stage, selected);
+    return Array.from({ length: 7 }, (_, i) => {
+      const relevant = (state.messages[i] || []).filter(
+        (m) => stage === 6 || (i === stage && (m.scope || 'overview') === key),
+      );
+      return {
+        chapter: i + 1,
+        recent: relevant
+          .slice(-(i === stage ? 4 : 2))
+          .map((m) => ({ role: m.role, text: m.text.slice(0, 1800) })),
+      };
+    }).filter((x) => x.recent.length);
+  }
+  function build(state, stage, selected, { includeMemories = false, includePrior = false } = {}) {
+    selected = StudyTools.focus(state, stage, selected);
     const d = state.data,
       c = d.natal,
       year = state.birth.year;
@@ -29,7 +37,7 @@ const AIContext = (() => {
         Object.entries(d.evidence?.facts || {}).filter(([key]) => /^(house|aspect|angle):/.test(key)),
       ),
       visited: state.visited.map((i) => i + 1),
-      prior: notes(state.messages, stage),
+      prior: notes(state, stage, selected, includePrior),
     };
     if (stage === 0 && selected) {
       const n = SkyGeometry.numberFor(c, selected);
@@ -37,6 +45,7 @@ const AIContext = (() => {
       if (c.planets[selected]) selection.planet = c.planets[selected];
     }
     const all = stage === 6;
+    if (stage === 1 || stage === 2 || stage >= 5) payload.timing = StudyTools.timeline(state);
     if (stage === 1 || stage === 5 || all) {
       const chosen = stage === 1 && selected ? d.cycles.firdaria[+selected.slice(1)] : null;
       payload.firdaria = d.cycles.firdaria.filter((x) => between(x, year) || x === chosen);
@@ -55,31 +64,52 @@ const AIContext = (() => {
         payload[level] = {};
         for (const lot of ['fortune', 'spirit']) {
           payload[level][lot] = (d.cycles[level]?.[lot] || []).filter(
-            (x) =>
-              between(x, year) || (lot === k && chosen && x.start < chosen.end && x.end > chosen.start),
+            (x) => between(x, year) || (lot === k && chosen && x.start < chosen.end && x.end > chosen.start),
           );
         }
       }
     }
-    if (stage >= 3) {
+    if (stage === 3 || (stage >= 5 && includeMemories)) {
       const i = stage === 3 && selected ? +selected.slice(1) : null;
-      payload.retrospective = d.hypotheses.map((h, j) => ({
-        ...h,
-        result: state.history[j]?.result || 'unknown',
-        experience: (state.history[j]?.experience || '').slice(0, 1800),
-      }));
-      if (i !== null) selection.memory = payload.retrospective[i];
+      payload.retrospective = d.hypotheses.map((h, j) => {
+        const record = state.history[j];
+        const seen = record?.revealed ?? !!record;
+        return {
+          id: 'm' + j,
+          period: h.period,
+          ...(seen
+            ? {
+                claim: h.claim,
+                event: h.event,
+                archived: !!h.archived,
+                notedFirst: record?.notedFirst ?? null,
+              }
+            : {}),
+          result: StudyTools.verdict(record),
+          experience:
+            includeMemories && (i === null || i === j) ? (record?.experience || '').slice(0, 1800) : '',
+        };
+      });
+      if (i !== null) {
+        selection.memory = payload.retrospective[i];
+        payload.retrospective = payload.retrospective.filter((entry) => entry === selection.memory);
+      }
     }
     if (stage >= 4) {
       const y = stage === 4 && selected ? year + +selected.slice(1) : null;
       if (y !== null) selection.year = y;
-      payload.progressions = d.progressions.filter((x) => y === null || +x.date.slice(0, 4) === y);
+      payload.progressions = d.progressions
+        .slice(0, 10)
+        .filter((x) => y === null || +x.date.slice(0, 4) === y)
+        .map(({ date, secondary, solar_arc }) => ({ date, secondary, solar_arc }));
       payload.transits = d.transits
         .filter((x) => y === null || +x.utc_date.slice(0, 4) === y)
         .map(({ utc_date, planet, target, aspect }) => ({ utc_date, planet, target, aspect }));
     }
     if (stage >= 5) {
-      payload.themes = d.evidence?.themes || {};
+      payload.themes = Object.fromEntries(
+        Object.entries(d.evidence?.themes || {}).map(([name, { year_refs, ...theme }]) => [name, theme]),
+      );
       if (stage === 5 && selected) selection.theme = ['事业', '财富', '感情', '家庭'][+selected.slice(1)];
     }
     payload.coverage = Array.from({ length: 6 }, (_, i) => ({
@@ -87,6 +117,11 @@ const AIContext = (() => {
       visited: state.visited.includes(i),
       ai_answered: (state.messages[i] || []).some((m) => m.role === 'assistant'),
     }));
+    // Avoid accidental oversized requests. Keep the chart intact; discard older excerpts first.
+    while (JSON.stringify(payload).length > 89000 && payload.prior.length) {
+      payload.prior.shift();
+      payload.omitted_earlier_excerpts = true;
+    }
     return payload;
   }
   return { build };

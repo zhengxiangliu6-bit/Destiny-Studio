@@ -7,17 +7,21 @@ global.importScripts = () => {
 };
 require('../web/browser-study.js');
 
-function calculate(fields) {
+global.fetch = async (path) => {
+  assert.equal(path, 'review-prompts.json');
+  return { ok: true, json: async () => require('../web/review-prompts.json') };
+};
+async function calculate(fields) {
   let result;
   global.postMessage = (value) => {
     result = value;
   };
-  global.onmessage({ data: { ...sample.birth, ...fields } });
+  await global.onmessage({ data: { ...sample.birth, ...fields } });
   return result;
 }
 
-test('sample longitudes and calendar cycles agree with the Python fixture', () => {
-  const { study: actual, error } = calculate({});
+test('sample longitudes and calendar cycles agree with the Python fixture', async () => {
+  const { study: actual, error } = await calculate({});
   assert.ok(!error, error);
   const expected = sample.data;
   for (const k of ['asc', 'mc', 'fortune', 'spirit']) {
@@ -28,6 +32,19 @@ test('sample longitudes and calendar cycles agree with the Python fixture', () =
     assert.ok(Math.abs(p.longitude - q.longitude) < 0.01, k);
     assert.equal(p.whole_sign_house, q.whole_sign_house);
   }
+  for (const node of ['north', 'south']) {
+    const n = actual.natal.nodes[node],
+      ref = expected.natal.nodes[node];
+    assert.ok(Math.abs(n.longitude - ref.longitude) < 0.01);
+    assert.equal(n.whole_sign_house, ref.whole_sign_house);
+  }
+  for (const [name, p] of Object.entries(actual.natal.planets)) {
+    assert.equal(p.speed < 0, expected.natal.planets[name].speed < 0);
+  }
+  assert.deepEqual(
+    actual.hypotheses.map((h) => h.claim),
+    expected.hypotheses.map((h) => h.claim),
+  );
   assert.equal(actual.transits.length, expected.transits.length);
   assert.equal(actual.progressions.length, expected.progressions.length);
   assert.deepEqual(
@@ -44,8 +61,8 @@ test('sample longitudes and calendar cycles agree with the Python fixture', () =
     assert.ok(list.slice(1).every((x, i) => x.start === list[i].end));
   }
 });
-test('reject invalid wall time and request a choice on a repeated hour', () => {
+test('reject invalid wall time and request a choice on a repeated hour', async () => {
   const tz = 'America/New_York';
-  assert.match(calculate({ tz, birth: '2021-03-14T02:30' }).error, /不存在/);
-  assert.match(calculate({ tz, birth: '2021-11-07T01:30' }).error, /重复/);
+  assert.match((await calculate({ tz, birth: '2021-03-14T02:30' })).error, /不存在/);
+  assert.match((await calculate({ tz, birth: '2021-11-07T01:30' })).error, /重复/);
 });

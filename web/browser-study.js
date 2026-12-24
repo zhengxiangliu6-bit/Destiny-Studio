@@ -58,6 +58,18 @@ function chart(t, b) {
   const raw = planetsAt(t),
     night = norm(raw.Sun - asc) < 180;
   const fortune = norm(asc + (raw.Sun - raw.Moon) * (night ? 1 : -1));
+  // Mean lunar node, Meeus ch. 47, referred to the true equinox of date.
+  const T = time.tt / 36525;
+  const north = norm(
+    125.04452 - 1934.136261 * T + 0.0020708 * T * T + T ** 3 / 450000 + A.e_tilt(time).dpsi / 3600,
+  );
+  const nodePoint = (longitude) => ({
+    longitude,
+    sign: signs[zodiac(longitude)],
+    whole_sign_house: ((zodiac(longitude) - zodiac(asc) + 12) % 12) + 1,
+  });
+  const before = planetsAt(t - day / 48),
+    after = planetsAt(t + day / 48);
   const planets = {};
   names.forEach((n, i) => {
     const x = raw[n],
@@ -72,6 +84,7 @@ function chart(t, b) {
     }
     planets[n] = {
       longitude: x,
+      speed: (norm(after[n] - before[n] + 180) - 180) * 24,
       sign: signs[s],
       whole_sign_house: ((s - zodiac(asc) + 12) % 12) + 1,
       dignity: i < 7 ? dignity : null,
@@ -84,25 +97,16 @@ function chart(t, b) {
     planets,
     sect: night ? 'night' : 'day',
     fortune,
+    nodes: { method: 'mean', north: nodePoint(north), south: nodePoint(norm(north + 180)) },
     spirit: norm(2 * asc - fortune),
     ephemeris: 'Astronomy Engine',
     zodiac: 'tropical',
   };
 }
-function cycles(c, t) {
+function cycles(c, t, year) {
   // Calendar steps use civil time, not UTC birthdays. Only dates enter the interface.
   const local = (d) => iso(d).slice(0, 19);
-  const order = [
-    'Sun',
-    'Venus',
-    'Mercury',
-    'Moon',
-    'Saturn',
-    'Jupiter',
-    'Mars',
-    'North Node',
-    'South Node',
-  ];
+  const order = ['Sun', 'Venus', 'Mercury', 'Moon', 'Saturn', 'Jupiter', 'Mars', 'North Node', 'South Node'];
   const years = [10, 8, 13, 9, 11, 12, 7, 3, 2],
     firdaria = [],
     profections = [],
@@ -121,7 +125,7 @@ function cycles(c, t) {
       }));
     firdaria.push(m);
   }
-  for (let age = 0; age < 76; age++) {
+  for (let age = 0; age <= Math.max(75, year + 11 - new Date(t).getUTCFullYear()); age++) {
     const z = (zodiac(c.asc) + age) % 12;
     profections.push({
       age,
@@ -175,7 +179,8 @@ function scan(start, end, c, past) {
     prev = {};
   const delta = (x, y) => (norm(x - y + 45) % 90) - 45;
   const value = (t, k) => long(A.MakeTime(new Date(t)), k);
-  for (let t = start; t <= end; t += day) {
+  let previousTime;
+  for (let t = start; t <= end; t = Math.min(t + day, end)) {
     const time = A.MakeTime(new Date(t));
     for (const planet of planets) {
       const current = long(time, planet),
@@ -186,10 +191,10 @@ function scan(start, end, c, past) {
         const y = targets[i],
           a = delta(last, y),
           b = delta(current, y);
-        if (a * b > 0 || Math.abs(b - a) > 2 || a === 0) continue;
-        let lo = t - day,
-          hi = t;
-        for (let j = 0; j < 18; j++) {
+        if (a !== 0 && (a * b >= 0 || Math.abs(b - a) > 2)) continue;
+        let lo = previousTime,
+          hi = a === 0 ? previousTime : t;
+        for (let j = 0; j < 18 && lo !== hi; j++) {
           const mid = (lo + hi) / 2;
           if (delta(value(mid, planet), y) * a > 0) lo = mid;
           else hi = mid;
@@ -202,29 +207,42 @@ function scan(start, end, c, past) {
             utc_date: ymd(hi),
             aspect: Math.min(angular, 360 - angular),
           };
+        if (hi >= end) continue;
         if (past) {
           const year = new Date(hi).getUTCFullYear();
-          if (!byYear.has(year)) byYear.set(year, hit);
+          if (!byYear.has(year)) byYear.set(year, []);
+          byYear.get(year).push(hit);
         } else hits.push(hit);
       }
     }
+    previousTime = t;
+    if (t === end) break;
   }
-  return past ? [...byYear.values()] : hits;
+  const chronological = (a, b) => a.utc_time.localeCompare(b.utc_time);
+  if (!past) return hits.sort(chronological);
+  const rows = [...byYear.values()];
+  const groups =
+    rows.length <= 8
+      ? rows
+      : Array.from({ length: 8 }, (_, i) => rows[Math.round((i * (rows.length - 1)) / 7)]);
+  return groups.map((items, i) => {
+    const month = ((i * 5) % 12) + 1;
+    const distance = (x) => Math.abs(Number(x.utc_date.slice(5, 7)) - month);
+    return items.sort((a, b) => distance(a) - distance(b) || chronological(a, b))[0];
+  });
 }
-function study(b) {
+function study(b, prompts) {
   const t = Date.parse(b.birth + 'Z'),
     utc = localUTC(b, t),
     start = Date.UTC(b.year, 0, 1);
-  if (start < utc) throw Error('起始年须晚于出生年。');
+  if (b.year <= new Date(t).getUTCFullYear() || start < utc) throw Error('起始年须晚于出生年。');
   const natal = chart(utc, b);
   const progressions = Array.from({ length: 11 }, (_, i) => {
     const when = anniversary(start, i),
       age = (when - utc) / day / 365.2422,
       secondary = planetsAt(utc + age * day);
     const solar_arc = norm(secondary.Sun - natal.planets.Sun.longitude);
-    const directed = Object.fromEntries(
-      names.map((n) => [n, norm(natal.planets[n].longitude + solar_arc)]),
-    );
+    const directed = Object.fromEntries(names.map((n) => [n, norm(natal.planets[n].longitude + solar_arc)]));
     return {
       date: ymd(when),
       age,
@@ -234,21 +252,21 @@ function study(b) {
     };
   });
   const transits = scan(start, anniversary(start, 10), natal, false);
-  const past = scan(Math.max(utc, anniversary(start, -25)), start, natal, true);
-  const hypotheses = past
-    .slice(-8)
-    .map((event) => ({
-      period: event.utc_date.slice(0, 4),
-      event,
-      claim: '这一年，学习、工作、家庭或关系发生过重要变化吗？',
-      criterion: '记录事件和大致时间。只有感受时可选宽泛符合。',
-      alternative: '环境改变、成长或偶然事件',
-    }));
-  return { natal, progressions, transits, hypotheses, ...cycles(natal, t) };
+  const past = scan(Math.max(anniversary(utc, 6), anniversary(start, -25)), start, natal, true);
+  const hypotheses = past.slice(-8).map((event) => ({
+    period: event.utc_date.slice(0, 4),
+    event,
+    claim: event.utc_date.slice(0, 7) + ' · ' + prompts.questions[event.target],
+    criterion: prompts.criterion,
+    alternative: prompts.alternative,
+  }));
+  return { natal, progressions, transits, hypotheses, ...cycles(natal, t, b.year) };
 }
-globalThis.onmessage = ({ data }) => {
+globalThis.onmessage = async ({ data }) => {
   try {
-    postMessage({ study: study(data) });
+    const r = await fetch('review-prompts.json');
+    if (!r.ok) throw Error('未能载入回顾问题，请检查静态资源。');
+    postMessage({ study: study(data, await r.json()) });
   } catch (error) {
     postMessage({ error: error.message });
   }

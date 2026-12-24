@@ -1,0 +1,132 @@
+"""Create short citation labels from the current chart, independently of model prose."""
+from math import isfinite
+
+BODIES = dict(zip(
+    'Sun Moon Mercury Venus Mars Jupiter Saturn Uranus Neptune Pluto ASC MC'.split(),
+    '太阳 月亮 水星 金星 火星 木星 土星 天王星 海王星 冥王星 上升点 天顶'.split()))
+BODIES.update({'North Node': '北交点', 'South Node': '南交点'})
+SIGNS = '白羊 金牛 双子 巨蟹 狮子 处女 天秤 天蝎 射手 摩羯 水瓶 双鱼'.split()
+SIGN_IDS = 'Aries Taurus Gemini Cancer Leo Virgo Libra Scorpio Sagittarius Capricorn Aquarius Pisces'.split()
+THEMES = {'career': '事业', 'wealth': '财富', 'relationship': '感情', 'family': '家庭'}
+ASPECT = {0: '合相', 60: '六合', 90: '四分', 120: '三分', 180: '对分'}
+RULERS = 'Mars Venus Mercury Moon Sun Mercury Venus Mars Jupiter Saturn Saturn Jupiter'.split()
+VERDICTS = {'unknown': '未知', 'concrete': '具体符合', 'broad': '宽泛符合',
+            'mixed': '混合', 'mismatch': '不符合'}
+
+
+def position(x):
+    if not (isinstance(x, (int, float)) and isfinite(x) and 0 <= x < 360):
+        raise ValueError('invalid longitude')
+    return f'{SIGNS[int(x // 30)]}座 {int(x % 30)}°{int((x % 1) * 60):02}′'
+
+
+def catalogue(data, stage):
+    targets = {v['anchor']: v['label'] for v in data.get('visual_targets', [])
+               if isinstance(v, dict) and isinstance(v.get('anchor'), str) and
+               isinstance(v.get('label'), str) and len(v['label']) <= 120}
+    sources = {}
+
+    def add(text, anchor='', chapter=1):
+        if stage == 7:
+            anchor = 'b' + str(chapter)
+        sources['E' + str(len(sources) + 1)] = {
+            'label': text, 'anchor': anchor if anchor in targets else ''}
+
+    if stage != 7:
+        for key, name in targets.items():
+            add(name, key)
+
+    c = data.get('natal', {})
+    ps = c.get('planets', {})
+    if 'asc' in c:
+        asc = int(c['asc'] // 30)
+        add('上升 · ' + position(c['asc']), 'h1')
+        add('天顶 · ' + position(c['mc']), 'h' + str((int(c['mc'] // 30) - asc) % 12 + 1))
+        for h in range(1, 13):
+            lord = RULERS[(asc + h - 1) % 12]
+            add(f"第 {h} 宫主{BODIES[lord]} · 落第 {ps[lord]['whole_sign_house']} 宫", f'h{h}')
+        for k, v in ps.items():
+            move = ' · 逆行' if v.get('speed', 0) < -0.001 else ''
+            add(f"{BODIES[k]} · {position(v['longitude'])} · 第 {v['whole_sign_house']} 宫{move}", k)
+        for k, name in [('north', '平北交点'), ('south', '平南交点')]:
+            if k in c.get('nodes', {}):
+                n = c['nodes'][k]
+                add(f"{name} · {position(n['longitude'])} · 第 {n['whole_sign_house']} 宫",
+                    f"h{n['whole_sign_house']}")
+        for key, fact in data.get('chart_facts', {}).items():
+            if key.startswith('aspect:'):
+                a, b = fact['planets']
+                add(f"{BODIES[a]}{ASPECT[fact['angle']]}{BODIES[b]} · 容许度 {fact['orb']:.2f}°", a)
+
+    timing = data.get('timing') or {}
+    if timing.get('annual'):
+        annual = timing['annual']
+        add(f"{annual['age']} 岁 · 第 {annual['house']} 宫年 · {BODIES[annual['lord']]}",
+            'f' + str(timing['index']), 2)
+    if timing.get('minor'):
+        minor = timing['minor']
+        add(f"{BODIES[timing['major']]} / {BODIES[minor['lord']]} · "
+            f"{minor['start'][:10]} 至 {minor['end'][:10]}", 'f' + str(timing['index']), 2)
+    for ring, (k, name) in enumerate([('fortune', '福点'), ('spirit', '精神点')]):
+        if k in c and stage in (3, 7):
+            origin = int(c[k] // 30)
+            add(f'{name} · {position(c[k])}', f'l{ring}-0', 3)
+            for level in (1, 2):
+                for row in data.get('zr_l' + str(level), {}).get(k, []):
+                    sign = SIGNS[SIGN_IDS.index(row['sign'])]
+                    parent = row.get('parent', row['sign'])
+                    slot = (SIGN_IDS.index(parent) - origin) % 12
+                    add(f"{name} L{level} · {sign}座 · {row['start'][:10]} 至 {row['end'][:10]}",
+                        f'l{ring}-{slot}', 3)
+    for row in data.get('retrospective', []):
+        add(f"{row['period']} 年 · 自评{VERDICTS[row['result']]}", row.get('id', ''), 4)
+    year = data.get('reference_year', 0)
+    for row in data.get('progressions', []):
+        add(f"{row['date']} · 次限月亮 {position(row['secondary']['Moon'])}",
+            'y' + str(int(row['date'][:4]) - year), 5)
+    for row in data.get('transits', []):
+        add(f"{row['utc_date']} UTC · {BODIES[row['planet']]}{ASPECT[row['aspect']]}{BODIES[row['target']]}",
+            'y' + str(int(row['utc_date'][:4]) - year), 5)
+    if stage in (6, 7) and 'asc' in c:
+        for index, (theme, name) in enumerate(THEMES.items()):
+            for ref in data.get('themes', {}).get(theme, {}).get('natal_refs', []):
+                if not ref.startswith('house:'):
+                    continue
+                house = int(ref.split(':')[1])
+                lord = RULERS[(asc + house - 1) % 12]
+                add(f"{name} · 第 {house} 宫主{BODIES[lord]}落第 {ps[lord]['whole_sign_house']} 宫",
+                    f'p{index}', 6)
+    if stage == 7:
+        for row in data.get('coverage', []):
+            part = row['chapter']
+            status = '已有 AI 解读' if row['ai_answered'] else ('仅到访' if row['visited'] else '尚未到访')
+            add(f'第 {part} 章 · {status}', chapter=part)
+    return sources
+
+
+def resolve_card(item, sources):
+    """Only known labels can become evidence. Untrusted model anchors never drive the UI."""
+    card = {}
+    for name, maxlen in [('title', 60), ('insight', 180), ('detail', 500), ('question', 150)]:
+        value = item.get(name, '')
+        if not isinstance(value, str) or len(value) > maxlen or (name != 'question' and not value.strip()):
+            raise ValueError()
+        card[name] = value.strip()
+    refs = item.get('evidence')
+    if not isinstance(refs, list) or not 1 <= len(refs) <= 3:
+        raise ValueError()
+    matches = []
+    for ref in refs:
+        if not isinstance(ref, str):
+            raise ValueError()
+        found = sources.get(ref.strip())
+        if not found:
+            found = next((v for v in sources.values() if v['label'] == ref.strip()), None)
+        if not found:
+            raise ValueError()
+        if found not in matches:
+            matches.append(found)
+    card['evidence'] = [v['label'] for v in matches]
+    card['anchors'] = [v['anchor'] for v in matches]
+    card['anchor'] = next((k for k in card['anchors'] if k), '')
+    return card

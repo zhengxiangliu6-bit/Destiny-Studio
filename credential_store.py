@@ -1,25 +1,28 @@
-"""Store DeepSeek credentials in the current OS user's secure credential vault."""
+"""Only the current user's OS vault or this server process may hold a secret."""
 import json
 from threading import RLock
 
 SERVICE = 'Destiny Studio / DeepSeek'
 ACCOUNT = 'local-model'
 DEFAULT_MODEL = 'deepseek-flash'
+TRUSTED_MODULES = {
+    'keyring.backends.Windows', 'keyring.backends.macOS',
+    'keyring.backends.SecretService', 'keyring.backends.kwallet', 'keyring.backends.libsecret',
+}
 
 
 def secure_backend():
     try:
         import keyring
         backend = keyring.get_keyring()
-        if type(backend).__module__.startswith((
-            'keyring.backends.Windows', 'keyring.backends.macOS',
-            'keyring.backends.SecretService', 'keyring.backends.kwallet',
-            'keyring.backends.libsecret',
-        )):
-            return backend
+        if type(backend).__module__ == 'keyring.backends.chainer':
+            # Never use a chained backend's automatic fallback to a plain text provider.
+            providers = backend.backends
+        else:
+            providers = [backend]
+        return next((b for b in providers if type(b).__module__ in TRUSTED_MODULES), None)
     except Exception:
-        pass
-    return None
+        return None
 
 
 class CredentialStore:
@@ -28,6 +31,17 @@ class CredentialStore:
         self.lock = RLock()
         self.session = None
 
+    @staticmethod
+    def _read_vault(backend):
+        raw = backend.get_password(SERVICE, ACCOUNT)
+        if not raw:
+            return None
+        data = json.loads(raw)
+        key, model = data['key'], data['model']
+        if not isinstance(key, str) or not key or model not in (DEFAULT_MODEL, 'deepseek-v4-pro'):
+            raise ValueError()
+        return key, model
+
     def read(self):
         with self.lock:
             if self.session is not None:
@@ -35,13 +49,9 @@ class CredentialStore:
             try:
                 backend = self.backend_factory()
                 if backend is not None:
-                    value = backend.get_password(SERVICE, ACCOUNT)
-                    if value:
-                        data = json.loads(value)
-                        return (data['key'], data['model']), 'secure'
-                    return None, 'secure'
+                    return self._read_vault(backend), 'secure'
             except Exception:
-                pass
+                return None, 'locked'
             return None, 'unavailable'
 
     def status(self):
@@ -52,33 +62,40 @@ class CredentialStore:
     def save(self, key, model):
         with self.lock:
             existing, storage = self.read()
+            if storage == 'locked':
+                raise RuntimeError('无法读取系统凭据，请解锁或检查凭据管理器。')
             if key is None:
                 if not existing:
                     raise ValueError('请先填写 API Key。')
                 key = existing[0]
-            data = (key, model)
             try:
                 backend = self.backend_factory()
-                if backend is not None:
-                    backend.set_password(SERVICE, ACCOUNT, json.dumps({'key': key, 'model': model}))
-                    self.session = None
+                if backend is None:
+                    if storage == 'secure':
+                        raise RuntimeError()
+                    self.session = (key, model)
                     return self.status()
+                backend.set_password(SERVICE, ACCOUNT, json.dumps({'key': key, 'model': model}))
+                if self._read_vault(backend) != (key, model):
+                    raise RuntimeError()
+                self.session = None
+                return {'configured': True, 'storage': 'secure', 'model': model}
             except Exception:
-                if storage == 'secure':
-                    raise RuntimeError('系统凭据保存失败，原密钥未主动清除。请检查系统凭据管理器。') from None
-            self.session = data
-            return self.status()
+                raise RuntimeError('无法确认凭据写入成功，请检查系统凭据管理器。') from None
 
     def clear(self):
         with self.lock:
+            if self.session is not None:
+                self.session = None
+                return self.status()
             try:
                 backend = self.backend_factory()
-                if backend is not None:
-                    if backend.get_password(SERVICE, ACCOUNT):
-                        backend.delete_password(SERVICE, ACCOUNT)
-                elif self.session is None:
+                if backend is None:
                     raise RuntimeError()
+                if backend.get_password(SERVICE, ACCOUNT):
+                    backend.delete_password(SERVICE, ACCOUNT)
+                if backend.get_password(SERVICE, ACCOUNT):
+                    raise RuntimeError()
+                return {'configured': False, 'storage': 'secure', 'model': DEFAULT_MODEL}
             except Exception:
                 raise RuntimeError('无法确认系统凭据已删除，请检查系统凭据管理器。') from None
-            self.session = None
-            return self.status()
