@@ -1,33 +1,66 @@
-# Destiny Studio 2.0 · 命运星图
+# Destiny Studio 2.1 · 命运星图
 
 **本机体验版** · 从出生资料开始，先读全盘，再循着一个问题探索七章，最后整理成自己的《人生之书》。第一次使用可以直接选「体验示例星盘」。示例为虚构资料。
 
 整个导读、本机排盘、十二宫解读、手记和离线成书都可以在未配置 AI 的情况下使用。DeepSeek 只在你选择模型功能并授权后参与写作。当前版本不提供公网服务、账号同步或支付。
 
-## 在本机运行
+## 使用 Windows CMD 启动
 
-建议使用 Python 3.11。若已运行旧版，先从「探索档案」导出 JSON，再停掉原服务。试用版使用单独目录，在 Windows PowerShell 中从项目的上级文件夹执行以下命令。
+先保存探索档案并停止旧服务。需要 Git 和能用 `python --version` 查到的 Python 3.10 或更新版本。Windows 上已有 Python 3.12 的用户可直接试用。无需激活虚拟环境。
 
-```powershell
+已经克隆试用分支的用户，第一次升级在原项目目录运行以下命令。若执行中提示有本地修改或分支分叉，先用 `git status` 检查，保留需要的文件。
+
+```bat
+git switch feature/destiny-v2 && git pull --ff-only origin feature/destiny-v2 && start.cmd
+```
+
+还没有代码的用户，从存放项目的上级目录运行以下命令。
+
+```bat
 git clone --single-branch --branch feature/destiny-v2 https://github.com/zhengxiangliu6-bit/Destiny-Studio.git Destiny-Studio-v2
-Set-Location .\Destiny-Studio-v2
-.\start.ps1
+cd Destiny-Studio-v2
+start.cmd
 ```
 
-已在此试用分支的用户可以在项目目录执行 `git pull --ff-only` 后重启。若脚本执行受限，在试用版项目目录直接运行以下两条命令。
+看到 `Uvicorn running` 后打开 [本地星图](http://127.0.0.1:8765)。使用期间保留 CMD 窗口，按 Ctrl+C 停止服务。请勿直接打开 HTML 文件或将本机服务暴露到公网。
 
-```powershell
-python -m pip install -r requirements.txt
-python -m uvicorn app:app --host 127.0.0.1 --port 8765
+### 后续更新
+
+平时执行 `start.cmd` 即可。启动时检查一次，运行期间每 3 分钟检查一次 GitHub。只更新本仓库的 `origin/feature/destiny-v2`，仅在当前分支相符、工作区干净、能安全快进时更新。未跟踪文件、未提交修改、分支分叉、其他 Git 操作或网络错误都会使本次更新跳过。更新器不会上传文件、切换分支或自动清理改动。
+
+运行中收到新代码时，终端会提示。先保存探索档案，按 Ctrl+C，重新运行 `start.cmd` 后刷新页面。这样可以避免强制刷新丢失未保存内容。正常关闭后停止轮询，下次启动再同步。此功能会从受信任的 GitHub 仓库下载新代码，适合自用的试用版克隆。
+
+| CMD 命令 | 作用 |
+| --- | --- |
+| `start.cmd --update-only` | 只检查并更新一次代码，随后退出。也可用于自己配置的 Windows 计划任务。 |
+| `start.cmd --offline` | 依赖就绪后，跳过 Git 和安装下载。此参数不禁止你主动授权使用 DeepSeek。 |
+| `start.cmd --repair` | 重试安装本机服务依赖与可选星历包。 |
+
+启动器把依赖放到项目独立的 `.venv-studio`。首次安装需要联网。优先选用 Swiss Ephemeris 预编译包，找不到匹配的包时跳过 C++ 编译，改用浏览器内置星历引擎。两种模式均可在本机配置与调用 DeepSeek。出生信息界面会标明当前引擎，也可以访问 [计算引擎状态](http://127.0.0.1:8765/api/runtime)。静态托管版没有本机密钥入口。
+
+### 关闭程序后也要同步时
+
+默认不创建系统任务。若希望关闭星图后仍自动更新，先成功运行一次 `start.cmd`，再从项目目录另开 CMD。以下命令适用于项目绝对路径没有空格的情况，使用当前用户的 Windows 任务计划程序。它会在用户登录期间每 5 分钟检查一次，只同步代码，不启动网站。计算机关机、休眠或未联网时无法实时同步。此任务会执行该仓库后续更新的启动器代码，请仅对自己信任并维护的仓库开启。
+
+```bat
+schtasks /Create /TN "DestinyStudioV2Sync" /SC MINUTE /MO 5 /IT /TR "%CD%\.venv-studio\Scripts\pythonw.exe %CD%\studio.py --update-only"
 ```
 
-在浏览器打开 [本地星图](http://127.0.0.1:8765)。保持服务仅对本机开放。直接双击 HTML 无法加载完整的示例、计算模块和贴图。
+通过 `schtasks /Query /TN "DestinyStudioV2Sync" /V` 查看。任务与服务独立运行，`--offline` 只影响本次启动。要停用此定时任务，运行 `schtasks /Delete /TN "DestinyStudioV2Sync"` 并确认。移动或删除项目目录前也应先停用任务。
+
+## 2.1 的解读方式
+
+示例盘用虚构出生资料，使用与个人盘相同的本地解读规则。读到的内容取决于盘上落点、探索方向和参考时段。排盘引擎先给出星体位置、宫位和相位。模型只能解释这些结果，不能改动星盘。叙述更细并不增加预测的准确性。
+
+- 想先看本地内容，选好方向后点「读懂这张盘」。本命初读把所选主题、日月、上升与相关相位分开讲。点依据可以在盘上找到对应位置。第二至第六章在开头与小结提供「看解读与依据」。
+- 想先看 AI，选择方向前勾选「先用 DeepSeek 读全盘」。确认发送范围后点「生成全盘初读」。本次只传计算结果、示例标记、主题、时间可靠度和指定问题，不附回忆、手记或对话。星位仍可能反推出出生时间。
+- 全盘初读分成 4 至 5 段。系统核对引用编号和主题，拒绝重复正文和引用不足的结果。该检查不能验证每句模型解读。翻页和重读同一份已保存结果不会再次调用。换主题、星盘或时间可靠度后会重新匹配，重新生成需另行授权，可能收费。
 
 ## 第一次走完七章
 
 1. 点「开启我的探索」，填写出生地的钟表时间，选择城市或手动填经纬度和时区。探索起始年需晚于出生年。看不到出生城市时可手动填写。首次体验也可以选示例。
 2. 排盘后任选一个方向。试试「事业方向」，先读一段全盘印象，点「为什么这样读」找到日月和上升，再看第十宫的行星、宫主星和相位。每一条金色入口都能回到对应资料。随时可以从顶部更换方向。
-3. 沿主按钮读下去。每章都有问题、解读、盘上依据和通往下一章的提示。点小菱形可重读某段，导航可直接跳章。每章小结可回应「有共鸣」「不像我」「还不确定」或写手记，也可以留白。
+3. 沿主按钮或右下角的下一段逐步读下去。每章都有问题、解读、盘上依据和通往下一章的提示。点小菱形可重读某段，导航可直接跳章。每章小结可回应「有共鸣」「不像我」「还不确定」或写手记，也可以留白。
 4. 第二章的滑杆用于预览其他生日年，后续解读仍基于参考日。第三章区分外环的可用条件和内环的主动选择。第四章先写回忆再揭示问题，保留反例。第五章可以切换三个月、一年或余下研究期，选择会进入小结。第六章把选择带回具体生活。
 5. 进入第七章，先翻阅本地书稿，也可以授权「AI 综合成书」。用目录回看依据，编辑手记，在尾声写一封给未来自己的信。未到访的章节不会自动写成已读。更改收录范围、回忆或解读后，旧 AI 书页保留在对话档案里，需再次授权才会重新生成。
 
@@ -90,12 +123,15 @@ DeepSeek 专用接口固定为 `https://api.deepseek.com/chat/completions`。前
 
 - 网页不会自动调用模型。出生资料和记录默认仅在当前页面中。关页或刷新前导出档案，下次可从首页恢复。也可以在「探索档案」中主动开启此浏览器自动保存，仅有一个本地存档，未经加密，请避免用于共享设备。关闭自动保存会移除该浏览器中的本次存档。旧版有回顾记录时，沿用原问题和相位。仅恢复你信任的档案。导出文件含个人资料，按私密文件保管。
 - 授权解读会发送提问、所选目标、星盘计算结果和相关导读。即使在书中移除第一章，本命计算数据仍作为其他章节的计算基础。计算数据含精确位置和部分日期，可能推知出生资料。第四章默认包含已揭示问题及自评。回顾原文与此前对话需另选，摘录每条最多 1800 字。注意历史对话可能复述过往经历。
-- 本机 Python 服务使用 pyswisseph。独立静态版托管整个 `web/`，使用 Web Worker 和随项目提供的 [Astronomy Engine 2.1.19](https://github.com/cosinekitty/astronomy)。静态版不接收密钥。本机调试静态版可在 html 元素上设置 `data-engine="browser"`。MIT 授权见 `web/vendor/astronomy.min.js`。分发前请核对各依赖授权。
+- 本机 Python 服务优先使用 pyswisseph。缺少该包时，浏览器承担排盘，本机服务继续提供 DeepSeek 接口。独立静态版托管整个 `web/`，使用 Web Worker 和随项目提供的 [Astronomy Engine 2.1.19](https://github.com/cosinekitty/astronomy)。静态版不接收密钥。本机调试静态版可在 html 元素上设置 `data-engine="browser"`。MIT 授权见 `web/vendor/astronomy.min.js`。分发前请核对各依赖授权。
 - 两套引擎对临界换座、近停滞或跨日的相位可能有细微差别。逐日行运扫描可能漏掉相切。占星只用于象征探索，不能据此预测人生事件或决定借贷、投资和治疗。
 
 ## 测试
 
-```powershell
+完整的 Python 测试需要能安装 pyswisseph 的开发环境。在已激活的独立开发环境中运行以下命令。
+
+```bat
+python -m pip install -r requirements.txt
 python -m unittest discover -s core/tests -v
 python -m unittest discover -s tests -v
 node --test tests/browser-study.cjs tests/geometry.cjs tests/ai-context.cjs tests/guided-reading.cjs tests/journey.cjs
@@ -105,9 +141,9 @@ node --test tests/browser-study.cjs tests/geometry.cjs tests/ai-context.cjs test
 
 ### 可选浏览器检查
 
-保持本机服务运行，在项目目录另开一个 PowerShell 窗口。下面的测试用独立浏览器环境和虚构资料，拦截 DeepSeek 请求，不读取已保存的密钥。
+保持本机服务运行，在项目目录另开一个 CMD 窗口。下面的测试用独立浏览器环境和虚构资料，拦截 DeepSeek 请求，不读取已保存的密钥。
 
-```powershell
+```bat
 python -m pip install playwright
 python -m playwright install chromium
 python tests/acceptance_v2.py

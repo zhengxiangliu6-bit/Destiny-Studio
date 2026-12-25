@@ -14,13 +14,29 @@ import httpx
 
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT / 'core/scripts'))
-from astro import natal, cycles, transits, anniversary
-from advanced import releasing_l2, progressions
-from context_packet import context
+try:
+    from astro import natal, cycles, transits, anniversary
+    from advanced import releasing_l2, progressions
+    from context_packet import context
+    NATIVE_AVAILABLE = True
+except ModuleNotFoundError as exc:
+    if exc.name != 'swisseph':
+        raise
+    NATIVE_AVAILABLE = False
 from deepseek import router as deepseek_router
 
-app = FastAPI(title='Destiny Studio', version='2.0.0', docs_url=None, redoc_url=None)
+app = FastAPI(title='Destiny Studio', version='2.1.0', docs_url=None, redoc_url=None)
 PROMPTS = json.loads((ROOT / 'web/review-prompts.json').read_text(encoding='utf-8'))
+
+
+@app.get('/api/runtime')
+def runtime():
+    return {'version': app.version, 'engine': 'swisseph' if NATIVE_AVAILABLE else 'browser'}
+
+
+def require_native():
+    if not NATIVE_AVAILABLE:
+        raise HTTPException(503, '当前使用浏览器星历。请通过星图页面排盘，AI 解读仍可用。')
 
 
 class Birth(BaseModel):
@@ -49,6 +65,7 @@ def birth_datetime(b):
 
 
 def calculate(b):
+    require_native()
     dt = birth_datetime(b)
     c = natal(dt, b.lat, b.lon)
     cy = cycles(dt, c, getattr(b, 'year', dt.year) + 11 - dt.year)
@@ -125,6 +142,7 @@ class Study(Birth):
 
 @app.post('/api/study')
 def study(b: Study):
+    require_native()
     try:
         dt = birth_datetime(b)
         start = datetime(b.year, 1, 1, tzinfo=timezone.utc)
@@ -146,6 +164,7 @@ class Reading(BaseModel):
 @app.post('/api/reading')
 async def reading(r:Reading):
     if not r.consent:raise HTTPException(400,'请确认远程模型数据传输')
+    require_native()
     # Fixed allowlist; no arbitrary URL or redirect forwarding of credentials.
     endpoints={'glm':'https://open.bigmodel.cn/api/paas/v4/chat/completions','qwen':'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions','deepseek':'https://api.deepseek.com/chat/completions','openai':'https://api.openai.com/v1/chat/completions'}
     if r.endpoint not in endpoints:raise HTTPException(400,'不支持的服务商')

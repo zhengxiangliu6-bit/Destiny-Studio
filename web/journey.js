@@ -82,20 +82,27 @@ const Journey = (() => {
   function natal(s) {
     const c = s.data.natal,
       t = topic(s),
-      { h, k, dest, route, connection } = link(c, t.h);
+      path = Insights.lens(s),
+      { h, k, route } = path,
+      insights = Insights.portrait(s, path);
     const a = houseOf(c, 'Sun'),
       b = houseOf(c, 'Moon'),
       base = SkyGeometry.house(c, h);
     const main = base.planets.find(([id]) => id !== k)?.[0] || k;
+    const clue = main === k ? '' : label(main) + '落在第 ' + h + ' 宫。' + sentence(c, main);
     const placements = base.planets.length
       ? `这里有${base.planets.map(([id]) => label(id)).join('、')}。`
       : `这里是空宫，可以沿着守护它的${label(k)}继续读。`;
     const character = '初到陌生环境，你可能先' + signStyle[Math.floor(c.asc / 30)] + '。';
     const reading = sentence(c, 'Sun') + sentence(c, 'Moon');
+    const opening =
+      h === 1
+        ? character + reading
+        : reading + '从「' + t.name + '」来看，' + path.example.match(/^[^。？！]*[。？！]?/)[0];
     const source = c.planets[main];
     const pair = aspectList(c).find(({ n, m }) => [n, m].includes(k)) || aspectList(c)[0];
     const steps = [
-      card('你的星盘初印象', character + reading, [], {
+      card('你的星盘初印象', opening, [], {
         next: '为什么这样读',
         badges: ['Sun', 'Moon', 'h1'],
       }),
@@ -123,27 +130,16 @@ const Journey = (() => {
         [main],
         { next: '追踪宫主星' },
       ),
-      card(
-        '两处线索的连接',
-        route + connection + (main === k ? houseQuestions[dest - 1] : sentence(c, k)),
-        ['h' + h, k],
-        { next: pair ? '看看星体之间的线' : '本章小结' },
-      ),
+      card('两处线索的连接', route + path.interpretation, ['h' + h, k], {
+        next: pair ? '看看星体之间的线' : '本章小结',
+      }),
     ];
     if (pair) {
       const { n, m, a, orb } = pair;
-      const note =
-        a === 0
-          ? '像是同时响起，常被放在一处理解'
-          : a === 180
-            ? '像站在两端，适合分别听听它们的需要'
-            : a === 90
-              ? '有时会相互牵制，值得观察你怎样协调两者'
-              : '可能彼此支持，可以试着找一次两者配合的经历';
       steps.push(
         card(
           label(n) + aspects[a] + label(m),
-          `两颗星的夹角接近 ${a}°，相差 ${orb.toFixed(1)}°。传统读法中，「${theme(n)}」和「${theme(m)}」${note}。`,
+          Insights.relationship(pair) + ' 两颗星的夹角与 ' + a + '° 相差 ' + orb.toFixed(1) + '°。',
           [n, m],
           { pair: n + '-' + m },
         ),
@@ -151,7 +147,8 @@ const Journey = (() => {
     }
     return {
       steps,
-      finding: `${route}${connection}`,
+      insights,
+      finding: clue + route + path.example,
       bridge: '这张图固定在你出生的那一刻。走到现在，是哪一宫的主题？',
       why: `整宫制从上升星座数起。第 ${h} 宫在${signNames[base.sign]}座，传统守护星是${label(k)}。`,
     };
@@ -161,9 +158,7 @@ const Journey = (() => {
       annual = t.annual,
       a = t.index >= 0 ? 'f' + t.index : null,
       k = annual?.lord;
-    const main = t.major
-      ? `${label(t.major)}主限${t.minor ? '、' + label(t.minor.lord) + '副限' : ''}`
-      : '首轮法达范围之外';
+    const insights = Insights.periods(s, t);
     const brief = annual
       ? `${annual.age} 岁这一年走到第 ${annual.house} 宫，主题是「${area(annual.house)}」。`
       : '当前资料没有覆盖这个生日年。';
@@ -171,8 +166,8 @@ const Journey = (() => {
       ? `这个生日年的主星是${label(k)}，它在本命第 ${houseOf(c, k)} 宫。${sentence(c, k)}`
       : '可以先用时间轮查看有记录的年份。';
     const major = t.major
-      ? `参考日处于${main}。主限看较长一段时间的「${theme(t.major)}」${t.minor ? '，副限再加上「' + theme(t.minor.lord) + '」的视角' : '，这段交点主限没有副限'}。`
-      : '本盘只计算出生起首轮 75 年的法达。你可以回看旧周期，或单独读下一页的生日年。';
+      ? insights.at(-1).insight
+      : '本盘只展示出生起首轮 75 年的法达。可以回看旧周期，或单独读下一页的生日年。';
     return {
       steps: [
         card(
@@ -184,14 +179,15 @@ const Journey = (() => {
         card('一段岁月的主星', major, [a], { next: '回到本命落点' }),
         card(k ? label(k) + '带回的线索' : '生日年的刻度', meaning, [a], { natal: k }),
       ],
-      finding: brief + (annual ? `年主星${label(k)}连接本命第 ${houseOf(c, k)} 宫。` : ''),
+      insights,
+      finding: insights[0].insight,
       bridge: '如果环境能给你的，恰好和你想做的不同呢？下一章把两条轨迹分开看看。',
       why: '法达按昼夜盘分配时间主星。年度小限从出生时的第一宫起算，每逢生日换宫，每十二年走完一圈。',
     };
   }
   function lots(s, t) {
     const c = s.data.natal,
-      same = StudyTools.sharedLotSign(c);
+      insights = Insights.tracks(s, t);
     const cards = zodiacKeys.map((key, i) => {
       const index = t.lotIndices[i],
         row = s.data.cycles.zr_l1[key][index];
@@ -202,21 +198,20 @@ const Journey = (() => {
           ['l' + i + '-0'],
         );
       const h = atSign(c, zodiac.indexOf(row.sign) * 30);
-      const sub = s.data.cycles.zr_l2[key].find(
-        (r) => r.parent === row.sign && StudyTools.at([r], t.time) === 0,
-      );
-      const subnote = sub ? `再细看，这段中的小周期落在${signName(sub.sign)}。` : '';
+      const actual = insights[i + 1];
       return card(
         i ? '内环 · 主动选择' : '外环 · 可用条件',
-        `${lotNames[i]}这段走到${signName(row.sign)}，对应本命第 ${h} 宫。${i ? '如果把主动权放回自己手中，在「' + area(h) + '」上，你愿意先试什么？' : '从「' + area(h) + '」想一想，已经有哪些条件可以借力？'}${subnote}`,
+        actual
+          ? actual.title + '。' + actual.insight
+          : lotNames[i] + '走到' + signName(row.sign) + '，对应本命第 ' + h + ' 宫。',
         ['l' + i + '-' + index],
         { natal: 'h' + h },
       );
     });
-    const finding = same
-      ? '福点和精神点同在' + signName(c.fortune) + '，两张时间表重合。你仍可以分别写下可用条件和主动选择。'
-      : `福点从${signName(c.fortune)}出发，精神点从${signName(c.spirit)}出发。一个看环境，一个看选择。`;
     return {
+      insights,
+      finding: insights[0].insight,
+
       steps: [
         card(
           '环境与选择',
@@ -226,7 +221,6 @@ const Journey = (() => {
         ),
         ...cards,
       ],
-      finding,
       bridge: '想起一次你做过的选择了吗？下一章先由你来讲，再揭开预先写好的问题。',
       why: '黄道释放从日月和上升点推算的两个位置起步，再按星座分配周期。本盘用 360 日年和 30 日月。两条轨迹来自同一张盘。',
     };
@@ -253,10 +247,11 @@ const Journey = (() => {
       recent = entries.at(-1);
     const first = list.findIndex((_, i) => !s.history[i]?.revealed);
     const id = list.length ? 'm' + (first < 0 ? 0 : first) : null;
-    const finding = entries.length
-      ? entries.map((r) => r.year + ' 年 · ' + r.answer).join('，') + '。这些是你对往事的判断。'
-      : '这次还没有记录往事。没有记录的年份，留给以后补写。';
+    const insights = Insights.past(s),
+      finding = insights[0].insight;
     return {
+      insights,
+
       steps: [
         card(
           '还记得那一年吗？',
@@ -301,18 +296,22 @@ const Journey = (() => {
   }
   function transitMeaning(event) {
     if (!event) return '这个窗口没有扫描到所选相位。可以拉长时间范围，生活仍由现实中的选择展开。';
-    const a = theme(event.planet),
-      b = theme(event.target);
-    const relation = event.aspect === 0 ? '相遇' : event.aspect === 90 ? '形成直角' : '彼此相对';
-    const prompt =
-      a === b ? `再看一次「${a}」，最近你的想法有什么改变？` : `当「${a}」遇到「${b}」，你更想照顾哪一边？`;
-    return `${event.utc_date}，${label(event.planet)}与本命${label(event.target)}${relation}。${prompt}`;
+    return (
+      event.utc_date +
+      '，' +
+      label(event.planet) +
+      aspects[event.aspect] +
+      '本命' +
+      label(event.target) +
+      '。' +
+      Insights.crossing(event)
+    );
   }
   function future(s, now) {
     const span = s.journey?.months ?? 3;
-    const period = span === 3 ? '三个月' : span === 12 ? '一年' : '余下研究期';
     const w = windowOf(s, span, now),
-      r = s.data.progressions[0],
+      r = s.data.progressions[Number(w.id.slice(1))] || s.data.progressions[0],
+      insights = Insights.horizon(s, w),
       k = lordOf(s.data.natal, topic(s).h);
     return {
       steps: [
@@ -326,12 +325,11 @@ const Journey = (() => {
         card(
           '每一年，走一天',
           `次限推运用出生后一天象征人生一年。${r.date} 的快照里，次限月亮在${signName(r.secondary.Moon)}。可以留意自己对「${signStyle[Math.floor(r.secondary.Moon / 30)]}」的感受。`,
-          ['y0'],
+          [w.id],
         ),
       ],
-      finding: w.pick
-        ? `从 ${w.from} 起的${period}里，选取 ${w.pick.utc_date} 的${label(w.pick.planet)}${aspects[w.pick.aspect]}本命${label(w.pick.target)}，用来观察「${theme(w.pick.target)}」。`
-        : period + '内没有找到相位交会，保留这份空白。',
+      insights,
+      finding: insights[0].insight,
       bridge: '时间给了你一些问题。下一章把它们带回工作、资源、关系和家庭，挑一件值得尝试的小事。',
       why: `按 UTC 日期扫描，优先看本命第 ${topic(s).h} 宫的宫主星${label(k)}。没有相关交会时展示窗口内最早一条。同组行星可反复经过，逐日扫描可能遗漏相切。`,
     };
@@ -343,20 +341,24 @@ const Journey = (() => {
       order = [0, 1, 2, 3];
     if (i >= 0) order.unshift(...order.splice(i, 1));
     const [first, second] = order;
+    const insights = order.map((i) => Insights.thread(s, i));
     const themeCard = (j) => {
-      const { h, k, dest, route } = link(chart, themeHouses[j][0]);
+      const { h, k, dest } = link(chart, themeHouses[j][0]);
       return card(
         h === dest ? titles[j] + '的起点' : titles[j] + '与' + area(dest),
-        route + sentence(chart, k) + houseQuestions[h - 1],
+        insights[order.indexOf(j)].insight,
         ['p' + j],
         { natal: k },
       );
     };
     const prefix = t.annual ? '生日年把「' + area(t.annual.house) + '」放到眼前。' : '';
     const k = lordOf(chart, f.h);
+    const task = i >= 0 ? insights[0].task : f.task;
     const finding =
-      link(chart, f.h).route + '可以从「' + area(houseOf(chart, k)) + '」想起一件具体的事。' + f.task;
+      i >= 0 ? insights[0].insight + task : link(chart, f.h).route + sentence(chart, k) + task;
     return {
+      insights,
+
       steps: [
         card(
           '把线索放回生活',
@@ -367,11 +369,11 @@ const Journey = (() => {
         ),
         themeCard(first),
         themeCard(second),
-        card('留一个小行动', f.task, [], { next: '收好这条线索' }),
+        card('留一个小行动', task, [], { next: '收好这条线索' }),
       ],
       finding,
       bridge: '你可以把认同的部分留下，也可以不同意。翻开最后一章，看看这些片段怎样写成你的书。',
-      why: '事业从第十宫开始，财富连到第二、八和十一宫，感情从第七宫开始，家庭从第四宫开始。点击盘上任一主题都可以继续看。',
+      why: '事业看第十宫和第六宫，财富看第二、八和十一宫，感情看第七宫和第五宫，家庭看第四宫和第一宫。点击盘上任一主题都可以继续看。',
     };
   }
   function chapters(s, now = new Date()) {
@@ -425,6 +427,9 @@ const Journey = (() => {
         {
           chapter: n + 1,
           status: done ? '已小结' : '探索中',
+          ...(n !== 3
+            ? { local_interpretation: c.insights[0].insight, chart_basis: c.insights[0].evidence }
+            : {}),
           reading:
             n === 3
               ? '先记录经历，再与事先固定的问题对照。'

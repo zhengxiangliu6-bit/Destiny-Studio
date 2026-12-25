@@ -8,3 +8,4 @@ destiny-session*.json
 destiny-book.*
 destiny-life-book.*
 destiny-research.*
+.venv-studio/

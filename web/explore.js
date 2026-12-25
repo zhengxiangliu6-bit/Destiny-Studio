@@ -163,6 +163,17 @@ function chooseTopic(first = false) {
       ? '先看全盘，再顺着一个问题探索。随时可以换方向。'
       : '切换会更新本命、未来和方向三章的导读及评价，手记保留。',
   );
+  let startWithAI;
+  if (isLocal) {
+    const check = node('label', undefined, p, 'check introMode');
+    startWithAI = node('input', undefined, check);
+    startWithAI.type = 'checkbox';
+    startWithAI.id = 'portraitFirst';
+    check.append('先用 DeepSeek 读全盘');
+    node('small', '选好方向后单独授权，随时可改看本地解读。', check);
+  }
+  if (state.demo) hint(p, '虚构示例与个人盘使用同一套解读规则。这里的星位和例子不代表你本人。');
+  else hint(p, '排盘引擎 · ' + state.data.natal.ephemeris + '。模型只解读已算出的落点。');
   const list = node('div', undefined, p, 'topicList');
   for (const [key, v] of Object.entries(Journey.topics)) {
     const b = button(list, '', () => {
@@ -170,6 +181,7 @@ function chooseTopic(first = false) {
       $('panel').close();
       state.journey.steps[0] = 0;
       go(0);
+      if (startWithAI?.checked) guidePanel(null, 'portrait');
     });
     b.dataset.topic = key;
     b.setAttribute('aria-pressed', String(state.focus === key));
@@ -418,12 +430,58 @@ function selectedStory(root) {
       );
       text = Journey.transitMeaning(event);
     }
-    if (stage === 5) text = Journey.link(state.data.natal, themeHouses[+id.slice(1)][0]).connection + b;
+    if (stage === 5) text = Insights.lens(state, themeHouses[+id.slice(1)][0]).example;
     node('p', text, copy, 'reading placementBrief');
   }
   const actions = node('div', undefined, root, 'storyActions');
   storyButton(actions, action, () => openReading(id)).id = 'read';
   button(actions, '回到导读', () => selectStar(null), 'quiet').id = 'back';
+}
+function localReading(chapter, start = 0) {
+  if (busy) return;
+  readingReturn = { stage };
+  const p = panel(shortTitles[stage], (state.demo ? '虚构示例' : '我的星盘') + ' · 本地解读');
+  $('panel').classList.add('guided');
+  renderCards(p, { sections: chapter.insights, cardIndex: start, local: true }, null);
+  desc(fold(p, '这些依据是怎样算的'), chapter.why);
+  const actions = cmd(p);
+  button(actions, '回到导读', () => $('panel').close(), 'subtle');
+  if (isLocal)
+    button(
+      actions,
+      stage === 0 ? 'AI 全盘解读' : '与 AI 深入这一章',
+      () => guidePanel(null, stage === 0 ? 'portrait' : 'chapter'),
+      'subtle',
+    );
+}
+function insightActions(parent, chapter) {
+  const strip = node('div', undefined, parent, 'insightActions');
+  const inspect = button(
+    strip,
+    stage === 0 ? '读懂这张盘' : '看解读与依据',
+    () => localReading(chapter),
+    'readInsights',
+  );
+  inspect.id = 'readInsights';
+  inspect.insertAdjacentHTML('beforeend', icon('next'));
+  const cached = stage === 0 && Insights.cachedPortrait(state);
+  if (isLocal || cached) {
+    const text = stage === 0 ? (cached ? '重读 AI 初读' : 'AI 全盘解读') : 'AI 深读本章';
+    const b = button(
+      strip,
+      text,
+      () => {
+        if (!isLocal && cached) {
+          const p = panel('全盘初读', 'AI · 已保存');
+          $('panel').classList.add('guided');
+          return renderCards(p, cached, null);
+        }
+        guidePanel(null, stage === 0 ? 'portrait' : 'chapter');
+      },
+      'askInsights',
+    );
+    b.id = 'aiInsights';
+  }
 }
 function tellStory(rotate = false) {
   const j = state.journey,
@@ -439,6 +497,10 @@ function tellStory(rotate = false) {
   const head = node('div', undefined, root, 'storyTop');
   node('span', pad(stage + 1) + ' / 07', head);
   node('span', shortTitles[stage], head);
+  const backLabel = selected ? '回到导读' : j.steps[stage] ? '上一段' : '上一章';
+  $('prev').hidden = !stage && !selected && !j.steps[stage];
+  $('prev').setAttribute('aria-label', backLabel);
+  $('prev').title = backLabel;
   if (stage === 6) {
     stageLights(['b0']);
     LifeBook.intro(root);
@@ -449,27 +511,39 @@ function tellStory(rotate = false) {
     const index = (j.steps[stage] = Math.min(j.steps[stage], cards.length));
     const summary = index === cards.length;
     const c = cards[index];
-    $('nextLabel').textContent = summary ? '下一章' : '本章小结';
+    $('nextLabel').textContent = selected
+      ? '回到导读'
+      : summary
+        ? '下一章'
+        : index === cards.length - 1
+          ? '本章小结'
+          : '下一段';
     if (selected) {
       stageLights([selected]);
       selectedStory(root);
     } else {
-      stageLights(c?.ids || [], c?.pair, rotate);
+      const portrait = stage === 0 && index === 0 ? Insights.cachedPortrait(state)?.sections[0] : null;
+      const lit = summary ? chapter.insights[0].anchors : portrait?.anchors || c?.ids || [];
+      stageLights(lit, c?.pair, rotate);
       const progress = node('div', undefined, head, 'storyDots');
       for (let i = 0; i <= cards.length; i++) {
         const dot = button(progress, '', () => turn(i));
         dot.setAttribute('aria-label', cards[i]?.title || '本章小结');
+        dot.title = dot.getAttribute('aria-label');
         dot.setAttribute('aria-current', i === index ? 'step' : 'false');
         dot.classList.toggle('passed', index >= i);
       }
-      node('h2', summary ? '本章小结' : c.title, root);
-      const body = node('p', summary ? chapter.finding : c.text, root, 'reading');
+      node('h2', summary ? '本章小结' : portrait ? 'AI · ' + portrait.title : c.title, root);
+      const body = node('p', summary ? chapter.finding : portrait?.insight || c.text, root, 'reading');
+      if (summary || index === 0) insightActions(root, chapter);
       if (summary) {
         mood(root, stage);
         node('p', Journey.transition(state, stage, chapter), root, 'bridge');
       } else {
         const links = node('div', undefined, root, 'storyLinks');
-        if (c.badges) {
+        if (portrait) {
+          for (const id of new Set(portrait.anchors || [portrait.anchor])) if (id) skyLink(links, id);
+        } else if (c.badges) {
           const chart = state.data.natal;
           for (const key of c.badges) {
             const name =
@@ -537,7 +611,9 @@ function tellStory(rotate = false) {
 }
 function explain(chapter) {
   const p = panel(chapterTitles[stage], shortTitles[stage]);
-  lead(p, chapter.why);
+  lead(p, chapter.finding);
+  desc(p, chapter.why);
+  button(p, '看解读与依据', () => localReading(chapter), 'primary');
   for (const step of chapter.steps) {
     heading(p, step.title);
     desc(p, step.text);

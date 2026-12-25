@@ -51,6 +51,7 @@ const LifeBook = (() => {
       t = Journey.topic(s);
     const visible = (i) => s.visited.includes(i) && !j.excluded.includes(i);
     const ai = currentAI(s);
+    const portrait = visible(0) ? Insights.cachedPortrait(s) : null;
     const pages = [];
     const opinions = j.ratings;
     const from = [0, 1, 2, 3, 4, 5].filter(visible),
@@ -115,46 +116,45 @@ const LifeBook = (() => {
       }
     }
     const memories = Journey.memories(s);
-    const steps = chapters.map((x) => x.steps);
     for (const i of from) {
       let paragraphs = [],
         why = chapters[i].why;
-      switch (i) {
-        case 0: {
-          const { k, dest, route } = Journey.link(c, t.h);
-          paragraphs = [
-            `太阳在${signName(c.planets.Sun.longitude)}，月亮在${signName(c.planets.Moon.longitude)}，上升在${signName(c.asc)}。把想表达的、内心需要的和别人初见你的方式分开看，你会在哪个部分看见熟悉的自己？`,
-            route + PlacementGuide.read(dest, k).detail,
-            steps[0].find((x) => x.pair)?.text,
-          ];
-          why += ` 时间来源为${s.birth.certainty}。出生时间或地点有偏差，宫位可能变化。`;
-          break;
-        }
-        case 1:
-          paragraphs = [
-            `把书页翻到 ${date(time.time)}。` + steps[1][1].text,
-            chapters[1].finding,
-            time.annual ? houseQuestions[time.annual.house - 1] : '',
-          ];
-          if (time.annual)
-            why += ` 生日年从 ${date(time.annual.start)} 到 ${date(time.annual.end)}，按出生地钟表时间。`;
-          break;
-        case 2:
-          paragraphs = [chapters[2].finding, ...steps[2].slice(1).map((x) => x.text)];
-          break;
-        case 3:
-          paragraphs = memories.length
-            ? memories.map((m) => `${m.year} 年 · ${m.answer}\n${m.text || '这一年没有写下文字。'}`)
-            : ['这一页留白。日后可以从一张旧照片、一封信，或一次告别写起。'];
-          break;
-        case 4:
-          paragraphs = [steps[4][1].text, steps[4][2].text];
-          why = chapters[4].finding + why;
-          break;
-        case 5:
-          paragraphs = [steps[5][1].text, steps[5][2].text, t.task];
-          break;
+      // Use the same interpretation and evidence the reader actually saw on the dial.
+      const insights = chapters[i].insights;
+      if (i === 0) {
+        why += ' 时间来源为' + s.birth.certainty + '。时间或坐标有误差时，宫位可能改变。';
+        paragraphs = [
+          insights[0].insight,
+          insights[0].detail,
+          insights[1].detail,
+          insights[2].insight,
+          ...(insights.length > 3 ? [insights.at(-1).insight] : []),
+        ];
+        if (portrait) paragraphs.unshift('AI 全盘初读 · ' + portrait.sections[0].insight);
+      } else if (i === 1 || i === 2 || i === 5) {
+        paragraphs = insights.flatMap((part) => [part.insight, part.detail].filter(Boolean));
+      } else if (i === 3) {
+        paragraphs = memories.length
+          ? [
+              insights[0].insight,
+              ...memories.map(
+                (m) => m.year + ' 年 · ' + m.answer + '\n' + (m.text || '这一年没有写下文字。'),
+              ),
+            ]
+          : ['这一页留白，等你有想记录的经历时再来。'];
+      } else if (i === 4) {
+        paragraphs = [
+          ...insights.flatMap((part) => [part.insight, part.detail]),
+          chapters[4].steps[2].text,
+        ];
       }
+      if (i !== 3)
+        why +=
+          ' ' +
+          insights
+            .map((v) => v.evidence.join(' · '))
+            .filter(Boolean)
+            .join('。');
       const response = opinions[i] ? Journey.opinions[opinions[i]] : '';
       pages.push({
         title: names[i],

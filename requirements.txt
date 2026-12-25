@@ -1,5 +1,2 @@
 -r core/requirements.txt
-fastapi>=0.110,<1
-uvicorn>=0.29,<1
-httpx>=0.27,<1
-keyring>=25,<26
+-r requirements-local.txt

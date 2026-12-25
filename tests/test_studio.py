@@ -1,6 +1,7 @@
 """Run with python -m unittest discover -s tests -v from the repository root."""
 import json
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -20,6 +21,14 @@ class StudioTests(unittest.TestCase):
         res = self.client.post('/api/study', json=self.sample['birth'])
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.json(), self.sample['data'])
+
+    def test_browser_chart_fallback_preserves_local_service(self):
+        with patch('app.NATIVE_AVAILABLE', False):
+            self.assertEqual(self.client.get('/api/runtime').json()['engine'], 'browser')
+            res = self.client.post('/api/study', json=self.sample['birth'])
+            self.assertEqual(res.status_code, 503)
+            self.assertIn('浏览器', res.json()['detail'])
+            self.assertEqual(self.client.get('/insights.js').status_code, 200)
 
     def test_local_assets(self):
         for name in ('/', '/sky.webp', '/planets.webp', '/web-does-not-exist',

@@ -1299,3 +1299,56 @@ body:has(#panel.guided[open]) #journey {
     width: 30px;
   }
 }
+
+/* The interpretation remains one tap away, including after a jump to a summary. */
+.insightActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font: normal 0.88em/1.4 var(--serif);
+  color: var(--gold);
+}
+.insightActions button {
+  min-height: 36px;
+  border-bottom: 1px solid #dcbd765a;
+  gap: 6px;
+}
+.insightActions .ico {
+  width: 0.84em;
+}
+.insightActions .askInsights {
+  color: #d9defb;
+  border-color: #a4c5fe63;
+}
+.insightActions button:hover,
+.insightActions button:focus-visible {
+  color: white;
+  border-color: #ffe7bc;
+}
+#content .introMode {
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 2px;
+  border-block: 1px solid #d0ac6b46;
+}
+#content .introMode small {
+  width: 100%;
+  padding-left: 28px;
+  color: #c9cee1;
+  font: normal 13px/1.6 var(--sans);
+}
+@media (max-aspect-ratio: 11/10) {
+  .insightActions {
+    font-size: 14px;
+  }
+  .insightActions button {
+    min-height: 30px;
+  }
+  #story .storyTop {
+    flex-shrink: 0;
+  }
+}

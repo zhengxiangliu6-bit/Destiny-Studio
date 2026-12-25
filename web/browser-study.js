@@ -1,6 +1,5 @@
 'use strict';
-// Static deployment only. Use an isolated worker so input stays on the device
-// and the multi-year scan never stalls the chart. The Python server is unchanged.
+// Local browser calculation for static sites and installations without the native wheel.
 importScripts('vendor/astronomy.min.js');
 const A = Astronomy,
   day = 86400000,

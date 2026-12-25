@@ -18,6 +18,28 @@ const AIContext = (() => {
       };
     }).filter((x) => x.recent.length);
   }
+  // The bundled JS engine returns raw chart data. Use the same aspects shown on the dial.
+  function browserEvidence(c) {
+    const facts = {};
+    for (let h = 1; h <= 12; h++) {
+      const sign = SkyGeometry.house(c, h).sign,
+        lord = rulers[sign];
+      facts['house:' + h] = {
+        system: 'whole_sign',
+        sign: zodiac[sign],
+        lord,
+        lord_position: c.planets[lord],
+      };
+    }
+    for (const { n, m, a, orb } of aspectList(c))
+      facts['aspect:' + n + ':' + m] = { planets: [n, m], angle: a, orb };
+    const byTheme = {};
+    Object.keys(themes).forEach((key, i) => {
+      const refs = themeHouses[i].flatMap((h) => ['house:' + h, 'planet:' + facts['house:' + h].lord]);
+      byTheme[key] = { natal_refs: [...new Set(refs)] };
+    });
+    return { facts, themes: byTheme };
+  }
   function build(
     state,
     stage,
@@ -29,6 +51,7 @@ const AIContext = (() => {
       c = d.natal,
       year = state.birth.year;
     const { utc, placidus_cusps, ...natal } = c;
+    const evidence = d.evidence || browserEvidence(c);
     const selection = { id: selected || null };
     const payload = {
       chapter: stage + 1,
@@ -39,7 +62,7 @@ const AIContext = (() => {
       selection,
       natal,
       chart_facts: Object.fromEntries(
-        Object.entries(d.evidence?.facts || {}).filter(([key]) => /^(house|aspect|angle):/.test(key)),
+        Object.entries(evidence.facts || {}).filter(([key]) => /^(house|aspect|angle):/.test(key)),
       ),
       visited: state.visited.map((i) => i + 1),
       prior: notes(state, stage, selected, includePrior),
@@ -128,7 +151,7 @@ const AIContext = (() => {
     }
     if (stage >= 5) {
       payload.themes = Object.fromEntries(
-        Object.entries(d.evidence?.themes || {}).map(([name, { year_refs, ...theme }]) => [name, theme]),
+        Object.entries(evidence.themes || {}).map(([name, { year_refs, ...theme }]) => [name, theme]),
       );
       if (stage === 5 && selected) {
         selection.theme = StudyTools.themeNames[+selected.slice(1)];
@@ -160,6 +183,24 @@ const AIContext = (() => {
     }
     return payload;
   }
-  return { build };
+  function portrait(state) {
+    // Dedicated first reading. Do not feed boilerplate, dates, prior text or private memories to the model.
+    const { natal, chart_facts, demo, focus, time_certainty } = build(state, 0, null);
+    const { h, k, dest } = Journey.link(state.data.natal, Journey.topic(state).h);
+    const accuracy = ['档案记录', '家人回忆', '估计', '示例时间'].includes(time_certainty)
+      ? time_certainty
+      : '估计';
+    return {
+      purpose: 'portrait',
+      chapter: 1,
+      natal,
+      chart_facts,
+      demo,
+      focus,
+      time_certainty: accuracy,
+      selection: { id: null, house: h, lord: k, lord_house: dest },
+    };
+  }
+  return { build, portrait };
 })();
 if (typeof module !== 'undefined') module.exports = AIContext;

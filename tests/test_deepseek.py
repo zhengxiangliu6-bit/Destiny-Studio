@@ -66,6 +66,37 @@ class DeepSeekTests(unittest.TestCase):
         self.assertNotIn('reasoning_content', response.text)
         self.assertEqual(response.json()['usage']['total_tokens'], 13)
 
+    def test_chart_portrait_scope_sources_and_data_minimization(self):
+        chart = json.loads((Path(__file__).parents[1] / 'web/sample.json').read_text(encoding='utf-8'))['data']['natal']
+        payload = {
+            'purpose': 'portrait', 'natal': chart, 'focus': '事业',
+            'selection': {'house': 10, 'lord': 'Moon', 'lord_house': 7},
+            'visual_targets': [
+                {'anchor': key, 'label': label} for key, label in
+                [('h10', '第十宫'), ('Moon', '月亮'), ('Sun', '太阳'), ('h1', '第一宫'), ('Jupiter', '木星')]
+            ],
+            'prior': 'private conversation', 'history': 'private dates', 'journey': 'private notes',
+        }
+        def send(refs, stage=1, consent=True, repeat=False):
+            cards = [{**CARD, 'evidence': [ref], 'insight': '同一段' if repeat else '解读' + str(i)}
+                     for i, ref in enumerate(refs)]
+            self.reply['choices'][0]['message']['content'] = json.dumps({'sections': cards})
+            return self.client.post('/api/deepseek/explore', json={
+                **BASE, 'stage': stage, 'consent': consent, 'payload': payload})
+        valid = ['E1', 'E3', 'E2', 'E5']
+        self.assertEqual(send(valid, stage=3).status_code, 400)
+        self.assertEqual(send(valid, consent=False).status_code, 400)
+        self.assertFalse(self.calls)
+        result = send(valid)
+        self.assertEqual(result.status_code, 200, result.text)
+        self.assertEqual(result.json()['sections'][0]['anchor'], 'h10')
+        self.assertNotIn('private', self.calls[-1].content.decode())
+        self.assertNotIn(chart['utc'], self.calls[-1].content.decode())
+        self.assertIn('全盘初读', json.loads(self.calls[-1].content)['messages'][0]['content'])
+        for invalid in (valid[:3], ['E3','E4','E5','E3'], ['E1','E1','E2','E2'], valid[:3]+['E9999']):
+            self.assertEqual(send(invalid).status_code, 502)
+        self.assertEqual(send(valid, repeat=True).status_code, 502)
+
     def test_each_chapter_and_final_report(self):
         chart = json.loads((Path(__file__).parents[1] / 'web/sample.json').read_text(encoding='utf-8'))['data']['natal']
         for stage in range(1, 8):

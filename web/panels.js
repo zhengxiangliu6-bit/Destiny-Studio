@@ -80,6 +80,11 @@ function natalData(p, k, back) {
     const h = SkyGeometry.numberFor(c, k);
     $('panel').classList.add('guided');
     const trail = { sections: houseTrail(c, h), cardIndex: back?.resume || 0 };
+    const point = Insights.lens(state, h);
+    const intro = trail.sections[0];
+    if (intro.residents?.length) intro.detail = point.route;
+    intro.detail += [2, 4, 7, 10].includes(h) ? point.example : point.interpretation;
+    trail.sections.at(-1).detail += ' ' + point.interpretation;
     renderCards(p, trail, 'h' + h, h);
     if (back?.house && back.house !== h)
       button(
@@ -112,7 +117,10 @@ function natalData(p, k, back) {
     node('span', pos(v.longitude) + ' · ' + motion(v), words);
     planetStory(p, c, k, v);
     const related = links.filter((t) => [t.m, t.n].includes(k));
-    if (related.length)
+    if (related.length) {
+      const near = related[0];
+      node('h3', label(near.n) + aspects[near.a] + label(near.m), p);
+      desc(p, Insights.relationship(near));
       table(
         fold(p, '与其他行星的相位 · ' + related.length),
         ['关联星体', '相位', '容许度'],
@@ -122,6 +130,7 @@ function natalData(p, k, back) {
           t.orb.toFixed(2) + '°',
         ]),
       );
+    }
     button(p, '查看第 ' + house + ' 宫', () => openReading('h' + house), 'subtle');
     node('br', undefined, p);
     button(p, '全部星体', () => openReading(null), 'subtle');
@@ -444,25 +453,28 @@ function pathData(p, id) {
     setReadingFocus('p' + i);
     const topic = focusText('p' + i);
     lead(q, topic[2]);
-    const descriptions = [
-      '选一件你愿意重复做、也能让别人看见成果的事。',
-      '回顾一笔让你觉得有价值的开销，它满足了什么需要？',
-      '回想一次被理解的时刻，你们当时怎样表达？',
-      '想想你希望从家里保留什么，又希望重新定义什么。',
-    ];
-    desc(q, descriptions[i]);
+    const thread = Insights.thread(state, i);
+    desc(q, thread.insight);
+    desc(q, thread.detail);
+
     hint(q, '图上的' + label(themeRuler(c, i)) + '是第 ' + themeHouses[i][0] + ' 宫的传统宫主星。');
     heading(q, '宫主星与落点');
+    const houses = [
+      [10, 6],
+      [2, 8, 11],
+      [7, 5],
+      [4, 1],
+    ][i];
     table(
       q,
       ['起点', '宫主星', '落点'],
-      themeHouses[i].map((h) => houseData(c, h)),
+      houses.map((h) => houseData(c, h)),
     );
     if (i === 0) desc(q, '天顶 · ' + pos(c.mc));
     const refs = d.evidence?.themes[Object.keys(themes)[i]]?.natal_refs || [];
     const extras = refs.filter((x) => x.startsWith('planet:')).map((x) => x.slice(7));
     const targets = new Set([
-      ...themeHouses[i].map((h) => rulers[(Math.floor(c.asc / 30) + h - 1) % 12]),
+      ...houses.map((h) => rulers[(Math.floor(c.asc / 30) + h - 1) % 12]),
       ...extras,
       ...[['Mars', 'Saturn'], ['Venus', 'Jupiter'], ['Venus', 'Moon'], ['Moon']][i],
     ]);
@@ -736,7 +748,15 @@ function renderCards(chat, last, id, house = null) {
       el.setAttribute('aria-current', i === n ? 'step' : 'false');
     });
     const line = node('div', undefined, body, 'readingHeader');
-    const heading = house ? (n === 0 ? '宫位含义' : c.factors ? '落宫解读' : '传统宫主星') : '星语';
+    const heading = house
+      ? n === 0
+        ? '宫位含义'
+        : c.factors
+          ? '落宫解读'
+          : '传统宫主星'
+      : last.local
+        ? '本地解读'
+        : 'AI 解读';
     node('small', heading + ' · ' + (n + 1) + ' / ' + cards.length, line, 'readingCount');
     const anchor = findReadingAnchor(c.anchor) || findReadingAnchor(id);
     const target = node('div', undefined, line, 'readingTarget');
@@ -744,6 +764,13 @@ function renderCards(chat, last, id, house = null) {
       target.replaceChildren();
       if (!point) return resetReadingAnchor();
       emphasizeReadingAnchor(point);
+      if (last.local && c.anchors?.length > 1 && point === anchor) {
+        const pair =
+          stage === 0 && c.anchors.length === 2 && c.anchors.every((k) => namesOfPlanets.includes(k))
+            ? c.anchors.join('-')
+            : null;
+        stageLights(c.anchors, pair, true);
+      }
       if (stage === 0 && namesOfPlanets.includes(point)) {
         const orb = node('span', undefined, target, 'guideOrb');
         orb.innerHTML =
@@ -789,7 +816,7 @@ function renderCards(chat, last, id, house = null) {
     else if (c.question) node('blockquote', c.question, body);
     prev.disabled = n === 0;
     const end = n === cards.length - 1;
-    next.disabled = end && !house;
+    next.disabled = end && !house && !last.local;
     next.textContent = house
       ? end
         ? c.destination
@@ -797,12 +824,15 @@ function renderCards(chat, last, id, house = null) {
           : '回看本宫'
         : '读' + cards[n + 1].tab
       : end
-        ? '本次探索完成'
+        ? last.local
+          ? '回到导读'
+          : '本次探索完成'
         : '点亮下一段';
     next.onclick = () => {
       if (!end) reveal(n + 1, true);
       else if (house && c.destination) openReading('h' + c.destination, { house, index: n });
       else if (house) reveal(0, true);
+      else if (last.local) $('panel').close();
     };
     browse.replaceChildren();
     if (house && c.inspect)
@@ -912,7 +942,8 @@ async function post(url, data) {
 }
 async function calculate(b) {
   checkBirth(b);
-  if (isLocal) return post('/api/study', b);
+  await runtimeReady;
+  if (!browserChart) return post('/api/study', b);
   return new Promise((resolve, reject) => {
     const worker = new Worker('browser-study.js');
     const timer = setTimeout(() => {
@@ -971,6 +1002,9 @@ async function runStudy(b, old, remember = false) {
                 role,
                 text,
                 ...(Number.isSafeInteger(v.revision) ? { revision: v.revision } : {}),
+                ...(typeof v.portraitKey === 'string' && v.portraitKey.length < 900
+                  ? { portraitKey: v.portraitKey }
+                  : {}),
                 ...(typeof scope === 'string' && /^[a-zA-Z0-9-]{1,25}$/.test(scope) ? { scope } : {}),
                 ...(truncated ? { truncated: true } : {}),
                 ...(validSections(sections)
@@ -1039,9 +1073,10 @@ function birthPanel() {
   const p = panel('你的出生信息', 'BIRTH CHART');
   hint(
     p,
-    isLocal
-      ? '出生资料交给本机计算，默认不保存。'
-      : '出生资料在浏览器中计算。采用 Astronomy Engine，与本机版在交界附近可能略有差异。',
+    !browserChart
+      ? '出生资料交给本机 Swiss Ephemeris 计算，默认不保存。'
+      : '使用浏览器内置的 Astronomy Engine 排盘。临界换座或跨日时，结果可能与 Swiss Ephemeris 略有差异。' +
+          (isLocal ? '本机 AI 功能仍可使用。' : ''),
   );
   const form = node('form', undefined, p);
   form.id = 'birth';
@@ -1340,21 +1375,36 @@ function usageText(res) {
     .filter(Boolean)
     .join(' · ');
 }
-function guidePanel(id = selected) {
+function guidePanel(id = selected, mode = 'chapter') {
   // Event handlers may call the guide with a MouseEvent.
   if (id !== null && typeof id !== 'string') id = selected;
   if (!isLocal) return legacyGuidePanel();
   if (busy) return;
-  const current = stage;
-  id = StudyTools.focus(state, current, id);
-  const scope = StudyTools.scope(state, current, id);
+  const current = stage,
+    portrait = mode === 'portrait' && current === 0;
+  id = portrait ? null : StudyTools.focus(state, current, id);
+  const scope = portrait ? Insights.portraitScope(state) : StudyTools.scope(state, current, id);
   if (current === 6 && !state.visited.some((i) => i < 6 && !state.journey.excluded.includes(i))) {
     LifeBook.settings();
     $('status').textContent = '请先收录至少一章，再生成 AI 书页。';
     return;
   }
-  const p = panel(current === 6 ? '人生之书 · AI' : '星语向导', 'DEEPSEEK / ' + pad(current + 1));
-  lead(p, current === 6 ? '汇聚你的七章探索' : chapterTitles[current]);
+  const p = panel(
+    portrait ? 'AI 全盘初读' : current === 6 ? '人生之书 · AI' : '星语向导',
+    'DEEPSEEK / ' + pad(current + 1),
+  );
+  lead(
+    p,
+    portrait
+      ? Journey.topic(state).name + ' · 从整体到落点'
+      : current === 6
+        ? '汇聚你的七章探索'
+        : chapterTitles[current],
+  );
+  if (portrait) {
+    hint(p, '星盘已经算好。AI 将结合日月上升、宫主星和相位，分段解释你的主题。模型不会改动星位。');
+    button(p, '直接阅读本地解读', () => localReading(Journey.chapters(state)[0]), 'subtle');
+  }
   if (id && current !== 6) hint(p, '正在探索 · ' + focusText(id).slice(0, 2).join(' · '));
   if (state.demo) hint(p, '当前使用虚构示例星盘。');
   if (current === 6) {
@@ -1497,21 +1547,28 @@ function guidePanel(id = selected) {
       : 'DeepSeek 设置与连接测试';
   }
   const chat = node('div', undefined, p, 'aiConversation');
-  const askFold = fold(p, '提问与本章授权');
-  askFold.open =
-    StudyTools.latest(state.messages[current] || [], scope) < 0 ||
-    (current === 6 && !LifeBook.currentAI(state));
-  if (!askFold.open) askFold.querySelector('summary').textContent = '继续提问';
+  const askFold = fold(p, portrait ? '本次全盘初读授权' : '提问与本章授权');
+  askFold.open = portrait
+    ? !Insights.cachedPortrait(state)
+    : StudyTools.latest(state.messages[current] || [], scope) < 0 ||
+      (current === 6 && !LifeBook.currentAI(state));
+  if (!askFold.open)
+    askFold.querySelector('summary').textContent = portrait ? '重新生成 · 另行授权' : '继续提问';
   const options = node('div', undefined, askFold, 'aiExploreControls');
-  const defaultQuestion =
-    id && current !== 6
+  const defaultQuestion = portrait
+    ? '结合「' +
+      Journey.topic(state).name +
+      '」，先给出全盘印象，再逐步解释这些判断来自哪里，并举出日常场景。'
+    : id && current !== 6
       ? '请以「' + focusText(id)[0] + '」为当前探索重点。' + aiPrompts[current]
       : aiPrompts[current];
   node('p', defaultQuestion, options, 'aiPrompt');
-  focusControl(options, current, id, () => {
-    consent.checked = false;
-  });
+  if (!portrait)
+    focusControl(options, current, id, () => {
+      consent.checked = false;
+    });
   const question = node('textarea', undefined, options);
+  question.hidden = portrait;
   question.maxLength = 4000;
   question.rows = 3;
   question.placeholder = '也可以写下你自己的问题…';
@@ -1521,7 +1578,7 @@ function guidePanel(id = selected) {
     const box = node('input', undefined, l);
     box.type = 'checkbox';
     l.append(document.createTextNode(text));
-    l.hidden = !visible;
+    l.hidden = portrait || !visible;
     box.onchange = () => {
       consent.checked = false;
     };
@@ -1549,15 +1606,17 @@ function guidePanel(id = selected) {
   consent.type = 'checkbox';
   consentLabel.append(
     document.createTextNode(
-      '同意将星盘计算数据、本章资料' +
-        (current === 3 ? '（含已揭示问题与自评）' : '') +
-        '、提问及所勾选的内容发送至 DeepSeek。服务商可能收费并留存内容。',
+      portrait
+        ? '同意仅发送本命盘计算结果、时间可靠度、示例标记、所选主题和以上问题至 DeepSeek。本次不附回忆、手记或对话。星位可能反推出出生时间，服务商可能收费并留存数据。'
+        : '同意将星盘计算数据、本章资料' +
+            (current === 3 ? '（含已揭示问题与自评）' : '') +
+            '、提问及所勾选的内容发送至 DeepSeek。服务商可能收费并留存内容。',
     ),
   );
   const controls = cmd(options);
   const ask = button(
     controls,
-    current === 6 ? '生成人生之书' : '开始 AI 解读',
+    portrait ? '生成全盘初读' : current === 6 ? '生成人生之书' : '开始 AI 解读',
     async () => {
       if (busy || !configured()) return;
       if (!consent.checked) {
@@ -1565,17 +1624,19 @@ function guidePanel(id = selected) {
         consent.focus();
         return;
       }
-      const q = question.value.trim() || defaultQuestion;
+      const q = portrait ? defaultQuestion : question.value.trim() || defaultQuestion;
       consent.checked = false;
       lock(true);
       ask.textContent = '星语向导正在解读…';
       $('status').textContent = '正在读取当前章节资料，请稍候。';
       try {
-        const payload = AIContext.build(state, current, id, {
-          includeNotes: notes.checked,
-          includeMemories: memories.checked,
-          includePrior: prior.checked,
-        });
+        const payload = portrait
+          ? AIContext.portrait(state)
+          : AIContext.build(state, current, id, {
+              includeNotes: notes.checked,
+              includeMemories: memories.checked,
+              includePrior: prior.checked,
+            });
         payload.visual_targets = [
           ...new Set([...$('stage').querySelectorAll('[data-id]')].map((el) => el.dataset.id)),
         ]
@@ -1594,6 +1655,7 @@ function guidePanel(id = selected) {
             text: result.text,
             sections: result.sections,
             revision: state.journey.revision,
+            ...(portrait ? { portraitKey: Insights.portraitKey(state) } : {}),
             scope,
             truncated: result.truncated,
           },
@@ -1604,9 +1666,9 @@ function guidePanel(id = selected) {
           persist();
         }
         question.value = '';
-        if (current !== 6) prior.parentElement.hidden = false;
+        if (current !== 6 && !portrait) prior.parentElement.hidden = false;
         askFold.open = false;
-        askFold.querySelector('summary').textContent = '继续提问';
+        askFold.querySelector('summary').textContent = portrait ? '重新生成 · 另行授权' : '继续提问';
         settings.open = false;
         redraw();
         chat.scrollIntoView({
@@ -1618,19 +1680,20 @@ function guidePanel(id = selected) {
         $('status').textContent = e.message;
       } finally {
         lock(false);
-        ask.textContent = current === 6 ? '继续完善报告' : '继续 AI 解读';
+        ask.textContent = portrait ? '生成全盘初读' : current === 6 ? '继续完善报告' : '继续 AI 解读';
       }
     },
     'primary',
   );
-  button(cmd(p), current === 6 ? '阅读并导出人生之书' : '继续下一章', () => {
+  button(cmd(p), portrait ? '回到第一章' : current === 6 ? '阅读并导出人生之书' : '继续下一章', () => {
     if (busy) return;
+    if (portrait) return $('panel').close();
     if (current === 6) return LifeBook.open(LifeBook.currentAI(state) ? 'b7' : 'b0');
     $('panel').close();
     go(current + 1);
   });
   button(p, '其他模型与使用说明', legacyGuidePanel, 'subtle');
-  button(p, '返回本章资料', () => openReading(id), 'subtle');
+  if (!portrait) button(p, '返回本章资料', () => openReading(id), 'subtle');
   function configured() {
     if (deepseekSettings.configured && !key.value.trim() && model.value === deepseekSettings.model)
       return true;
@@ -1656,11 +1719,14 @@ function guidePanel(id = selected) {
   function redraw() {
     chat.replaceChildren();
     const messages = state.messages[current] || [];
-    const indexInLog = StudyTools.latest(messages, scope);
+    const indexInLog = portrait
+      ? messages.indexOf(Insights.cachedPortrait(state))
+      : StudyTools.latest(messages, scope);
     const last = messages[indexInLog];
     if (current === 6 && last && last.revision !== state.journey.revision)
       hint(chat, '以下为此前的 AI 版本，不会收入当前书稿。');
     if (last && validSections(last.sections)) {
+      if (portrait) hint(chat, '已保留本次全盘初读。翻页和重读无需再次调用模型。');
       if (current === 6 && last.revision === state.journey.revision)
         button(cmd(chat), '进入 AI 书页', () => LifeBook.open('b7'), 'primary');
       renderCards(chat, last, id);
@@ -1672,7 +1738,7 @@ function guidePanel(id = selected) {
     if (last && messages[indexInLog - 1]?.role === 'user') {
       node('p', messages[indexInLog - 1].text, fold(chat, '查看这次提问'), 'bookText');
     }
-    if (others.length) {
+    if (others.length && !portrait) {
       const history = fold(chat, '本章其他探索记录');
       for (const m of others) {
         heading(history, m.role === 'user' ? '我的提问' : '星语向导');
@@ -1681,7 +1747,7 @@ function guidePanel(id = selected) {
     }
   }
   showConfig(deepseekSettings);
-  settings.open = !deepseekSettings.configured;
+  settings.open = !deepseekSettings.configured && !(portrait && Insights.cachedPortrait(state));
   redraw();
   fetch('/api/deepseek/config', { cache: 'no-store' })
     .then(async (r) => {
@@ -1691,7 +1757,7 @@ function guidePanel(id = selected) {
     .then((v) => {
       if (!settings.isConnected || busy || key.value || model.value !== deepseekSettings.model) return;
       showConfig(v);
-      settings.open = !v.configured;
+      settings.open = !v.configured && !(portrait && Insights.cachedPortrait(state));
       testStatus.textContent = deepseekSettings.tested || '';
     })
     .catch((e) => {

@@ -18,6 +18,7 @@ for (const name of [
   'placement-guide',
   'visual',
   'field-guide',
+  'insights',
   'journey',
   'life-book',
   'ai-context',
@@ -199,4 +200,93 @@ test('old archives start safely, new archives validate steps, length, periods an
   assert.equal(j.signoff, 'letter');
   assert.equal(j.revision, 3);
   assert.equal(J.restore({ months: 100 }).months, 3);
+});
+
+const I = vm.runInContext('Insights', context);
+test('local reading connects actual placements with everyday examples on every path', () => {
+  const s = fresh(),
+    chapters = J.chapters(s, now);
+  assert.match(chapters[0].finding, /第 10 宫.*月亮.*第 7 宫.*客户/);
+  assert.match(chapters[0].insights[0].detail, /木星在第 10 宫/);
+  assert.equal(chapters[0].insights[0].anchors[0], 'h10');
+  assert.ok(chapters[0].insights[0].anchors.includes('Jupiter'));
+  assert.ok(chapters[0].insights[0].anchors.includes('Moon'));
+  const stories = new Set();
+  for (const focus of Object.keys(J.topics)) {
+    s.focus = focus;
+    const all = J.chapters(s, now);
+    stories.add(all[0].finding);
+    for (const { insights } of all) {
+      assert.ok(insights.length);
+      for (const card of insights) {
+        assert.ok(card.insight && card.detail && card.title);
+        assert.equal(card.anchors.length, card.evidence.length);
+        assert.doesNotMatch(JSON.stringify(card), /undefined|NaN/);
+      }
+    }
+  }
+  assert.equal(stories.size, 7);
+});
+test('the same local logic is applied to new and example charts, including an empty house', () => {
+  const s = fresh(),
+    c = s.data.natal,
+    before = J.chapters(s, now)[0];
+  s.demo = false;
+  assert.equal(J.chapters(s, now)[0].finding, before.finding);
+  const h = Array.from({ length: 12 }, (_, n) => n + 1).find(
+    (h) => !SkyGeometry.house(c, h).planets.length,
+  );
+  assert.match(I.portrait(s, I.lens(s, h))[0].detail, /空宫.*守护/);
+  c.planets.Moon.whole_sign_house = 6;
+  assert.notEqual(J.chapters(s, now)[0].finding, before.finding);
+});
+test('only revealed questions enter local review cards', () => {
+  const s = fresh();
+  s.history[0] = { experience: 'private text', result: 'mismatch', revealed: false };
+  const before = J.chapters(s, now)[3].insights;
+  assert.equal(before.length, 1);
+  s.history[0].revealed = true;
+  const after = J.chapters(s, now)[3].insights;
+  assert.equal(after.length, 2);
+  assert.match(after[0].insight, /不符合 1/);
+  assert.ok(!JSON.stringify(before).includes(after[1].insight));
+  assert.doesNotMatch(JSON.stringify(after), /private text/);
+});
+test('full-chart request includes derived facts but no raw birth data or previous writing', () => {
+  const s = fresh();
+  s.journey.notes[0] = 'private-note';
+  s.messages[0] = [{ role: 'assistant', text: 'private-message' }];
+  s.history[0] = { experience: 'private-history', revealed: true, result: 'mismatch' };
+  for (const engine of ['native', 'browser']) {
+    if (engine === 'browser') delete s.data.evidence;
+    const payload = A.portrait(s);
+    assert.equal(payload.selection.lord, 'Moon');
+    assert.equal(payload.selection.house, 10);
+    assert.equal(payload.chart_facts['house:10'].lord, 'Moon');
+    assert.ok(Object.keys(payload.chart_facts).some((k) => k.startsWith('aspect:')));
+    assert.doesNotMatch(
+      JSON.stringify(payload),
+      /private-|2001-09|Asia\/Shanghai|prior|journey|retrospective|placidus_cusps|"utc"/,
+    );
+    assert.ok(A.build(s, 5, 'p0').themes);
+  }
+});
+test('cached portrait is local to its theme, chart and time quality', () => {
+  const s = fresh(),
+    message = {
+      role: 'assistant',
+      scope: I.portraitScope(s),
+      portraitKey: I.portraitKey(s),
+      sections: [{ insight: '阅读记录' }],
+    };
+  s.messages[0] = [message];
+  assert.equal(I.cachedPortrait(s), message);
+  s.focus = '家庭';
+  assert.equal(I.cachedPortrait(s), undefined);
+  s.focus = '事业';
+  s.birth.certainty = '估计';
+  assert.equal(I.cachedPortrait(s), undefined);
+  s.birth.certainty = sample.birth.certainty;
+  s.data.natal.asc += 1;
+  assert.equal(I.cachedPortrait(s), undefined);
 });

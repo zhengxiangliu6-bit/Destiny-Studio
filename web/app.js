@@ -7,6 +7,15 @@ let state = null,
 const isLocal =
   document.documentElement.dataset.engine !== 'browser' &&
   ['127.0.0.1', 'localhost'].includes(location.hostname);
+// The Python service can supply AI even on Windows without a native ephemeris wheel.
+let browserChart = !isLocal;
+const runtimeReady = isLocal
+  ? fetch('/api/runtime', { cache: 'no-store' })
+      .then(async (r) => {
+        if (r.ok) browserChart = (await r.json()).engine === 'browser';
+      })
+      .catch(() => {})
+  : Promise.resolve();
 const audioScene = (() => {
   let ctx,
     bus,
@@ -137,7 +146,7 @@ function go(n) {
     else el.removeAttribute('aria-current');
   }
   $('prev').hidden = n === 0;
-  $('nextLabel').textContent = n === 6 ? '阅读全书' : '本章小结';
+  $('nextLabel').textContent = n === 6 ? '阅读全书' : '下一段';
   $('gesture').textContent = [
     '左右旋转 · 上下倾斜 · 点选宫位',
     '点选主星 · 查看周期',
@@ -189,13 +198,8 @@ shortTitles.forEach((t, i) => {
   b.onclick = () => go(i);
   $('nav').append(b);
 });
-$('prev').onclick = () => go(stage - 1);
-$('next').onclick = () => {
-  if (stage === 6) return LifeBook.open();
-  const end = Journey.chapters(state)[stage].steps.length;
-  if (state.journey.steps[stage] === end) go(stage + 1);
-  else turn(end);
-};
+$('prev').onclick = () => previousStory();
+$('next').onclick = () => advanceStory();
 $('home').onclick = () => {
   if (!state || atHome()) return;
   $('app').classList.add('cover-mode');
@@ -273,9 +277,8 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft') previousStory();
 });
 openingSky();
-fetch('sample.json')
-  .then((r) => r.json())
-  .then((s) => {
+Promise.all([fetch('sample.json').then((r) => r.json()), runtimeReady])
+  .then(([s]) => {
     sample = s;
     state = fresh(s.birth, s.data, true);
     $('create').disabled = $('sampleStart').disabled = false;
