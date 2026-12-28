@@ -18,6 +18,7 @@ for (const name of [
   'placement-guide',
   'visual',
   'field-guide',
+  'chart-report',
   'insights',
   'journey',
   'life-book',
@@ -289,4 +290,156 @@ test('cached portrait is local to its theme, chart and time quality', () => {
   s.birth.certainty = sample.birth.certainty;
   s.data.natal.asc += 1;
   assert.equal(I.cachedPortrait(s), undefined);
+});
+
+const R = vm.runInContext('ChartReport', context);
+test('all ten planets count exactly once, retaining ties and zero elements', () => {
+  const s = fresh(),
+    c = s.data.natal;
+  const arrange = (arr) =>
+    Object.keys(c.planets).forEach((k, i) => {
+      c.planets[k].longitude = arr[i] * 30 + 3;
+    });
+  arrange([0, 1, 2, 3, 4, 5, 6, 8, 9, 10]);
+  let f = R.facts(c);
+  assert.equal(f.elements.high.map((e) => e.name).join('/'), '火/土/风');
+  assert.match(R.distribution(f).title, /并列/);
+  for (const group of [f.elements, f.modes, f.polarity]) {
+    const keys = group.rows.flatMap((row) => row.keys);
+    assert.equal(keys.length, 10);
+    assert.equal(new Set(keys).size, 10);
+    assert.equal(keys.includes('ASC'), false);
+  }
+  arrange([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  f = R.facts(c);
+  assert.equal(f.elements.low.length, 3);
+  assert.match(R.distribution(f).detail, /0 颗/);
+  assert.equal(f.same.length, 45);
+});
+test('only exact networks fitting the orb limits are presented, including the T-square apex', () => {
+  const c = fresh().data.natal,
+    [a, b, d] = Object.keys(c.planets);
+  const has = (title) =>
+    R.facts(c).patterns.find((x) => x.title === title && x.keys.join() === [a, b, d].join());
+  c.planets[a].longitude = 359;
+  c.planets[b].longitude = 179;
+  c.planets[d].longitude = 89;
+  assert.match(has('T 三角').explain, /水星/);
+  c.planets[d].longitude = 96;
+  assert.equal(has('T 三角'), undefined);
+  c.planets[b].longitude = 119;
+  c.planets[d].longitude = 239;
+  assert.ok(has('大三角'));
+  c.planets[b].longitude = 118;
+  c.planets[d].longitude = 241;
+  assert.equal(
+    R.facts(c).patterns.some((x) => new Set(x.keys).size !== x.keys.length),
+    false,
+  );
+});
+test('closest aspect and theme aspect are distinct concepts; local sections carry alternative readings', () => {
+  const s = fresh(),
+    f = R.facts(s.data.natal);
+  const a = J.chapters(s, now)[0].insights;
+  assert.ok(a.length >= 9);
+  assert.equal(a.find((v) => v.key === 'nearest').pair, [f.pairs[0].n, f.pairs[0].m].join('-'));
+  assert.equal(new Set(a.map((v) => v.key)).size, a.length);
+  const pairs = a.filter((v) => v.pair);
+  assert.equal(new Set(pairs.map((v) => v.pair)).size, pairs.length);
+  assert.ok(a.every((v) => v.counter && v.task && v.detail && v.evidence.length > 0));
+  assert.match(R.caution(s), /换座/);
+  s.data.natal.asc = 195;
+  assert.equal(R.caution(s), '');
+  s.birth.certainty = '家人回忆';
+  assert.match(R.caution(s), /估计/);
+});
+test('work connects the career and resource rulers without recycling a relationship reading', () => {
+  const s = fresh();
+  const read = () => J.chapters(s, now)[0].insights.find((x) => x.key === 'work');
+  const original = read();
+  assert.match(original.insight, /客户/);
+  assert.match(original.insight, /沟通和修改/);
+  assert.doesNotMatch(original.insight, /亲密关系/);
+  assert.ok(original.evidence.some((x) => x.startsWith('天顶')));
+  const career = J.link(s.data.natal, 10),
+    resources = J.link(s.data.natal, 2);
+  const p = s.data.natal.planets[resources.k];
+  p.whole_sign_house = career.dest;
+  p.longitude = SkyGeometry.house(s.data.natal, career.dest).sign * 30 + 15;
+  const shared = read();
+  assert.match(shared.insight, /客户/);
+  assert.doesNotMatch(shared.insight, /沟通和修改/);
+  assert.match(shared.detail, /同一宫/);
+});
+test('a disputed passage never becomes the opening claim in the book', () => {
+  const s = fresh(),
+    chapter = J.chapters(s, now)[0];
+  s.visited = [0, 6];
+  s.journey.reactions[R.responseKey(s, chapter.insights[0])] = 'no';
+  const cover = () => B.contents(s, now)[0].paragraphs.join('\n');
+  assert.ok(!cover().includes(chapter.steps[0].text));
+  assert.match(cover(), /不像我/);
+  s.visited.push(1);
+  s.journey.reactions.core = 'yes';
+  assert.ok(cover().includes(chapter.insights.find((v) => v.key === 'core').insight));
+  s.journey.excluded = [0];
+  assert.doesNotMatch(cover(), /不像我/);
+});
+test('per-section reactions are scoped, reversible, and excluded by default from AI', () => {
+  const s = fresh(),
+    topic = J.chapters(s, now)[0].insights[0];
+  const key = R.responseKey(s, topic);
+  s.journey.reactions[key] = 'no';
+  s.journey.reactions.core = 'yes';
+  const book = B.contents(s, now);
+  assert.match(JSON.stringify(book), /不像我/);
+  const marked = A.build(s, 6, null, { includeNotes: true }).journey[0].reactions;
+  assert.equal(marked.length, 2);
+  assert.equal(marked[0].response, '不像我');
+  assert.equal(A.build(s, 6, null).journey[0].reactions, undefined);
+  assert.doesNotMatch(JSON.stringify(A.portrait(s)), /reactions|不像我/);
+  const restore = J.restore({ reactions: { ...s.journey.reactions, work: 'invalid', bad: 'yes' } });
+  assert.deepEqual({ ...restore.reactions }, { ...s.journey.reactions });
+  s.focus = '财富';
+  assert.equal(R.responses(s, J.chapters(s, now)[0].insights).length, 1);
+  s.journey.excluded = [0];
+  assert.doesNotMatch(JSON.stringify(A.build(s, 6, null, { includeNotes: true })), /reactions|不像我/);
+  assert.doesNotMatch(JSON.stringify(B.contents(s, now)), /不像我/);
+});
+test('birthday windows are local and half-open, merge repeated passes and mark truncated coverage', () => {
+  const s = fresh(),
+    r = s.data.cycles.profections[25];
+  const hit = (at, target = r.lord) => ({
+    utc_time: at,
+    utc_date: at.slice(0, 10),
+    planet: 'Saturn',
+    target,
+    aspect: 90,
+  });
+  s.data.transits = [
+    hit('2026-09-06T01:12:59Z', 'Mars'),
+    hit('2026-09-06T01:13:00Z', 'Sun'),
+    hit('2026-12-31T18:00:00Z'),
+    hit('2027-09-06T01:12:59Z'),
+    hit('2027-09-06T01:13:00Z', 'Moon'),
+  ];
+  const w = StudyTools.birthdayWindow(s, 25);
+  assert.equal(w.coverage, 'full');
+  assert.equal(w.groups.length, 2);
+  assert.equal(w.groups[0].target, r.lord);
+  assert.deepEqual(w.groups[0].dates, ['2027-01-01', '2027-09-06']);
+  assert.equal(StudyTools.birthdayWindow(s, 24).coverage, 'partial');
+  assert.equal(StudyTools.birthdayWindow(s, 12).coverage, 'none');
+  assert.equal(StudyTools.birthdayWindow(s, 75), null);
+  assert.match(I.yearNote(w), /重复经过/);
+  assert.equal(s.data.transits[2].utc_date, '2026-12-31');
+});
+test('book omits birthday transit context when either related chapter is excluded', () => {
+  const s = fresh();
+  assert.ok(A.build(s, 1, null).birthday_window);
+  assert.ok(A.build(s, 6, null).birthday_window);
+  for (const key of [1, 4]) {
+    s.journey.excluded = [key];
+    assert.equal(A.build(s, 6, null).birthday_window, undefined);
+  }
 });

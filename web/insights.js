@@ -90,7 +90,6 @@ const Insights = (() => {
     'South Node': '重新使用熟悉的经验',
   };
   const action = (key) => verbs[key] || '观察当下的选择';
-  const pairLabel = (pair) => label(pair.n) + aspects[pair.a] + label(pair.m);
   function relationship(pair) {
     const x = action(pair.n),
       y = action(pair.m);
@@ -141,53 +140,33 @@ const Insights = (() => {
     const loc = first
       ? label(first) + '在第 ' + p.h + ' 宫。' + PlacementGuide.read(p.h, first).summary
       : '第 ' + p.h + ' 宫没有十颗主要星体落入。空宫也有守护星，仍然可以读出它与其他生活领域的联系。';
-    const sun = c.planets.Sun.whole_sign_house,
-      moon = c.planets.Moon.whole_sign_house;
-    const single = sun === moon;
-    const inner = single
-      ? '日月都在第 ' + sun + ' 宫，主动追求和获得安全感可能来自相近的场景。'
-      : '太阳和月亮落在不同的宫位。让你愿意投入的事，和让你感到安心的事，可以有不同的来源。';
-    const axis = aspectList(c).find((pair) => [pair.n, pair.m].includes(p.k)) || aspectList(c)[0];
     const facts = [houseRef(p.h), planetRef(c, p.k)];
     if (first && first !== p.k) facts.push(planetRef(c, first));
-    const cards = [
-      row(focus.name + ' · 从哪里看起', p.example, loc + p.route + p.interpretation, facts),
-      row(
-        '想做的事与需要的支持',
-        inner,
-        PlacementGuide.read(sun, 'Sun').detail + PlacementGuide.read(moon, 'Moon').detail,
-        [planetRef(c, 'Sun'), planetRef(c, 'Moon')],
-      ),
-      row(
-        '初见的样子与熟悉后的自己',
-        '上升' +
-          signName(c.asc) +
-          '，面对陌生环境时，可以留意自己是否习惯' +
-          signStyle[Math.floor(c.asc / 30)] +
-          '。',
-        '第一宫的守护星是' +
-          label(Journey.link(c, 1).k) +
-          '。' +
-          PlacementGuide.read(Journey.link(c, 1).dest, Journey.link(c, 1).k).detail,
-        [houseRef(1), planetRef(c, Journey.link(c, 1).k)],
-      ),
-    ];
-    if (axis) {
-      const places = [...new Set([axis.n, axis.m].map((k) => c.planets[k].whole_sign_house))];
-      const observe =
-        places.length === 1
-          ? '两颗星都在第 ' + places[0] + ' 宫，可以回想' + scenes[places[0] - 1] + '。'
-          : '可分别观察' + places.map((h) => scenes[h - 1]).join('，以及') + '。';
-      cards.push(
-        row(
-          pairLabel(axis),
-          relationship(axis),
-          '实际夹角与 ' + axis.a + '° 相差 ' + axis.orb.toFixed(2) + '°。' + observe,
-          [planetRef(c, axis.n), planetRef(c, axis.m)],
-        ),
-      );
-    }
-    return cards;
+    const topic = row(focus.name + ' · 从哪里看起', p.example, loc + p.route + p.interpretation, facts);
+    return ChartReport.chapters(s, p, topic);
+  }
+  function yearNote(window) {
+    if (!window || window.coverage === 'none') return '这个生日年在行运扫描范围之外，仍可单独阅读年主星。';
+    const limit = window.coverage === 'partial' ? '扫描仅覆盖这个生日年的部分日期。' : '';
+    const first = window.groups[0];
+    if (!first) return limit + '已扫描时段内未检出所选相位。';
+    return (
+      limit +
+      '共 ' +
+      window.groups.length +
+      ' 组。' +
+      (first.target === window.lord
+        ? '先看涉及年主星的一组。'
+        : '先看涉及日月或轴点的相位，再按日期排列。') +
+      label(first.planet) +
+      aspects[first.aspect] +
+      '本命' +
+      label(first.target) +
+      '，出生地日期 ' +
+      first.dates.join('、') +
+      '。' +
+      (first.dates.length > 1 ? '同组重复经过只计一次。' : '')
+    );
   }
   function periods(s, t) {
     const c = s.data.natal,
@@ -257,6 +236,18 @@ const Insights = (() => {
       result.push(
         row('接回「' + topic.name + '」', compare, test, [[anchor, '年主星 · ' + label(r.lord)]]),
       );
+      const window = StudyTools.birthdayWindow(s, r.age);
+      if (window?.groups.length) {
+        const event = window.groups[0];
+        result.push(
+          row(
+            '同一个生日年，慢行星在触及什么',
+            yearNote(window),
+            crossing(event) + ' 相位是角度关系，无法据此确定事件或评价这一年的好坏。',
+            [[anchor, '第 ' + r.house + ' 宫年 · ' + label(r.lord)]],
+          ),
+        );
+      }
     }
     if (major) {
       const until = minor?.end || major.end;
@@ -572,6 +563,7 @@ const Insights = (() => {
   return {
     portrait,
     periods,
+    yearNote,
     tracks,
     past,
     horizon,

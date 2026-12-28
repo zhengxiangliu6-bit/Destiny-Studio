@@ -66,3 +66,32 @@ test('reject invalid wall time and request a choice on a repeated hour', async (
   assert.match((await calculate({ tz, birth: '2021-03-14T02:30' })).error, /不存在/);
   assert.match((await calculate({ tz, birth: '2021-11-07T01:30' })).error, /重复/);
 });
+
+test('civil-day preview samples a short and a long day without leaking assumed angles or houses', async () => {
+  const tz = 'America/New_York';
+  for (const [birth, hours] of [
+    ['2021-03-14', 23],
+    ['2021-11-07', 25],
+  ]) {
+    const { study, error } = await calculate({ mode: 'day', birth, tz });
+    assert.ok(!error, error);
+    assert.equal(study.minutes, hours * 60);
+    assert.equal(Object.keys(study.signs).length, 10);
+    assert.doesNotMatch(JSON.stringify(study), /asc|mc|house|profection|UTC|utc|longitude/);
+  }
+  const skipped = await calculate({ mode: 'day', birth: '2011-12-30', tz: 'Pacific/Apia' });
+  assert.match(skipped.error, /不存在/);
+});
+test('date-only reading retains sign changes, including both possible solar signs', async () => {
+  const res = await calculate({ mode: 'day', birth: '2000-03-20', tz: 'UTC' });
+  assert.deepEqual(res.study.signs.Sun, ['Pisces', 'Aries']);
+});
+test('birth review and browser calculation agree on DST and the actual UTC birth', async () => {
+  const res = await calculate({ mode: 'verify' });
+  assert.equal(Date.parse(res.study.utc), Date.parse(sample.data.natal.utc));
+  const ambiguous = { mode: 'verify', birth: '2021-11-07T01:30', tz: 'America/New_York' };
+  assert.match((await calculate(ambiguous)).error, /重复/);
+  const f = await calculate({ ...ambiguous, fold: 0 }),
+    g = await calculate({ ...ambiguous, fold: 1 });
+  assert.equal(Date.parse(g.study.utc) - Date.parse(f.study.utc), 3600000);
+});

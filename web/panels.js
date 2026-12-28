@@ -730,7 +730,10 @@ function exportBook(html) {
 function renderCards(chat, last, id, house = null) {
   const cards = last.sections;
   const reader = node('section', undefined, chat, 'guidedReader');
-  const stars = node('nav', undefined, reader, 'readingStars');
+  const directory =
+    last.local && cards.length > 5 ? fold(reader, '阅读目录 · ' + cards.length + ' 段') : null;
+  const stars = node('nav', undefined, directory || reader, 'readingStars');
+  if (directory) stars.classList.add('houseSteps');
   if (house) stars.classList.add('houseSteps');
   stars.setAttribute('aria-label', house ? '宫位导读' : '解读段落');
   const body = node('div', undefined, reader, 'guidedCard');
@@ -740,6 +743,7 @@ function renderCards(chat, last, id, house = null) {
   let index = Math.min(last.cardIndex || 0, cards.length - 1);
   function reveal(n, scroll = false) {
     index = n;
+    if (directory) directory.open = false;
     last.cardIndex = n;
     const c = cards[n];
     body.replaceChildren();
@@ -765,10 +769,7 @@ function renderCards(chat, last, id, house = null) {
       if (!point) return resetReadingAnchor();
       emphasizeReadingAnchor(point);
       if (last.local && c.anchors?.length > 1 && point === anchor) {
-        const pair =
-          stage === 0 && c.anchors.length === 2 && c.anchors.every((k) => namesOfPlanets.includes(k))
-            ? c.anchors.join('-')
-            : null;
+        const pair = stage === 0 ? c.pair || null : null;
         stageLights(c.anchors, pair, true);
       }
       if (stage === 0 && namesOfPlanets.includes(point)) {
@@ -795,7 +796,9 @@ function renderCards(chat, last, id, house = null) {
       b.setAttribute('aria-pressed', String(point === anchor));
       b.title = '在星图上查看' + focusText(point)[0];
     });
+    if (c.key) node('h3', '从哪里看出来', body);
     if (c.detail) node('p', c.detail, body, 'guidedDetail');
+    if (c.key) ReportView.explain(body, c);
     if (house && c.residents?.length) {
       const group = node('div', undefined, body, 'placementRows');
       node('small', '本宫落星 · ' + c.residents.length, group);
@@ -814,6 +817,8 @@ function renderCards(chat, last, id, house = null) {
     }
     if (house && (c.factors || c.example)) readingNotes(body, c);
     else if (c.question) node('blockquote', c.question, body);
+    if (isLocal && !house && stage < 6 && chat.isConnected && chat.closest('#content'))
+      ReportView.follow(body, c, n, last.local);
     prev.disabled = n === 0;
     const end = n === cards.length - 1;
     next.disabled = end && !house && !last.local;
@@ -827,7 +832,9 @@ function renderCards(chat, last, id, house = null) {
         ? last.local
           ? '回到导读'
           : '本次探索完成'
-        : '点亮下一段';
+        : directory
+          ? '下一段 · ' + cards[n + 1].title
+          : '点亮下一段';
     next.onclick = () => {
       if (!end) reveal(n + 1, true);
       else if (house && c.destination) openReading('h' + c.destination, { house, index: n });
@@ -849,7 +856,9 @@ function renderCards(chat, last, id, house = null) {
     if (scroll) reader.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
   }
   cards.forEach((c, i) => {
-    const b = button(stars, house ? c.tab : '✧', () => reveal(i, true));
+    const b = button(stars, house ? c.tab : directory ? i + 1 + ' · ' + c.title : '✧', () =>
+      reveal(i, true),
+    );
     b.setAttribute('aria-label', (house ? c.tab + ' · ' : '') + '第 ' + (i + 1) + ' 段 · ' + c.title);
   });
   const prev = button(nav, '上一段', () => reveal(index - 1, true));
@@ -944,6 +953,9 @@ async function calculate(b) {
   checkBirth(b);
   await runtimeReady;
   if (!browserChart) return post('/api/study', b);
+  return computeInBrowser(b);
+}
+function computeInBrowser(b) {
   return new Promise((resolve, reject) => {
     const worker = new Worker('browser-study.js');
     const timer = setTimeout(() => {
@@ -1070,82 +1082,7 @@ const cities = {
   新加坡: [1.3521, 103.8198, 'Asia/Singapore'],
 };
 function birthPanel() {
-  const p = panel('你的出生信息', 'BIRTH CHART');
-  hint(
-    p,
-    !browserChart
-      ? '出生资料交给本机 Swiss Ephemeris 计算，默认不保存。'
-      : '使用浏览器内置的 Astronomy Engine 排盘。临界换座或跨日时，结果可能与 Swiss Ephemeris 略有差异。' +
-          (isLocal ? '本机 AI 功能仍可使用。' : ''),
-  );
-  const form = node('form', undefined, p);
-  form.id = 'birth';
-  form.autocomplete = 'off';
-  form.innerHTML = `<label>出生日期与当地时间<input name="birth" type="datetime-local" min="1800-01-01T00:00" max="2099-12-31T23:59" required></label>
-    <label>出生地点<select name="city"><option value="">选择城市中心或手动输入坐标</option></select></label>
-    <details id="coordinates"><summary>确认坐标和时区</summary><div class="fields">
-      <label>纬度 · 北为正<input type="number" name="lat" inputmode="decimal" step="any" min="-65.99999" max="65.99999" required placeholder="例如 31.23"></label>
-      <label>经度 · 东为正<input type="number" name="lon" inputmode="decimal" step="any" min="-180" max="180" required placeholder="例如 121.47"></label>
-    </div>
-    <label>当地时区<input name="tz" value="Asia/Shanghai" required></label></details>
-    <div class="fields"><label>时间来源<select name="certainty"><option>家人回忆</option><option>档案记录</option><option>估计</option></select></label>
-    <label>探索起始年<input name="year" type="number" min="1900" max="2100" required></label></div>
-    <details><summary>夏令时重复时间</summary><label>钟表时间出现两次时<select name="fold"><option value="">自动检测</option><option value="0">第一次</option><option value="1">第二次</option></select></label></details>`;
-  const f = form.elements;
-  f.year.value = new Date().getFullYear();
-  Object.keys(cities).forEach((name) => node('option', name, f.city));
-  const coords = $('coordinates');
-  function locationText() {
-    coords.querySelector('summary').textContent =
-      f.lat.value && f.lon.value
-        ? f.lat.value + '°, ' + f.lon.value + '° · ' + f.tz.value + ' · 修改'
-        : '手动选择坐标和时区';
-  }
-  form.addEventListener(
-    'invalid',
-    (e) => {
-      if (coords.contains(e.target)) coords.open = true;
-    },
-    true,
-  );
-  f.city.onchange = () => {
-    if (!f.city.value) {
-      coords.open = true;
-      return;
-    }
-    const [lat, lon, tz = 'Asia/Shanghai'] = cities[f.city.value];
-    f.lat.value = lat;
-    f.lon.value = lon;
-    f.tz.value = tz;
-    locationText();
-    coords.open = false;
-  };
-  for (const k of ['lat', 'lon', 'tz'])
-    f[k].oninput = () => {
-      f.city.value = '';
-      locationText();
-    };
-  if (!state.demo)
-    for (const k of ['birth', 'lat', 'lon', 'tz', 'certainty', 'year', 'fold'])
-      f[k].value = state.birth[k] ?? '';
-  locationText();
-  hint(form, '城市中心是近似位置。请核对经纬度和时区，时间偏差会影响上升与宫位。');
-  const actions = cmd(form),
-    submit = node('button', '生成我的星盘', actions, 'primary');
-  submit.type = 'submit';
-  button(actions, '使用示例星盘', startSample);
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    if (busy) return;
-    const b = Object.fromEntries(new FormData(form));
-    delete b.city;
-    for (const k of ['lat', 'lon', 'year']) b[k] = Number(b[k]);
-    b.tz = b.tz.trim();
-    b.fold = b.fold === '' ? null : Number(b.fold);
-    submit.disabled = true;
-    await runStudy(b);
-    submit.disabled = false;
-  };
+  BirthFlow.open();
 }
 function archivePanel() {
   const p = panel('探索档案', 'ARCHIVE');
@@ -1375,7 +1312,7 @@ function usageText(res) {
     .filter(Boolean)
     .join(' · ');
 }
-function guidePanel(id = selected, mode = 'chapter') {
+function guidePanel(id = selected, mode = 'chapter', follow = null) {
   // Event handlers may call the guide with a MouseEvent.
   if (id !== null && typeof id !== 'string') id = selected;
   if (!isLocal) return legacyGuidePanel();
@@ -1550,7 +1487,8 @@ function guidePanel(id = selected, mode = 'chapter') {
   const askFold = fold(p, portrait ? '本次全盘初读授权' : '提问与本章授权');
   askFold.open = portrait
     ? !Insights.cachedPortrait(state)
-    : StudyTools.latest(state.messages[current] || [], scope) < 0 ||
+    : !!follow ||
+      StudyTools.latest(state.messages[current] || [], scope) < 0 ||
       (current === 6 && !LifeBook.currentAI(state));
   if (!askFold.open)
     askFold.querySelector('summary').textContent = portrait ? '重新生成 · 另行授权' : '继续提问';
@@ -1562,13 +1500,14 @@ function guidePanel(id = selected, mode = 'chapter') {
     : id && current !== 6
       ? '请以「' + focusText(id)[0] + '」为当前探索重点。' + aiPrompts[current]
       : aiPrompts[current];
-  node('p', defaultQuestion, options, 'aiPrompt');
+  node('p', follow ? '围绕选中的这一段继续。可修改或删除下方引文。' : defaultQuestion, options, 'aiPrompt');
   if (!portrait)
     focusControl(options, current, id, () => {
       consent.checked = false;
     });
   const question = node('textarea', undefined, options);
   question.hidden = portrait;
+  if (follow) question.value = follow.text;
   question.maxLength = 4000;
   question.rows = 3;
   question.placeholder = '也可以写下你自己的问题…';
@@ -1598,8 +1537,8 @@ function guidePanel(id = selected, mode = 'chapter') {
       : StudyTools.latest(state.messages[current] || [], scope) >= 0,
   );
   const notes = optionalContext(
-    '附上已选章节的手记和回应',
-    Journey.brief(state, current, true).some((x) => x.note || x.response),
+    '附上已选章节的手记、回应和逐段反馈',
+    Journey.brief(state, current, true).some((x) => x.note || x.response || x.reactions?.length),
   );
   const consentLabel = node('label', undefined, options, 'check');
   const consent = node('input', undefined, consentLabel);
@@ -1613,6 +1552,9 @@ function guidePanel(id = selected, mode = 'chapter') {
             '、提问及所勾选的内容发送至 DeepSeek。服务商可能收费并留存内容。',
     ),
   );
+  question.oninput = () => {
+    consent.checked = false;
+  };
   const controls = cmd(options);
   const ask = button(
     controls,
@@ -1685,6 +1627,13 @@ function guidePanel(id = selected, mode = 'chapter') {
     },
     'primary',
   );
+  if (Number.isInteger(follow?.back))
+    button(
+      cmd(p),
+      '回到刚才那一段',
+      () => localReading(Journey.chapters(state)[stage], follow.back),
+      'subtle',
+    );
   button(cmd(p), portrait ? '回到第一章' : current === 6 ? '阅读并导出人生之书' : '继续下一章', () => {
     if (busy) return;
     if (portrait) return $('panel').close();

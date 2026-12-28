@@ -234,6 +234,19 @@ class DeepSeekTests(unittest.TestCase):
         self.assertEqual(r.status_code,400)
         self.assertFalse(self.calls)
 
+    def test_structure_and_local_dates_are_supported_and_excludable(self):
+        path = Path(__file__).parents[1] / 'web/sample.json'
+        d = json.loads(path.read_text(encoding='utf8'))['data']
+        labels = [x['label'] for x in catalogue(d, 1).values()]
+        self.assertTrue(any('四元素' in x and '火 4' in x and '风 4' in x for x in labels))
+        self.assertTrue(any('十星最小偏差' in x and '水星三分海王星' in x for x in labels))
+        d['birthday_window'] = {'age': 25, 'groups': [
+            {'planet': 'Jupiter', 'target': 'Sun', 'aspect': 90, 'dates': ['2027-01-01']}]}
+        d['timing'] = {'index': 2}
+        self.assertTrue(any('出生地日期 2027-01-01' in x['label'] for x in catalogue(d, 2).values()))
+        d['excluded_chapters'] = [1, 5]
+        self.assertFalse(any('出生地日期' in x['label'] or '十星' in x['label'] for x in catalogue(d, 7).values()))
+
     def test_source_catalogue_points_to_actual_book_chapters(self):
         d=json.loads((Path(__file__).parents[1] / 'web/sample.json').read_text(encoding='utf-8'))['data']
         d['visual_targets']=[{'anchor':f'b{i}','label':str(i)} for i in range(1,8)]

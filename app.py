@@ -25,7 +25,7 @@ except ModuleNotFoundError as exc:
     NATIVE_AVAILABLE = False
 from deepseek import router as deepseek_router
 
-app = FastAPI(title='Destiny Studio', version='2.1.0', docs_url=None, redoc_url=None)
+app = FastAPI(title='Destiny Studio', version='2.2.0', docs_url=None, redoc_url=None)
 PROMPTS = json.loads((ROOT / 'web/review-prompts.json').read_text(encoding='utf-8'))
 
 
@@ -60,8 +60,16 @@ def birth_datetime(b):
     if not valid:
         raise ValueError('当地时间不存在')
     if len(valid) == 2 and valid[0].utcoffset() != valid[1].utcoffset() and b.fold is None:
-        raise ValueError('当地时间有歧义，请选择 fold 0 或 1')
+        raise ValueError('当地时间有歧义，请在夏令时重复时刻中选择第一次或第二次。')
     return candidates[b.fold or 0]
+
+
+@app.post('/api/birth-check')
+def birth_check(b: Birth):
+    try:
+        return {'utc': birth_datetime(b).astimezone(timezone.utc).isoformat()}
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from None
 
 
 def calculate(b):

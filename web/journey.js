@@ -93,16 +93,14 @@ const Journey = (() => {
     const placements = base.planets.length
       ? `这里有${base.planets.map(([id]) => label(id)).join('、')}。`
       : `这里是空宫，可以沿着守护它的${label(k)}继续读。`;
-    const character = '初到陌生环境，你可能先' + signStyle[Math.floor(c.asc / 30)] + '。';
-    const reading = sentence(c, 'Sun') + sentence(c, 'Moon');
     const opening =
       h === 1
-        ? character + reading
-        : reading + '从「' + t.name + '」来看，' + path.example.match(/^[^。？！]*[。？！]?/)[0];
+        ? ChartReport.overview(c).reason + ' ' + path.example.match(/^[^。？！]*[。？！]?/)[0]
+        : path.example;
     const source = c.planets[main];
     const pair = aspectList(c).find(({ n, m }) => [n, m].includes(k)) || aspectList(c)[0];
     const steps = [
-      card('你的星盘初印象', opening, [], {
+      card(t.name + ' · ' + (h === 1 ? '从日月到命主星' : '从一件小事看起'), opening, insights[0].anchors, {
         next: '为什么这样读',
         badges: ['Sun', 'Moon', 'h1'],
       }),
@@ -139,7 +137,12 @@ const Journey = (() => {
       steps.push(
         card(
           label(n) + aspects[a] + label(m),
-          Insights.relationship(pair) + ' 两颗星的夹角与 ' + a + '° 相差 ' + orb.toFixed(1) + '°。',
+          ChartReport.aspectStory(c, pair).insight +
+            ' 两颗星的夹角与 ' +
+            a +
+            '° 相差 ' +
+            orb.toFixed(1) +
+            '°。',
           [n, m],
           { pair: n + '-' + m },
         ),
@@ -387,6 +390,7 @@ const Journey = (() => {
       finished: [],
       notes: {},
       ratings: {},
+      reactions: {},
       excluded: [],
       page: 0,
       signoff: '',
@@ -406,6 +410,17 @@ const Journey = (() => {
       if (typeof v === 'string' && v.trim()) j.notes[i] = v.trim().slice(0, 600);
       if (['yes', 'no', 'unsure'].includes(data.ratings?.[i])) j.ratings[i] = data.ratings[i];
     }
+    if (data.reactions && typeof data.reactions === 'object') {
+      for (const [key, value] of Object.entries(data.reactions)) {
+        if (
+          /^(?:(?:topic|strength|tension):[0-6]|core|nearest|balance|ruler|daily|relationship|work|growth)$/.test(
+            key,
+          ) &&
+          ['yes', 'no', 'unsure'].includes(value)
+        )
+          j.reactions[key] = value;
+      }
+    }
     for (const k of ['finished', 'excluded'])
       if (Array.isArray(data[k])) j[k] = [...new Set(data[k].filter(part))];
     if (typeof data.signoff === 'string') j.signoff = data.signoff.slice(0, 1200);
@@ -423,6 +438,7 @@ const Journey = (() => {
       const step = Math.min(j.steps[n], c.steps.length);
       const done = j.finished.includes(n);
       const current = c.steps[step];
+      const reactions = includeNotes && n === 0 ? ChartReport.responses(s, c.insights) : [];
       return [
         {
           chapter: n + 1,
@@ -436,6 +452,7 @@ const Journey = (() => {
               : done
                 ? c.finding
                 : current?.text || c.steps[0].text,
+          ...(reactions.length ? { reactions } : {}),
           ...(includeNotes && j.ratings[n] ? { response: opinions[j.ratings[n]] } : {}),
           ...(includeNotes && j.notes[n] ? { note: j.notes[n] } : {}),
         },

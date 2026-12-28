@@ -105,7 +105,17 @@ function chart(t, b) {
 function cycles(c, t, year) {
   // Calendar steps use civil time, not UTC birthdays. Only dates enter the interface.
   const local = (d) => iso(d).slice(0, 19);
-  const order = ['Sun', 'Venus', 'Mercury', 'Moon', 'Saturn', 'Jupiter', 'Mars', 'North Node', 'South Node'];
+  const order = [
+    'Sun',
+    'Venus',
+    'Mercury',
+    'Moon',
+    'Saturn',
+    'Jupiter',
+    'Mars',
+    'North Node',
+    'South Node',
+  ];
   const years = [10, 8, 13, 9, 11, 12, 7, 3, 2],
     firdaria = [],
     profections = [],
@@ -241,7 +251,9 @@ function study(b, prompts) {
       age = (when - utc) / day / 365.2422,
       secondary = planetsAt(utc + age * day);
     const solar_arc = norm(secondary.Sun - natal.planets.Sun.longitude);
-    const directed = Object.fromEntries(names.map((n) => [n, norm(natal.planets[n].longitude + solar_arc)]));
+    const directed = Object.fromEntries(
+      names.map((n) => [n, norm(natal.planets[n].longitude + solar_arc)]),
+    );
     return {
       date: ymd(when),
       age,
@@ -261,8 +273,35 @@ function study(b, prompts) {
   }));
   return { natal, progressions, transits, hypotheses, ...cycles(natal, t, b.year) };
 }
+// Search the real civil day, including 23- or 25-hour dates. The date-only
+// branch does not construct a chart, angles, houses, timing or a fictitious birth.
+function dayPreview(b) {
+  const midnight = Date.parse(b.birth + 'T00:00:00Z');
+  if (!Number.isFinite(midnight) || ymd(midnight) !== b.birth) throw Error('请核对出生日期。');
+  const fmt = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: b.tz,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+  const minutes = [];
+  for (let t = midnight - 16 * 3600000; t < midnight + 40 * 3600000; t += 60000)
+    if (fmt.format(t) === b.birth) minutes.push(t);
+  if (!minutes.length) throw Error('当地不存在这一天，请重新核对日期与时区。');
+  const buckets = Object.fromEntries(names.map((k) => [k, new Set()]));
+  const times = minutes.filter((_, i) => i % 15 === 0);
+  times.push(minutes.at(-1) + 59999);
+  for (const t of times) {
+    const ps = planetsAt(t);
+    for (const k of names) buckets[k].add(signs[zodiac(ps[k])]);
+  }
+  return { minutes: minutes.length, signs: Object.fromEntries(names.map((k) => [k, [...buckets[k]]])) };
+}
 globalThis.onmessage = async ({ data }) => {
   try {
+    if (data.mode === 'verify')
+      return postMessage({ study: { utc: iso(localUTC(data, Date.parse(data.birth + 'Z'))) } });
+    if (data.mode === 'day') return postMessage({ study: dayPreview(data) });
     const r = await fetch('review-prompts.json');
     if (!r.ok) throw Error('未能载入回顾问题，请检查静态资源。');
     postMessage({ study: study(data, await r.json()) });

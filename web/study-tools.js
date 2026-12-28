@@ -46,7 +46,9 @@ const StudyTools = (() => {
       major: major?.lord || null,
       minor: sub[at(sub, time)] || null,
       annual:
-        annualIndex < 0 ? null : { ...c.profections[annualIndex], end: c.profections[annualIndex + 1].start },
+        annualIndex < 0
+          ? null
+          : { ...c.profections[annualIndex], end: c.profections[annualIndex + 1].start },
       lotIndices: ['fortune', 'spirit'].map((lot) => at(c.zr_l1[lot], time)),
     };
   }
@@ -68,6 +70,52 @@ const StudyTools = (() => {
       groups.get(key).dates.push(t.utc_date);
     }
     return [...groups.values()];
+  }
+  // Profections follow local birthdays. Do not classify an event from its
+  // UTC date alone, or treat a partially scanned birthday year as complete.
+  function birthdayWindow(s, age) {
+    const rows = s.data.cycles.profections,
+      r = rows[age],
+      next = rows[age + 1];
+    if (!r || !next) return null;
+    const year = s.birth.year;
+    const formatter = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: s.birth.tz,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+    });
+    const local = (ms) => formatter.format(ms).replace(' ', 'T');
+    const start = r.start.slice(0, 19),
+      end = next.start.slice(0, 19);
+    const scanStart = Date.UTC(year, 0, 1),
+      scanEnd = Date.UTC(year + 10, 0, 1);
+    const coverage =
+      local(scanStart) >= end || local(scanEnd) <= start
+        ? 'none'
+        : local(scanStart) > start || local(scanEnd) < end
+          ? 'partial'
+          : 'full';
+    const events = [];
+    if (coverage !== 'none')
+      for (const v of s.data.transits) {
+        if (!v.utc_time) continue;
+        const ms = Date.parse(v.utc_time);
+        if (!Number.isFinite(ms) || ms < scanStart || ms >= scanEnd) continue;
+        const when = local(ms);
+        if (when >= start && when < end) events.push({ ...v, local_date: when.slice(0, 10) });
+      }
+    events.sort((a, b) => Date.parse(a.utc_time) - Date.parse(b.utc_time));
+    const rank = (target) =>
+      target === r.lord ? 0 : ['Sun', 'Moon', 'ASC', 'MC'].includes(target) ? 1 : 2;
+    const groups = transitGroups(events.map((v) => ({ ...v, utc_date: v.local_date }))).sort(
+      (a, b) => rank(a.target) - rank(b.target),
+    );
+    return { age, house: r.house, lord: r.lord, start, end, coverage, groups };
   }
   function focus(state, stage, id) {
     if (id) return id;
@@ -142,6 +190,7 @@ const StudyTools = (() => {
     restoreQuestions,
     sharedLotSign,
     transitGroups,
+    birthdayWindow,
     themeNames,
   };
 })();

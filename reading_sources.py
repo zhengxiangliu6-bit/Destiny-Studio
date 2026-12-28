@@ -1,4 +1,5 @@
 """Create short citation labels from the current chart, independently of model prose."""
+from itertools import combinations
 from math import isfinite
 
 BODIES = dict(zip(
@@ -18,6 +19,32 @@ def position(x):
     if not (isinstance(x, (int, float)) and isfinite(x) and 0 <= x < 360):
         raise ValueError('invalid longitude')
     return f'{SIGNS[int(x // 30)]}座 {int(x % 30)}°{int((x % 1) * 60):02}′'
+
+
+def structure_sources(ps):
+    """Match the ten bodies, unweighted counts and orb limits on the chart."""
+    keys = list(BODIES)[:10]
+    if not all(k in ps for k in keys):
+        return
+    lon = {k: ps[k]['longitude'] for k in keys}
+    for title, labels in [('四元素', ['火', '土', '风', '水']),
+                          ('三模式', ['开创', '固定', '变动']), ('阴阳', ['阳', '阴'])]:
+        counts = [0] * len(labels)
+        for angle in lon.values():
+            counts[int(angle // 30) % len(labels)] += 1
+        values = '、'.join(f'{name} {n}' for name, n in zip(labels, counts))
+        yield f'十星等权 · {title} · {values}', ''
+    pairs = []
+    for a, b in combinations(keys, 2):
+        delta = abs((lon[a] - lon[b] + 180) % 360 - 180)
+        for exact in ASPECT:
+            orb = abs(delta - exact)
+            if orb <= (4 if exact == 60 else 6):
+                pairs.append((orb, a, b, exact))
+    if pairs:
+        # Stable minimum uses chart order for equal distances, independent of the selected topic.
+        gap, a, b, exact = min(pairs, key=lambda r: r[0])
+        yield f'十星最小偏差 · {BODIES[a]}{ASPECT[exact]}{BODIES[b]} · 相差 {gap:.2f}°', a
 
 
 def catalogue(data, stage):
@@ -64,6 +91,10 @@ def catalogue(data, stage):
                 a, b = fact['planets']
                 add(f"{BODIES[a]}{ASPECT[fact['angle']]}{BODIES[b]} · 容许度 {fact['orb']:.2f}°", a)
 
+        if stage in (1, 6, 7) and 1 not in excluded:
+            for text, anchor in structure_sources(ps):
+                add(text, anchor)
+
     timing = data.get('timing') or {}
     if timing.get('annual'):
         annual = timing['annual']
@@ -73,6 +104,12 @@ def catalogue(data, stage):
         minor = timing['minor']
         add(f"{BODIES[timing['major']]} / {BODIES[minor['lord']]} · "
             f"{minor['start'][:10]} 至 {minor['end'][:10]}", 'f' + str(timing['index']), 2)
+    window = data.get('birthday_window')
+    if window and stage in (2, 7) and 2 not in excluded and (stage == 2 or 5 not in excluded):
+        for event in window.get('groups', [])[:4]:
+            dates = '、'.join(event['dates'])
+            pair = BODIES[event['planet']] + ASPECT[event['aspect']] + BODIES[event['target']]
+            add(f"{window['age']} 岁生日年 · {pair} · 出生地日期 {dates}", 'f' + str(timing['index']), 2)
     for ring, (k, name) in enumerate([('fortune', '福点'), ('spirit', '精神点')]):
         if k in c and stage in (3, 7):
             origin = int(c[k] // 30)

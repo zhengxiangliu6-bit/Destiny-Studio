@@ -155,13 +155,15 @@ function setTopic(value) {
 }
 function chooseTopic(first = false) {
   if (busy || atHome()) return;
-  const p = panel('你最想了解什么？', state.demo ? '虚构示例 · 选择探索方向' : '星盘已生成 · 选择探索方向');
+  const p = panel(
+    first ? '你的星盘初读' : '你最想了解什么？',
+    state.demo ? '虚构示例 · 本地计算' : '我的星盘 · 本地计算',
+  );
   $('panel').classList.add('choices');
+  if (first) ReportView.welcome(p, state);
   hint(
     p,
-    first
-      ? '先看全盘，再顺着一个问题探索。随时可以换方向。'
-      : '切换会更新本命、未来和方向三章的导读及评价，手记保留。',
+    first ? '接下来，选一个你想看懂的生活问题。' : '切换会更新本命、未来和方向三章的导读及评价，手记保留。',
   );
   let startWithAI;
   if (isLocal) {
@@ -336,6 +338,11 @@ function previewAge(p) {
           '」。' +
           houseQuestions[r.house - 1];
 
+    if (r.age !== t.annual?.age) {
+      const dest = state.data.natal.planets[r.lord].whole_sign_house;
+      copy.textContent +=
+        ' 年主星' + label(r.lord) + '落第 ' + dest + ' 宫。' + PlacementGuide.read(dest, r.lord).summary;
+    }
     const f = StudyTools.at(state.data.cycles.firdaria, r.start);
     const desc = f >= 0 ? ' · ' + label(state.data.cycles.firdaria[f].lord) + '主限' : '';
     text.textContent = r.age + ' 岁生日 · 第 ' + r.house + ' 宫 · ' + label(r.lord) + '年' + desc;
@@ -359,8 +366,17 @@ function previewAge(p) {
     },
     'quiet',
   );
+  const years = button(
+    p,
+    '看这一轮生日年与行运',
+    () => ReportView.yearPanel(Number(slider.value)),
+    'quiet',
+  );
+  years.id = 'birthdayCycle';
+  years.hidden = !t.annual;
   restore.hidden = true;
   slider.oninput = () => {
+    years.hidden = false;
     change();
     restore.hidden = Number(slider.value) === t.annual?.age;
   };
@@ -444,6 +460,7 @@ function localReading(chapter, start = 0) {
   $('panel').classList.add('guided');
   renderCards(p, { sections: chapter.insights, cardIndex: start, local: true }, null);
   desc(fold(p, '这些依据是怎样算的'), chapter.why);
+  if (stage === 0) ReportView.basis(p, state);
   const actions = cmd(p);
   button(actions, '回到导读', () => $('panel').close(), 'subtle');
   if (isLocal)

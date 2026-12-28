@@ -52,8 +52,11 @@ def test_chapters(page):
 def test_study(page, sent):
     page.locator('#create').click()
     page.locator('#birth [name=birth]').fill('1997-06-13T07:20')
-    page.locator('#birth [name=city]').select_option(label='杭州')
     page.locator('#birth [name=year]').fill('2026')
+    click(page, '继续填写出生地点')
+    page.locator('#birth [name=city]').select_option(label='杭州')
+    click(page, '核对资料')
+    page.get_by_text('世界时 1997-06-12 23:20:00 UTC', exact=True).wait_for()
     page.locator('#birth [type=submit]').click()
     page.locator('[data-topic="财富"]').click(timeout=30000)
     assert page.evaluate('isLocal && !state.demo && state.data.natal.planets.Sun.longitude > 0')

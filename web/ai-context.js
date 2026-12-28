@@ -87,6 +87,15 @@ const AIContext = (() => {
       }
     }
     if (stage === 1 || stage === 2 || stage >= 5) payload.timing = StudyTools.timeline(state);
+    if ((stage === 1 || (all && inBook(1) && inBook(4))) && payload.timing?.annual) {
+      const window = StudyTools.birthdayWindow(state, payload.timing.annual.age);
+      if (window)
+        payload.birthday_window = {
+          age: window.age,
+          coverage: window.coverage,
+          groups: window.groups.slice(0, 4),
+        };
+    }
     if (stage === 1 || stage === 5 || all) {
       const chosen = stage === 1 && selected ? d.cycles.firdaria[+selected.slice(1)] : null;
       payload.firdaria = d.cycles.firdaria.filter((x) => between(x, year) || x === chosen);

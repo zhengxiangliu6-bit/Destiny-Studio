@@ -17,6 +17,17 @@ class StudioTests(unittest.TestCase):
         cls.client = TestClient(app)
         cls.sample = json.loads((ROOT / 'web/sample.json').read_text(encoding='utf8'))
 
+    def test_preflight_shares_clock_and_fold_with_full_chart(self):
+        birth = self.sample['birth']
+        preview = self.client.post('/api/birth-check', json=birth)
+        self.assertEqual(preview.status_code, 200)
+        self.assertEqual(preview.json(), {'utc': self.sample['data']['natal']['utc']})
+        conflict = dict(birth, birth='2021-11-07T01:30', tz='America/New_York')
+        self.assertEqual(self.client.post('/api/birth-check', json=conflict).status_code, 400)
+        for fold, hour in [(0, '05'), (1, '06')]:
+            res = self.client.post('/api/birth-check', json=dict(conflict, fold=fold))
+            self.assertIn('T' + hour + ':30', res.json()['utc'])
+
     def test_demo_matches_study(self):
         res = self.client.post('/api/study', json=self.sample['birth'])
         self.assertEqual(res.status_code, 200)

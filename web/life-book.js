@@ -54,19 +54,24 @@ const LifeBook = (() => {
     const portrait = visible(0) ? Insights.cachedPortrait(s) : null;
     const pages = [];
     const opinions = j.ratings;
+    const reactions = visible(0) ? ChartReport.responses(s, chapters[0].insights) : [];
+    const dissent = reactions.some((v) => v.response === Journey.opinions.no);
+    const agreed = reactions.find((v) => v.response === Journey.opinions.yes);
     const from = [0, 1, 2, 3, 4, 5].filter(visible),
       counter = from.filter((i) => opinions[i] === 'no');
     const query = counter.length
       ? '在「' +
         counter.map((i) => shortTitles[i]).join('、') +
         '」中，你留下了不同的看法。重读时，请让亲身经历优先。'
-      : '有些描述也许熟悉，有些还需时间才能回答。你有权决定哪些值得留下。';
+      : dissent
+        ? '你给部分解读标了「不像我」。重读时，可以想想当时发生了什么，和书里的说法差在哪里。'
+        : '有些描述也许熟悉，有些还需时间才能回答。你有权决定哪些值得留下。';
     const first = from.find((i) => opinions[i] === 'yes' && i !== 3);
     const time = StudyTools.timeline(s, now);
     const home = Journey.link(c, t.h);
     const annual = time.annual;
     const connection =
-      visible(0) && visible(1) && annual && opinions[0] !== 'no' && opinions[1] !== 'no'
+      visible(0) && visible(1) && annual && !dissent && opinions[0] !== 'no' && opinions[1] !== 'no'
         ? annual.house === home.dest
           ? '沿着' +
             label(home.k) +
@@ -89,11 +94,15 @@ const LifeBook = (() => {
             '」放在一起想，哪段经历同时牵动了两件事？'
         : '';
     const overview =
-      first !== undefined
-        ? '你在「' + shortTitles[first] + '」一章感到共鸣。' + chapters[first].finding
-        : visible(0)
-          ? chapters[0].steps[0].text
-          : '想一想，是什么让你带着这个问题走到了这里？';
+      dissent || (visible(0) && opinions[0] === 'no')
+        ? agreed
+          ? '你在「' + agreed.title + '」里找到了共鸣。' + agreed.interpretation
+          : '从一段你记得最清楚的经历开始。那时你做了什么选择，为什么？'
+        : first !== undefined
+          ? '你在「' + shortTitles[first] + '」一章感到共鸣。' + chapters[first].finding
+          : visible(0)
+            ? chapters[0].steps[0].text
+            : '想一想，是什么让你带着这个问题走到了这里？';
     pages.push({
       title: '人生之书',
       kicker: (s.demo ? '示例星盘' : '我的星盘') + ' · ' + t.name,
@@ -123,15 +132,33 @@ const LifeBook = (() => {
       const insights = chapters[i].insights;
       if (i === 0) {
         why += ' 时间来源为' + s.birth.certainty + '。时间或坐标有误差时，宫位可能改变。';
+        const accepted = insights.find((card) => j.reactions?.[ChartReport.responseKey(s, card)] === 'yes');
+        const focus = accepted || insights[0];
+        const core = insights.find((card) => card.key === 'core');
+        const alternate = insights.find((card) => card.key === 'tension');
+        const isRejected = (card) => j.reactions?.[ChartReport.responseKey(s, card)] === 'no';
         paragraphs = [
-          insights[0].insight,
-          insights[0].detail,
-          insights[1].detail,
-          insights[2].insight,
-          ...(insights.length > 3 ? [insights.at(-1).insight] : []),
+          core !== focus && !isRejected(core) ? core.insight : '',
+          !isRejected(focus) ? (accepted ? '你认同的那一段是这样的。' : '') + focus.insight : '',
+          !isRejected(focus) ? focus.detail : focus.counter,
+          alternate && focus !== alternate && !isRejected(alternate)
+            ? '换个场景再看。' + alternate.insight
+            : '',
+          ...reactions
+            .filter((v) => v.response !== '有共鸣' || v.title !== focus.title)
+            .map((v) => '你给「' + v.title + '」的回应是「' + v.response + '」。'),
+          !isRejected(focus) ? focus.task : '这条解读先放在一边，保留你自己的判断。',
         ];
+        why +=
+          ' ' +
+          [...new Set([core, focus, alternate].filter(Boolean).flatMap((v) => v.evidence))].join(' · ');
         if (portrait) paragraphs.unshift('AI 全盘初读 · ' + portrait.sections[0].insight);
-      } else if (i === 1 || i === 2 || i === 5) {
+      } else if (i === 5) {
+        const chosen = ['事业', '财富', '感情', '家庭'].includes(s.focus);
+        paragraphs = chosen
+          ? [insights[0].insight, insights[0].detail]
+          : [chapters[5].finding, ...insights.map((v) => v.detail.split('\n')[0])];
+      } else if (i === 1 || i === 2) {
         paragraphs = insights.flatMap((part) => [part.insight, part.detail].filter(Boolean));
       } else if (i === 3) {
         paragraphs = memories.length
@@ -148,7 +175,7 @@ const LifeBook = (() => {
           chapters[4].steps[2].text,
         ];
       }
-      if (i !== 3)
+      if (i !== 3 && i !== 0)
         why +=
           ' ' +
           insights
