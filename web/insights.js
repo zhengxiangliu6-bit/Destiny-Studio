@@ -204,6 +204,13 @@ const Insights = (() => {
           ],
         ),
       );
+      result.at(-1).depth = [
+        ReadingDepth.section(
+          '年度小限所强调的生活领域',
+          ReadingDepth.house(r.house)[0] + ReadingDepth.house(r.house)[1],
+        ),
+        ReadingDepth.timeLord(c, r.lord),
+      ];
       const topic = Journey.topic(s);
       const topicLord = Journey.link(c, topic.h);
       const compare =
@@ -236,6 +243,10 @@ const Insights = (() => {
       result.push(
         row('接回「' + topic.name + '」', compare, test, [[anchor, '年主星 · ' + label(r.lord)]]),
       );
+      result.at(-1).depth = [
+        ReadingDepth.section('本命主题', ReadingDepth.lordText(c, topic.h)),
+        ReadingDepth.section('此年回到什么地方', ReadingDepth.lordText(c, r.house)),
+      ];
       const window = StudyTools.birthdayWindow(s, r.age);
       if (window?.groups.length) {
         const event = window.groups[0];
@@ -248,6 +259,7 @@ const Insights = (() => {
           ),
         );
       }
+      if (window?.groups.length) result.at(-1).depth = ReadingDepth.transit(c, window.groups[0]);
     }
     if (major) {
       const until = minor?.end || major.end;
@@ -269,6 +281,10 @@ const Insights = (() => {
           ],
         ),
       );
+      result.at(-1).depth = [
+        ReadingDepth.timeLord(c, major.lord),
+        ...(minor && minor.lord !== major.lord ? [ReadingDepth.timeLord(c, minor.lord)] : []),
+      ];
     }
     return result.length
       ? result
@@ -295,31 +311,46 @@ const Insights = (() => {
       return {
         h,
         tag: [id, name],
-        card: row(
-          name,
-          (i ? '主动选择的部分，可以从' : '已经具备的条件，可以从') +
-            '「' +
-            houseThemes[h - 1] +
-            '」看起。' +
-            PlacementGuide.house(h).example,
-          '这段主周期从 ' +
-            date(unit.start) +
-            ' 到 ' +
-            date(unit.end) +
-            '。' +
-            (sub
-              ? '其中 ' +
-                date(sub.start) +
-                ' 至 ' +
-                date(sub.end) +
-                ' 的小周期在' +
-                signName(sub.sign) +
-                '，可以观察自己如何' +
-                signStyle[zodiac.indexOf(sub.sign)] +
-                '。'
-              : ''),
-          [[id, name]],
-        ),
+        card: {
+          ...row(
+            name,
+            (i ? '主动选择的部分，可以从' : '已经具备的条件，可以从') +
+              '「' +
+              houseThemes[h - 1] +
+              '」看起。' +
+              PlacementGuide.house(h).example,
+            '这段主周期从 ' +
+              date(unit.start) +
+              ' 到 ' +
+              date(unit.end) +
+              '。' +
+              (sub
+                ? '其中 ' +
+                  date(sub.start) +
+                  ' 至 ' +
+                  date(sub.end) +
+                  ' 的小周期在' +
+                  signName(sub.sign) +
+                  '，可以观察自己如何' +
+                  signStyle[zodiac.indexOf(sub.sign)] +
+                  '。'
+                : ''),
+            [[id, name]],
+          ),
+          depth: [
+            ReadingDepth.section(
+              i ? '精神点：意志的象征' : '福点：生活条件的象征',
+              (i
+                ? '精神点用于讨论意图、决定与主动追求。'
+                : '福点用于讨论身体经验、生活条件与可用的资源。') +
+                ' 本段可结合' +
+                ReadingDepth.house(h)[2] +
+                '。黄道释放把希腊化时期的星座周期系统应用于这两个黄经点；不能预测具体事件。',
+            ),
+            ReadingDepth.section('此阶段星座的守护星', ReadingDepth.lordText(c, h)),
+            ...(sub ? [ReadingDepth.timeLord(c, rulers[zodiac.indexOf(sub.sign)])] : []),
+          ],
+        },
       };
     });
     const [a, b] = info;
@@ -480,6 +511,7 @@ const Insights = (() => {
         ],
       ),
     ];
+    rows[0].depth = ReadingDepth.transit(s.data.natal, e);
     const other = groups.find((g) => g !== repeats);
     if (other) {
       const x = { ...other, utc_date: other.dates[0] };
@@ -491,6 +523,7 @@ const Insights = (() => {
           [['y' + (Number(x.utc_date.slice(0, 4)) - s.birth.year), x.utc_date + ' · UTC']],
         ),
       );
+      rows.at(-1).depth = ReadingDepth.transit(s.data.natal, x);
     }
     return rows;
   }
@@ -531,6 +564,7 @@ const Insights = (() => {
         ['p' + i, '第 ' + second + ' 宫 · ' + label(q.k)],
       ]),
       task,
+      depth: ReadingDepth.theme(s.data.natal, i),
     };
   }
   function portraitScope(s) {

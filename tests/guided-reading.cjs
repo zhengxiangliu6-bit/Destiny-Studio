@@ -10,7 +10,7 @@ const { build } = require('../web/ai-context.js');
 
 // Exercise the same lexicon, whole-sign lookup and imagery functions used by the browser.
 const context = vm.createContext({ SkyGeometry, document: { querySelectorAll: () => [] } });
-for (const file of ['icons', 'chart', 'placement-guide', 'visual', 'field-guide']) {
+for (const file of ['icons', 'chart', 'placement-guide', 'visual', 'field-guide', 'reading-depth']) {
   const source = readFileSync(join(__dirname, '../web', file + '.js'), 'utf8');
   vm.runInContext(source, context, { filename: file });
 }
@@ -106,7 +106,18 @@ test('an archived question stays linked to its original year even with only chat
   assert.equal(restored[0].period, s.data.hypotheses[0].period);
 });
 test('all ten body symbols have a distinct situated prompt for every house', () => {
-  const keys = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
+  const keys = [
+    'Sun',
+    'Moon',
+    'Mercury',
+    'Venus',
+    'Mars',
+    'Jupiter',
+    'Saturn',
+    'Uranus',
+    'Neptune',
+    'Pluto',
+  ];
   const prompts = new Set();
   for (let h = 1; h <= 12; h++) {
     for (const key of keys) {
@@ -159,7 +170,7 @@ test('every planet-house pair gives an interpretation and example before the opt
       Object.assign(point, { whole_sign_house: h, longitude: sign * 30 + 3 });
       const trail = houseTrail(c, h);
       const fromHouse = trail.slice(1, -1).find((card) => card.anchor === key);
-      const direct = context.placementCard(key, point);
+      const direct = context.placementCard(key, point, c);
       assert.deepEqual(fromHouse, direct);
       assert.equal(trail[0].residents.find((card) => card.anchor === key).insight, direct.insight);
       assert.equal(direct.anchors[1], 'h' + h);
@@ -183,4 +194,60 @@ test('a resident lord differs from a lord living elsewhere and a sign never chan
   assert.ok(h5[0].residents.every((c) => c.anchor !== 'Saturn'));
   assert.equal(h5.at(-1).anchor, 'Saturn');
   assert.equal(h5.at(-1).destination, 9);
+});
+
+const D = vm.runInContext('ReadingDepth', context);
+test('all 120 sign readings are distinct and body-specific, in addition to the existing house corpus', () => {
+  const values = [];
+  for (const k of Object.keys(chart.planets)) {
+    for (let i = 0; i < 12; i++) {
+      const c = structuredClone(chart);
+      c.planets[k].longitude = i * 30 + 3;
+      const text = D.body(k, c.planets[k]);
+      assert.ok(text.length >= 38, k + ' ' + i);
+      values.push(text);
+      const sections = D.planet(c, k);
+      assert.equal(sections[0].text.startsWith(text), true);
+      assert.ok(sections.some((x) => x.title === '守护星与表达条件'));
+      assert.doesNotMatch(JSON.stringify(sections), /undefined|NaN/);
+    }
+  }
+  assert.equal(new Set(values).size, 120);
+});
+test('every distinct planet pair has a topic for every supported aspect, independent of order', () => {
+  const keys = Object.keys(chart.planets);
+  const values = new Set();
+  for (let i = 0; i < keys.length; i++)
+    for (let j = i + 1; j < keys.length; j++) {
+      const n = keys[i],
+        m = keys[j],
+        topic = D.aspect(chart, { n, m, a: 0, orb: 1 }).text.split('。')[0];
+      values.add(topic);
+      for (const a of [0, 60, 90, 120, 180]) {
+        const v = D.aspect(chart, { n, m, a, orb: 1 });
+        const reversed = D.aspect(chart, { n: m, m: n, a, orb: 1 });
+        assert.match(reversed.text, new RegExp(topic.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+        assert.doesNotMatch(v.text, /undefined|NaN/);
+      }
+    }
+  assert.equal(values.size, 45);
+});
+test('full local report follows the actual chart and produces meaningful depth without mutating it', () => {
+  const c = structuredClone(chart),
+    before = JSON.stringify(c);
+  const sections = [
+    ...D.profile(c),
+    ...D.structure(c),
+    ...Object.keys(c.planets).flatMap((k) => D.planet(c, k)),
+    ...Array.from({ length: 12 }, (_, i) => D.houseInfo(c, i + 1)).flat(),
+    ...D.topics.flatMap((t, i) => D.theme(c, i)),
+    ...D.nodes(c),
+  ];
+  assert.ok(sections.length > 95);
+  assert.ok(sections.reduce((n, s) => n + s.text.length, 0) > 10000);
+  assert.doesNotMatch(JSON.stringify(sections), /undefined|NaN/);
+  assert.equal(JSON.stringify(c), before);
+  const old = D.theme(c, 0)[1].text;
+  c.planets.Moon.whole_sign_house = 10;
+  assert.notEqual(D.theme(c, 0)[1].text, old);
 });

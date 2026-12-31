@@ -56,7 +56,7 @@ function nodeAxis(p, c, house) {
   hint(box, '平交点用月球轨道与黄道交点的平均位置，单独列出，不计入十星落宫数。');
 }
 // Both entry points use one interpretation. The chart decides the house.
-function placementCard(key, point) {
+function placementCard(key, point, chart = null) {
   const h = point.whole_sign_house,
     reading = PlacementGuide.read(h, key);
   return {
@@ -69,6 +69,9 @@ function placementCard(key, point) {
     evidence: [pos(point.longitude), PlacementGuide.house(h).topic],
     anchors: [key, 'h' + h],
     question: placementQuestion(h, key),
+    depth: chart
+      ? ReadingDepth.planet(chart, key, { links: false }).filter((x) => x.title !== '落宫如何表现')
+      : [],
     factors: [
       [label(key), planetGuide[key]],
       ['第 ' + h + ' 宫', PlacementGuide.house(h).about],
@@ -89,9 +92,10 @@ function readingNotes(p, card) {
   if (card.question) node('blockquote', card.question, notes);
 }
 function planetStory(p, c, k, v) {
-  const reading = placementCard(k, v);
+  const reading = placementCard(k, v, c);
   lead(p, reading.insight);
   desc(p, reading.detail);
+  ReportView.depth(p, reading.depth);
   readingNotes(p, reading);
   if (Number.isFinite(v.speed)) {
     const dir = motion(v);
@@ -116,7 +120,11 @@ function activeClock(p, t) {
     : '已超出首轮法达的 75 年范围';
   node('strong', primary, tile);
   if (t.annual)
-    node('span', t.annual.age + ' 岁 · 第 ' + t.annual.house + ' 宫年 · 年主星' + label(t.annual.lord), tile);
+    node(
+      'span',
+      t.annual.age + ' 岁 · 第 ' + t.annual.house + ' 宫年 · 年主星' + label(t.annual.lord),
+      tile,
+    );
   if (t.minor) node('span', '副限至 ' + t.minor.end.slice(0, 16).replace('T', ' '), tile);
   if (t.annual) node('span', '小限至 ' + t.annual.end.slice(0, 16).replace('T', ' '), tile);
 }
@@ -312,7 +320,7 @@ function houseTrail(c, h) {
     area = houseThemes[h - 1],
     signLabel = signNames[sign] + '座';
   const guide = PlacementGuide.house(h);
-  const residents = planets.map(([key, point]) => placementCard(key, point));
+  const residents = planets.map(([key, point]) => placementCard(key, point, c));
   const cards = [
     {
       tab: '本宫',
@@ -328,6 +336,7 @@ function houseTrail(c, h) {
           '，落在第 ' +
           destination +
           ' 宫，可以从那里继续读。',
+      depth: ReadingDepth.houseInfo(c, h),
       residents,
       example: guide.example,
       question: houseQuestions[h - 1],
@@ -340,7 +349,14 @@ function houseTrail(c, h) {
     anchor: ruler,
     title: same ? '宫主星留在本宫' : area + '与' + houseThemes[destination - 1],
     insight:
-      signLabel + '由' + label(ruler) + '守护。这张盘里，' + label(ruler) + '落在第 ' + destination + ' 宫。',
+      signLabel +
+      '由' +
+      label(ruler) +
+      '守护。这张盘里，' +
+      label(ruler) +
+      '落在第 ' +
+      destination +
+      ' 宫。',
     evidence: ['第 ' + h + ' 宫', pos(lord.longitude), ...(same ? [] : ['第 ' + destination + ' 宫'])],
     anchors: [source, ruler, ...(same ? [] : ['h' + destination])],
     detail: same
@@ -359,6 +375,10 @@ function houseTrail(c, h) {
     question: same
       ? '关于「' + area + '」，你想保留哪个习惯，又想改变哪一个？'
       : '你' + lifeScenes[destination - 1] + '时，有没有哪一刻让你重新思考「' + area + '」？',
+    depth: [
+      ReadingDepth.section('宫主的具体表达', ReadingDepth.lordText(c, h)),
+      ...ReadingDepth.planet(c, ruler, { links: false }).filter((x) => x.title === '传统尊贵'),
+    ],
     inspect: ruler,
     destination: same ? null : destination,
   });

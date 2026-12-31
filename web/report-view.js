@@ -86,12 +86,127 @@ const ReportView = (() => {
       ]),
     );
   }
+  function depth(p, sections = []) {
+    if (!sections.length) return;
+    const content = node('section', undefined, p, 'readingDepth');
+    for (const item of sections) {
+      heading(content, item.title);
+      desc(content, item.text);
+    }
+  }
+  function fullNatal(s, back = null) {
+    const c = s.data.natal;
+    const p = panel('完整本命报告', '本地规则解读 · 无需 AI');
+    $('panel').classList.add('guided');
+    if (back) button(p, '返回本章解读', back, 'subtle');
+    else
+      button(
+        p,
+        '返回星盘',
+        () => {
+          if (stage === 0 && !atHome()) chooseTopic(true);
+          else $('panel').close();
+        },
+        'subtle',
+      );
+    lead(p, '性格、资源、关系与人生方向');
+    hint(p, '以下为占星传统象征和现代解释的本地组合。用于自我探索，不能证明性格或预言现实事件。');
+    if (ChartReport.caution(s)) hint(p, ChartReport.caution(s));
+    depth(p, ReadingDepth.profile(c));
+    const f = ChartReport.facts(c);
+    const structure = fold(p, '本命结构与传统尊贵');
+    desc(structure, ChartReport.distribution(f).detail);
+    distribution(structure, f);
+    for (const pattern of f.patterns)
+      desc(structure, pattern.title + ' · ' + ChartReport.names(pattern.keys) + '。' + pattern.explain);
+    depth(structure, ReadingDepth.structure(c));
+    for (const k of namesOfPlanets) {
+      const ds = ReadingDepth.planet(c, k, { links: false }).filter((x) => x.title === '传统尊贵');
+      if (ds.length)
+        depth(
+          structure,
+          ds.map((x) => ({ ...x, title: label(k) + ' · ' + x.title })),
+        );
+    }
+    heading(p, '按生活领域深入');
+    ReadingDepth.topics.forEach((t, i) => {
+      const group = fold(p, t.title);
+      depth(group, ReadingDepth.theme(c, i));
+    });
+    const planets = fold(p, '十颗行星 · 落座、落宫、守护与相位');
+    for (const k of namesOfPlanets) {
+      const v = c.planets[k];
+      depth(
+        fold(planets, label(k) + ' · ' + pos(v.longitude) + ' · 第 ' + v.whole_sign_house + ' 宫'),
+        ReadingDepth.planet(c, k),
+      );
+    }
+    const houses = fold(p, '十二宫 · 宫位、落星与宫主');
+    for (let h = 1; h <= 12; h++) {
+      const q = fold(houses, '第 ' + h + ' 宫 · ' + PlacementGuide.house(h).topic);
+      depth(q, ReadingDepth.houseInfo(c, h));
+      for (const [k, v] of SkyGeometry.house(c, h).planets) {
+        depth(fold(q, label(k) + ' · ' + pos(v.longitude)), ReadingDepth.planet(c, k, { links: false }));
+      }
+    }
+    const network = fold(p, '全部主要相位 · ' + f.pairs.length + ' 组');
+    depth(
+      network,
+      f.pairs.map((x) => ReadingDepth.aspect(c, x)),
+    );
+    if (!f.pairs.length) hint(network, '在当前容许度内没有检出主要相位。');
+    depth(fold(p, '成长方向与南北交点'), ReadingDepth.nodes(c));
+    basis(p, s);
+    button(
+      p,
+      '保存完整报告（Markdown）',
+      () => {
+        const sections = [
+          ...ReadingDepth.profile(c),
+          ...ReadingDepth.structure(c),
+          ChartReport.distribution(f),
+          ...ReadingDepth.topics.flatMap((t, i) => [
+            ReadingDepth.section(t.title, t.guide),
+            ...ReadingDepth.theme(c, i),
+          ]),
+          ...namesOfPlanets.flatMap((k) => [
+            ReadingDepth.section(
+              label(k) + ' · ' + pos(c.planets[k].longitude),
+              '本命第 ' + c.planets[k].whole_sign_house + ' 宫',
+            ),
+            ...ReadingDepth.planet(c, k),
+          ]),
+          ...Array.from({ length: 12 }, (_, i) => [
+            ReadingDepth.section('第 ' + (i + 1) + ' 宫', PlacementGuide.house(i + 1).about),
+            ...ReadingDepth.houseInfo(c, i + 1),
+          ]).flat(),
+          ...ReadingDepth.nodes(c),
+        ];
+        download(
+          'destiny-natal-report.md',
+          '# 完整本命报告\n\n' +
+            s.birth.birth +
+            ' · ' +
+            s.birth.tz +
+            ' · ' +
+            c.ephemeris +
+            ' · 热带黄道 · 整宫制\n\n占星象征仅供反思，不用于预测或现实决策。\n\n' +
+            sections.map((x) => '## ' + x.title + '\n\n' + (x.text || x.detail)).join('\n\n'),
+          'text/markdown',
+        );
+      },
+      'subtle',
+    );
+  }
   function welcome(p, s) {
     const c = s.data.natal,
       core = ChartReport.overview(c),
       warning = ChartReport.caution(s);
     lead(p, core.heading);
     desc(p, core.scene);
+    const cprofile = ReadingDepth.profile(c);
+    depth(p, cprofile.slice(0, 2));
+    button(p, '阅读完整本命报告（无需 AI）', () => fullNatal(s), 'primary');
     if (warning) hint(p, warning);
     const proof = fold(p, '这段初读是怎么得出的？');
     desc(proof, core.reason);
@@ -172,6 +287,7 @@ const ReportView = (() => {
         ' 宫。' +
         PlacementGuide.read(point.whole_sign_house, w.lord).summary,
     );
+    depth(root, [ReadingDepth.timeLord(s.data.natal, w.lord)]);
     const warning = ChartReport.caution(s);
     if (warning) hint(root, warning);
     const choices = fold(root, '切换这一轮的生日年 · ' + first + ' 至 ' + last + ' 岁');
@@ -208,5 +324,5 @@ const ReportView = (() => {
     hint(root, '这里只预览年份。小结、AI 和人生之书仍使用原参考日。');
     button(cmd(root), '回到时间之轮', () => $('panel').close(), 'primary');
   }
-  return { basis, welcome, distribution, explain, follow, yearPanel };
+  return { basis, welcome, distribution, explain, follow, yearPanel, depth, fullNatal };
 })();

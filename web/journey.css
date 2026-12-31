@@ -1352,3 +1352,21 @@ body:has(#panel.guided[open]) #journey {
     flex-shrink: 0;
   }
 }
+
+/* Detailed readings use the existing reader, with room to breathe. */
+#content .readingDepth {
+  margin-block: 16px 20px;
+  border-inline-start: 1px solid #c7a36b55;
+  padding-inline-start: 14px;
+}
+#content .readingDepth h3 {
+  margin-block: 16px 7px;
+  color: var(--gold);
+  font-weight: 400;
+}
+#content .readingDepth p {
+  margin-block: 0 14px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

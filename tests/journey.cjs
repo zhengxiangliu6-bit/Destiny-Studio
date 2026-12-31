@@ -18,6 +18,7 @@ for (const name of [
   'placement-guide',
   'visual',
   'field-guide',
+  'reading-depth',
   'chart-report',
   'insights',
   'journey',
@@ -442,4 +443,20 @@ test('book omits birthday transit context when either related chapter is exclude
     s.journey.excluded = [key];
     assert.equal(A.build(s, 6, null).birthday_window, undefined);
   }
+});
+
+test('the chapter readings include local depth tied to chart evidence, without exposing unrevealed memories', () => {
+  const s = fresh(),
+    all = J.chapters(s, now);
+  assert.ok(all[0].insights.every((c) => c.depth?.length));
+  for (const i of [1, 2, 4, 5])
+    assert.ok(
+      all[i].insights.some((c) => c.depth?.length),
+      'chapter ' + (i + 1),
+    );
+  assert.ok(all[3].insights.every((c) => !c.depth));
+  for (const ch of all)
+    for (const card of ch.insights)
+      for (const x of card.depth || []) assert.ok(x.title && x.text.length > 20);
+  assert.doesNotMatch(JSON.stringify(all), /undefined|NaN/);
 });

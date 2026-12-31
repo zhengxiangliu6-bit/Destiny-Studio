@@ -141,6 +141,12 @@ const LifeBook = (() => {
           core !== focus && !isRejected(core) ? core.insight : '',
           !isRejected(focus) ? (accepted ? '你认同的那一段是这样的。' : '') + focus.insight : '',
           !isRejected(focus) ? focus.detail : focus.counter,
+          ...(!isRejected(focus)
+            ? (focus.depth || []).slice(0, 3).map((v) => v.title + '\n' + v.text)
+            : []),
+          ...(!isRejected(core) && focus !== core
+            ? (core.depth || []).slice(0, 2).map((v) => v.title + '\n' + v.text)
+            : []),
           alternate && focus !== alternate && !isRejected(alternate)
             ? '换个场景再看。' + alternate.insight
             : '',
@@ -156,10 +162,18 @@ const LifeBook = (() => {
       } else if (i === 5) {
         const chosen = ['事业', '财富', '感情', '家庭'].includes(s.focus);
         paragraphs = chosen
-          ? [insights[0].insight, insights[0].detail]
+          ? [
+              insights[0].insight,
+              insights[0].detail,
+              ...(insights[0].depth || []).map((x) => x.title + '\n' + x.text),
+            ]
           : [chapters[5].finding, ...insights.map((v) => v.detail.split('\n')[0])];
       } else if (i === 1 || i === 2) {
-        paragraphs = insights.flatMap((part) => [part.insight, part.detail].filter(Boolean));
+        paragraphs = insights.flatMap((part) =>
+          [part.insight, part.detail, ...(part.depth || []).map((x) => x.title + '\n' + x.text)].filter(
+            Boolean,
+          ),
+        );
       } else if (i === 3) {
         paragraphs = memories.length
           ? [
@@ -171,7 +185,11 @@ const LifeBook = (() => {
           : ['这一页留白，等你有想记录的经历时再来。'];
       } else if (i === 4) {
         paragraphs = [
-          ...insights.flatMap((part) => [part.insight, part.detail]),
+          ...insights.flatMap((part) => [
+            part.insight,
+            part.detail,
+            ...(part.depth || []).map((x) => x.title + '\n' + x.text),
+          ]),
           chapters[4].steps[2].text,
         ];
       }

@@ -120,7 +120,12 @@ function natalData(p, k, back) {
     if (related.length) {
       const near = related[0];
       node('h3', label(near.n) + aspects[near.a] + label(near.m), p);
-      desc(p, Insights.relationship(near));
+      desc(p, ReadingDepth.aspect(c, near).text);
+      if (related.length > 1)
+        ReportView.depth(
+          p,
+          related.slice(1).map((x) => ReadingDepth.aspect(c, x)),
+        );
       table(
         fold(p, '与其他行星的相位 · ' + related.length),
         ['关联星体', '相位', '容许度'],
@@ -142,6 +147,7 @@ function natalData(p, k, back) {
       `${c.sect === 'night' ? '夜盘' : '日盘'} · 热带黄道 · 整宫制 · ${c.ephemeris} · ${state.birth.certainty}`,
     );
     if (state.demo) button(p, '生成我的星盘', birthPanel, 'primary');
+    button(p, '阅读完整本命报告', () => ReportView.fullNatal(state, () => openReading(null)), 'primary');
     heading(p, '从你关心的事出发');
     const topics = node('div', undefined, p, 'switches');
     titles.forEach((title, i) =>
@@ -223,6 +229,9 @@ function clockData(p, id) {
       lead(sub, label(m.lord) + '主限');
       desc(sub, date(m.start) + ' 至 ' + date(m.end));
       if (meanings[m.lord]) hint(sub, meanings[m.lord][0] + ' · ' + meanings[m.lord][1]);
+      ReportView.depth(sub, [ReadingDepth.timeLord(d.natal, m.lord)]);
+      if (current.major === m.lord && current.minor)
+        ReportView.depth(sub, [ReadingDepth.timeLord(d.natal, current.minor.lord)]);
       if (m.subperiods)
         table(
           sub,
@@ -277,6 +286,9 @@ function lotData(p, id) {
         if (now.lotIndices[row] < 0) hint(q, '参考时刻已超出展示范围，下方为历史区间。');
         const t = list[i];
         desc(q, signName(t.sign) + ' · ' + date(t.start) + ' 至 ' + date(t.end));
+        const h = SkyGeometry.wrap(zodiac.indexOf(t.sign) - Math.floor(c.asc / 30), 12) + 1;
+        ReportView.depth(q, [ReadingDepth.section('这段轨迹涉及的领域', ReadingDepth.lordText(c, h))]);
+
         const second = d.cycles.zr_l2[key].filter((x) => x.parent === t.sign);
         const current = StudyTools.at(second, now.time);
         if (current >= 0)
@@ -406,6 +418,7 @@ function yearData(p, id) {
       if (pick && pick.utc_date.startsWith(y)) {
         heading(q, '你在导读中看到的交会');
         desc(q, Journey.transitMeaning(pick));
+        ReportView.depth(q, ReadingDepth.transit(d.natal, pick));
       }
       heading(q, '行运相位');
       if (hits.length) {
@@ -419,6 +432,14 @@ function yearData(p, id) {
             heading(rep, label(item.planet) + aspects[item.aspect] + '本命' + label(item.target));
             desc(rep, item.dates.join('　') + ' UTC');
           }
+        }
+        const interpreted = fold(q, '逐组解读本年所有行运');
+        for (const g of groups) {
+          const title = label(g.planet) + aspects[g.aspect] + '本命' + label(g.target);
+          const detail = fold(interpreted, title);
+          desc(detail, g.dates.join('、') + ' UTC');
+          desc(detail, Insights.crossing(g));
+          ReportView.depth(detail, ReadingDepth.transit(d.natal, g));
         }
         table(
           fold(q, '按日期查看全部交会'),
@@ -484,6 +505,10 @@ function pathData(p, id) {
       const reading = PlacementGuide.read(v.whole_sign_house, n);
       lead(note, reading.summary);
       desc(note, reading.detail);
+      ReportView.depth(
+        note,
+        ReadingDepth.planet(c, n, { links: false }).filter((x) => x.title !== '落宫如何表现'),
+      );
     }
     const hits = d.transits.filter((t) => targets.has(t.target) || (i === 0 && t.target === 'MC'));
     if (hits.length)
@@ -548,10 +573,13 @@ function chartReadings(chart) {
     const h = index + 1,
       info = PlacementGuide.house(h),
       { planets, sign } = SkyGeometry.house(chart, h);
-    const text = [info.about];
+    const text = [info.about, ...ReadingDepth.houseInfo(chart, h).map((x) => x.title + ' · ' + x.text)];
     for (const [key] of planets) {
       const { summary, detail } = PlacementGuide.read(h, key);
-      text.push(label(key) + '落第 ' + h + ' 宫 · ' + summary + detail);
+      text.push(
+        label(key) + '落第 ' + h + ' 宫 · ' + summary + detail,
+        ...ReadingDepth.planet(chart, key).map((x) => x.title + ' · ' + x.text),
+      );
     }
     if (!planets.length) {
       const key = rulers[sign];
@@ -798,6 +826,7 @@ function renderCards(chat, last, id, house = null) {
     });
     if (c.key) node('h3', '从哪里看出来', body);
     if (c.detail) node('p', c.detail, body, 'guidedDetail');
+    if (last.local || house) ReportView.depth(body, c.depth);
     if (c.key) ReportView.explain(body, c);
     if (house && c.residents?.length) {
       const group = node('div', undefined, body, 'placementRows');

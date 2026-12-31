@@ -521,6 +521,40 @@ const ChartReport = (() => {
         ),
       );
     }
+    const themes = { 事业: 0, 财富: 1, 感情: 2, 家庭: 3 };
+    const topic = cards[0];
+    topic.depth =
+      themes[s.focus] === undefined
+        ? [...ReadingDepth.houseInfo(c, p.h), ReadingDepth.timeLord(c, p.k)]
+        : ReadingDepth.theme(c, themes[s.focus]).slice(0, 6);
+    for (const card of cards.slice(1)) {
+      if (card.pair) {
+        const pair = f.pairs.find((x) => x.n + '-' + x.m === card.pair);
+        if (pair) card.depth = [ReadingDepth.aspect(c, pair)];
+      } else if (card.key === 'core')
+        card.depth = [...ReadingDepth.profile(c), ...ReadingDepth.structure(c)];
+      else if (card.key === 'ruler') card.depth = ReadingDepth.planet(c, f.ruler, { links: false });
+      else if (card.key === 'daily')
+        card.depth = ['Mercury', 'Mars'].flatMap((k) =>
+          ReadingDepth.planet(c, k, { links: false }).slice(0, 2),
+        );
+      else if (card.key === 'relationship') card.depth = ReadingDepth.theme(c, 2);
+      else if (card.key === 'work') card.depth = ReadingDepth.theme(c, 0);
+      else if (card.key === 'growth') card.depth = ReadingDepth.nodes(c);
+      else if (card.key === 'balance')
+        card.depth = [
+          ReadingDepth.section(
+            '三个统计维度',
+            '元素说的是传统归类的表达倾向：火偏主动，土偏落实，风偏交流，水偏感受。模式区分开创、维持、调整。阴阳是星座的传统分类，与性别、能力和好坏无关。',
+          ),
+          ReadingDepth.section(
+            '哪些结构值得核对',
+            f.patterns.length
+              ? f.patterns.map((x) => x.title + '（' + names(x.keys) + '）：' + x.explain).join('；')
+              : '按当前容许度未检出大三角、T 三角或同座三颗以上行星的结构。还可以继续阅读实际存在的两星相位。',
+          ),
+        ];
+    }
     return cards;
   }
   function responseKey(s, card) {

@@ -460,7 +460,15 @@ function localReading(chapter, start = 0) {
   $('panel').classList.add('guided');
   renderCards(p, { sections: chapter.insights, cardIndex: start, local: true }, null);
   desc(fold(p, '这些依据是怎样算的'), chapter.why);
-  if (stage === 0) ReportView.basis(p, state);
+  if (stage === 0) {
+    button(
+      p,
+      '阅读完整本命报告',
+      () => ReportView.fullNatal(state, () => localReading(chapter, start)),
+      'primary',
+    );
+    ReportView.basis(p, state);
+  }
   const actions = cmd(p);
   button(actions, '回到导读', () => $('panel').close(), 'subtle');
   if (isLocal)
