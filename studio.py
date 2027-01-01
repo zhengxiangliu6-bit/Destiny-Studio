@@ -58,6 +58,8 @@ def main():
     flags.add_argument('--offline', action='store_true', help='Skip Git and package downloads')
     flags.add_argument('--update-only', action='store_true', help='Sync once and exit')
     flags.add_argument('--repair', action='store_true', help='Reinstall isolated project dependencies')
+    flags.add_argument('--configure-key', action='store_true', help='Save DeepSeek Key in the OS vault')
+    flags.add_argument('--key-status', action='store_true', help='Show credential status without revealing the Key')
     parser.add_argument('--after-update', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
     os.chdir(ROOT)
@@ -72,6 +74,9 @@ def main():
             return subprocess.call([sys.executable, '-X', 'utf8', str(ROOT / 'studio.py'),
                                     '--after-update', *sys.argv[1:]])
     python = prepare(args.offline, args.repair)
+    if args.configure_key or args.key_status:
+        return subprocess.call([str(python), '-X', 'utf8', str(ROOT / 'credential_cli.py'),
+                                'configure' if args.configure_key else 'status'])
     stop = threading.Event()
     if not args.offline:
         log('运行期间每 3 分钟检查一次源码更新。按 Ctrl+C 停止服务和检查。')

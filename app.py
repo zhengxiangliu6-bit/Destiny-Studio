@@ -25,7 +25,7 @@ except ModuleNotFoundError as exc:
     NATIVE_AVAILABLE = False
 from deepseek import router as deepseek_router
 
-app = FastAPI(title='Destiny Studio', version='2.3.0', docs_url=None, redoc_url=None)
+app = FastAPI(title='Destiny Studio', version='2.3.1', docs_url=None, redoc_url=None)
 PROMPTS = json.loads((ROOT / 'web/review-prompts.json').read_text(encoding='utf-8'))
 
 

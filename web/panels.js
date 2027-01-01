@@ -1408,7 +1408,7 @@ function guidePanel(id = selected, mode = 'chapter', follow = null) {
     clearTest,
   );
   const storage = hint(settings, '正在检查本机凭据…');
-  hint(settings, '测试只发送固定短句，可能产生少量费用。');
+  hint(settings, '推荐在 CMD 运行 start.cmd --configure-key，仅在本机后台配置一次。测试只发送固定短句，可能产生少量费用。');
   const testStatus = node('p', '', settings, 'aiTestStatus');
   testStatus.setAttribute('role', 'status');
   function clearTest() {
@@ -1421,12 +1421,11 @@ function guidePanel(id = selected, mode = 'chapter', follow = null) {
   }
   key.oninput = clearTest;
   const actions = cmd(settings);
-  button(actions, '直接保存（不测试）', async () => {
+  const saveButton = button(actions, '直接保存（不测试）', async () => {
     lock(true);
     try {
       await saveConfig();
-      testStatus.textContent =
-        deepseekSettings.storage === 'secure' ? '配置已经保存，尚未验证连接。' : '已在本次服务中启用。';
+      testStatus.textContent = '配置已经保存，尚未验证连接。';
     } catch (e) {
       testStatus.textContent = e.message;
     } finally {
@@ -1465,7 +1464,7 @@ function guidePanel(id = selected, mode = 'chapter', follow = null) {
     },
     'primary',
   );
-  button(actions, '清除密钥', async () => {
+  const clearButton = button(actions, '清除密钥', async () => {
     lock(true);
     try {
       const r = await fetch('/api/deepseek/config', { method: 'DELETE' });
@@ -1476,9 +1475,7 @@ function guidePanel(id = selected, mode = 'chapter', follow = null) {
       showConfig(v);
       consent.checked = false;
       testStatus.classList.remove('success');
-      testStatus.textContent = v.configured
-        ? '已清除临时密钥，系统中仍有配置。'
-        : '已清除当前 DeepSeek 配置。';
+      testStatus.textContent = '已清除当前 DeepSeek 配置。';
     } catch (e) {
       testStatus.textContent = e.message;
     } finally {
@@ -1506,8 +1503,8 @@ function guidePanel(id = selected, mode = 'chapter', follow = null) {
       : v.storage === 'locked'
         ? '系统凭据暂不可读，请检查凭据管理器。'
         : v.storage === 'unavailable'
-          ? '安全存储不可用。仅本次服务运行有效。'
-          : '填写后可先测试，连接成功才自动保存。';
+          ? '安全存储不可用，不能持久保存。请在 CMD 运行 start.cmd --repair 后重试。'
+          : '尚未配置。可在 CMD 中安全配置一次，或在这里直接保存。';
     settings.querySelector('summary').textContent = v.configured
       ? 'DeepSeek · 已配置'
       : 'DeepSeek 设置与连接测试';
@@ -1673,6 +1670,7 @@ function guidePanel(id = selected, mode = 'chapter', follow = null) {
   button(p, '其他模型与使用说明', legacyGuidePanel, 'subtle');
   if (!portrait) button(p, '返回本章资料', () => openReading(id), 'subtle');
   function configured() {
+    if (!configReady) return false;
     if (deepseekSettings.configured && !key.value.trim() && model.value === deepseekSettings.model)
       return true;
     settings.open = true;
@@ -1724,26 +1722,42 @@ function guidePanel(id = selected, mode = 'chapter', follow = null) {
       }
     }
   }
-  showConfig(deepseekSettings);
-  settings.open = !deepseekSettings.configured && !(portrait && Insights.cachedPortrait(state));
-  redraw();
-  fetch('/api/deepseek/config', { cache: 'no-store' })
-    .then(async (r) => {
+  let configReady = false;
+  const reloadButton = button(actions, '重新读取本机配置', loadConfig, 'subtle');
+  async function loadConfig() {
+    if (busy) return;
+    configReady = false;
+    const fields = [key, model, saveButton, testButton, clearButton, ask, reloadButton];
+    fields.forEach((el) => { el.disabled = true; });
+    settings.querySelector('summary').textContent = 'DeepSeek · 正在检查本机凭据';
+    storage.textContent = '正在检查本机凭据…';
+    testStatus.textContent = '';
+    try {
+      const r = await fetch('/api/deepseek/config', { cache: 'no-store' });
       if (!r.ok) throw Error('无法读取配置，请确认已启动最新版服务。');
-      return r.json();
-    })
-    .then((v) => {
-      if (!settings.isConnected || busy || key.value || model.value !== deepseekSettings.model) return;
+      const v = await r.json();
+      if (!settings.isConnected) return;
+      // Only the server's confirmed status is authoritative.
+      if (v.model !== deepseekSettings.model || v.configured !== deepseekSettings.configured)
+        deepseekSettings.tested = null;
       showConfig(v);
+      configReady = true;
       settings.open = !v.configured && !(portrait && Insights.cachedPortrait(state));
       testStatus.textContent = deepseekSettings.tested || '';
-    })
-    .catch((e) => {
+    } catch {
       if (settings.isConnected) {
         settings.open = true;
-        testStatus.textContent = e.message;
+        storage.textContent = '无法确认本机配置。请检查服务是否运行，再重新读取，不必重新输入 Key。';
+        settings.querySelector('summary').textContent = 'DeepSeek · 配置状态未确认';
       }
-    });
+    } finally {
+      fields.forEach((el) => { el.disabled = !configReady; });
+      reloadButton.disabled = false;
+    }
+  }
+  settings.open = false;
+  redraw();
+  loadConfig();
 }
 function validSections(v) {
   return (

@@ -175,14 +175,14 @@ class DeepSeekTests(unittest.TestCase):
             self.assertFalse(self.client.delete('/api/deepseek/config').json()['configured'])
         self.assertFalse(self.store.status()['configured'])
 
-    def test_session_fallback(self):
+    def test_unavailable_vault_never_reports_temporary_save(self):
         with patch('deepseek.credentials', CredentialStore(lambda: None)):
             r = self.client.post('/api/deepseek/config', json={'key': KEY})
-            self.assertEqual(r.json()['storage'], 'session')
+            self.assertEqual(r.status_code, 503)
             self.assertNotIn(KEY, r.text)
-            self.assertEqual(self.client.post('/api/deepseek/test', json={'consent': True}).status_code, 200)
-            self.assertFalse(self.client.delete('/api/deepseek/config').json()['configured'])
-        self.assertFalse(CredentialStore(lambda: None).status()['configured'])
+            self.assertFalse(self.client.get('/api/deepseek/config').json()['configured'])
+            self.assertEqual(self.client.post('/api/deepseek/test', json={'consent': True}).status_code, 400)
+            self.assertFalse(self.calls)
 
     def test_invalid_card_output_is_not_rendered_as_chat(self):
         for content in ('plain chat', '{"sections":[]}', '{"sections":[1,2,3]}'):

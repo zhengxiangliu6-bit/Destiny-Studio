@@ -1,4 +1,4 @@
-# Destiny Studio 2.3 · 命运星图
+# Destiny Studio 2.3.1 · 命运星图
 
 **本机体验版** · 从出生资料开始，先读全盘，再循着一个问题探索七章，最后整理成自己的《人生之书》。第一次使用可以直接选「体验示例星盘」。示例为虚构资料。
 
@@ -17,8 +17,8 @@ git switch feature/destiny-v2 && git pull --ff-only origin feature/destiny-v2 &&
 还没有代码的用户，从存放项目的上级目录运行以下命令。
 
 ```bat
-git clone --single-branch --branch feature/destiny-v2 https://github.com/zhengxiangliu6-bit/Destiny-Studio.git Destiny-Studio-v2
-cd Destiny-Studio-v2
+git clone --single-branch --branch feature/destiny-v2 https://github.com/zhengxiangliu6-bit/Destiny-Studio.git Destiny-Studio
+cd Destiny-Studio
 start.cmd
 ```
 
@@ -35,6 +35,8 @@ start.cmd
 | `start.cmd --update-only` | 只检查并更新一次代码，随后退出。也可用于自己配置的 Windows 计划任务。 |
 | `start.cmd --offline` | 依赖就绪后，跳过 Git 和安装下载。此参数不禁止你主动授权使用 DeepSeek。 |
 | `start.cmd --repair` | 重试安装本机服务依赖与可选星历包。 |
+| `start.cmd --configure-key` | 在本机 CMD 隐藏输入并持久保存 DeepSeek 密钥，随后退出。 |
+| `start.cmd --key-status` | 查询密钥配置状态与模型，不显示密钥，不调用 DeepSeek。 |
 
 启动器把依赖放到项目独立的 `.venv-studio`。首次安装需要联网。优先选用 Swiss Ephemeris 预编译包，找不到匹配的包时跳过 C++ 编译，改用浏览器内置星历引擎。两种模式均可在本机配置与调用 DeepSeek。出生信息界面会标明当前引擎，也可以访问 [计算引擎状态](http://127.0.0.1:8765/api/runtime)。静态托管版没有本机密钥入口。
 
@@ -98,21 +100,39 @@ schtasks /Create /TN "DestinyStudioV2Sync" /SC MINUTE /MO 5 /IT /TR "%CD%\.venv-
 
 ## 配置本机 DeepSeek
 
-1. 点左下角「AI 向导」，展开「DeepSeek 设置与连接测试」。已配置时标题为「DeepSeek · 已配置」。默认模型为 `deepseek-flash`，也可选 `deepseek-v4-pro`。
-2. 在密码框里输入自己的 API Key，点「测试并保存」。测试只向 DeepSeek 发送固定短句，成功收到正文后才保存新配置。连接测试失败时原配置保持不变。「直接保存（不测试）」会跳过连接检查并可能替换原配置。
+推荐 Windows 用户在本机 CMD 中一次配置，使用当前项目目录（例如 `D:\Destiny-Studio`，不要重复克隆）：
+
+```cmd
+cd /d D:\Destiny-Studio
+git branch --show-current
+```
+
+如果当前是 `feature/destiny-v2`，先停止正在运行的服务，再执行：
+
+```cmd
+git pull --ff-only origin feature/destiny-v2
+start.cmd --configure-key
+start.cmd --key-status
+start.cmd
+```
+
+在隐藏输入提示中填写自己的 Key，不要把 Key 添加到命令参数。已配置时直接回车保留原值。配置命令写入当前 Windows 用户的凭据管理器，并确认可读；状态命令只显示是否已配置和模型。二者不会调用 DeepSeek。成功配置后，以后只需运行 `start.cmd`。请使用同一 Windows 用户运行后台。其他分支请先确认工作区干净，再自行切换试用分支；不要强制覆盖本地修改。
+
+1. 点左下角「AI 向导」，它将自动检查后台配置。已配置时标题为「DeepSeek · 已配置」，无需输入 Key。默认模型为 `deepseek-flash`，也可选 `deepseek-v4-pro`。
+2. 如需更换模型或密钥，可以在设置中操作。「测试并保存」仅在连接测试成功后保存，「直接保存（不测试）」不发模型请求。也可再次运行 CMD 配置命令替换密钥。
 3. 看到「已保存在系统凭据管理器」后，关闭并重启本机服务。重新打开向导，密钥框留空，点「测试连接」。核对模型、耗时和返回的用量信息。测试可能产生费用。
 4. 在第五宫点「宫位解读」→「用 AI 解读第 5 宫」。按需附上当前落点的对话摘录，勾选本次传输授权，再点「开始 AI 解读」。点击依据可点亮对应星图目标。切换段落和重读均不再次请求模型。
 5. 第七章先选「整理书页与导出」，核对要收录的章节。点「AI 综合成书」，按需分别勾选手记与回应、回顾、此前对话，再勾选授权并点「生成人生之书」。完成后点「进入 AI 书页」。给未来的信不会进入模型请求。
 
 | 提示 | 处理方式 |
 | --- | --- |
-| 仅本次服务运行有效 | 当前系统没有可用的安全存储。可在同一进程中刷新页面，重启服务后需重新输入。 |
+| 系统安全凭据不可用 | 本版不再退回临时内存保存。运行 `start.cmd --repair`，检查 Windows 凭据管理器后重试。 |
 | 系统凭据暂不可读 | 在相同的系统用户下检查凭据管理器或解锁钥匙串，再打开向导。 |
 | HTTP 401 或 402 | 分别核对密钥、账户余额。 |
 | HTTP 429 或超时 | 稍后手动再试。应用不会自动重复付费请求。 |
 | 解读结构不完整或依据无法核对 | 该次内容不会记入档案。可缩短问题后重试。 |
 
-密钥在输入时经本机页面交给 Python 服务。服务通过系统凭据后端保存，读取配置的接口只返回状态和模型名。同一系统用户下的主分支和试用分支共用这个凭据。点「清除密钥」会影响两版。程序不会把 DeepSeek 密钥存入浏览器持久存储、源码、探索档案或书页。请勿把它写进提问、笔记、截图或 GitHub。
+推荐由 CMD 隐藏输入直接写入 Windows 凭据管理器，不经过浏览器；也保留本机页面配置入口。Windows 使用原生凭据后端与本机持久化级别。服务通过系统凭据后端保存，读取配置的接口只返回状态和模型名。同一系统用户下的主分支和试用分支共用这个凭据。点「清除密钥」会影响两版。程序不会把 DeepSeek 密钥存入浏览器持久存储、源码、探索档案或书页。请勿把它写进提问、笔记、截图、命令参数、环境文件或 GitHub。系统凭据保护不能防止同一 Windows 用户身份运行的恶意程序读取密钥。
 
 DeepSeek 专用接口固定为 `https://api.deepseek.com/chat/completions`。前六章各 3–5 张卡片，第七章 5–7 张。关闭模型思考模式，单次最大输出分别为 2200 和 3600 token，测试为 64 token。服务商可能计费和留存输入。可查阅 [模型说明](https://api-docs.deepseek.com/quick_start/pricing/) 和 [JSON 输出说明](https://api-docs.deepseek.com/guides/json_mode/)。
 

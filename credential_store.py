@@ -1,5 +1,6 @@
-"""Only the current user's OS vault or this server process may hold a secret."""
+"""Persist credentials only in the current user's trusted OS vault."""
 import json
+import sys
 from threading import RLock
 
 SERVICE = 'Destiny Studio / DeepSeek'
@@ -13,6 +14,15 @@ TRUSTED_MODULES = {
 
 def secure_backend():
     try:
+        if sys.platform == 'win32':
+            # Use the native Windows vault even if a global keyring configuration
+            # selects a different backend. Persist across Windows logon sessions.
+            from keyring.backends.Windows import WinVaultKeyring
+            backend = WinVaultKeyring()
+            if backend.priority <= 0:
+                return None
+            backend.persist = 'local machine'
+            return backend
         import keyring
         backend = keyring.get_keyring()
         if type(backend).__module__ == 'keyring.backends.chainer':
@@ -29,7 +39,6 @@ class CredentialStore:
     def __init__(self, backend_factory=secure_backend):
         self.backend_factory = backend_factory
         self.lock = RLock()
-        self.session = None
 
     @staticmethod
     def _read_vault(backend):
@@ -44,8 +53,6 @@ class CredentialStore:
 
     def read(self):
         with self.lock:
-            if self.session is not None:
-                return self.session, 'session'
             try:
                 backend = self.backend_factory()
                 if backend is not None:
@@ -68,26 +75,26 @@ class CredentialStore:
                 if not existing:
                     raise ValueError('请先填写 API Key。')
                 key = existing[0]
+            if not isinstance(key, str) or not 1 <= len(key) <= 500 or any(not 33 <= ord(c) <= 126 for c in key):
+                raise ValueError('API Key 格式无效。')
+            if model not in (DEFAULT_MODEL, 'deepseek-v4-pro'):
+                raise ValueError('模型无效。')
             try:
                 backend = self.backend_factory()
-                if backend is None:
-                    if storage == 'secure':
-                        raise RuntimeError()
-                    self.session = (key, model)
-                    return self.status()
+            except Exception:
+                backend = None
+            if backend is None:
+                raise RuntimeError('系统安全凭据不可用，未保存。请运行 start.cmd --repair 后重试。')
+            try:
                 backend.set_password(SERVICE, ACCOUNT, json.dumps({'key': key, 'model': model}))
                 if self._read_vault(backend) != (key, model):
                     raise RuntimeError()
-                self.session = None
                 return {'configured': True, 'storage': 'secure', 'model': model}
             except Exception:
                 raise RuntimeError('无法确认凭据写入成功，请检查系统凭据管理器。') from None
 
     def clear(self):
         with self.lock:
-            if self.session is not None:
-                self.session = None
-                return self.status()
             try:
                 backend = self.backend_factory()
                 if backend is None:
