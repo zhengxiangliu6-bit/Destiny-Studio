@@ -742,6 +742,7 @@ function exportBook(html) {
     }
     for (const m of state.messages[i] || []) {
       if (m.role === 'assistant' && validSections(m.sections)) {
+        if (m.notice) node('p', m.notice, doc.body);
         for (const c of m.sections) {
           const block = node('article', undefined, doc.body);
           node('h3', c.title, block);
@@ -757,6 +758,7 @@ function exportBook(html) {
 }
 function renderCards(chat, last, id, house = null) {
   const cards = last.sections;
+  if (last.notice) hint(chat, last.notice);
   const reader = node('section', undefined, chat, 'guidedReader');
   const directory =
     last.local && cards.length > 5 ? fold(reader, '阅读目录 · ' + cards.length + ' 段') : null;
@@ -1048,6 +1050,7 @@ async function runStudy(b, old, remember = false) {
                   : {}),
                 ...(typeof scope === 'string' && /^[a-zA-Z0-9-]{1,25}$/.test(scope) ? { scope } : {}),
                 ...(truncated ? { truncated: true } : {}),
+                ...(typeof v.notice === 'string' && v.notice.length <= 300 ? { notice: v.notice } : {}),
                 ...(validSections(sections)
                   ? {
                       sections,
@@ -1090,26 +1093,6 @@ async function runStudy(b, old, remember = false) {
     busy = false;
   }
 }
-const cities = {
-  北京: [39.9042, 116.4074],
-  上海: [31.2304, 121.4737],
-  广州: [23.1291, 113.2644],
-  深圳: [22.5431, 114.0579],
-  杭州: [30.2741, 120.1551],
-  南京: [32.0603, 118.7969],
-  成都: [30.5728, 104.0668],
-  重庆: [29.563, 106.5516],
-  武汉: [30.5928, 114.3055],
-  西安: [34.3416, 108.9398],
-  '福建 · 福州': [26.0745, 119.2965],
-  '福建 · 厦门': [24.4798, 118.0894],
-  '福建 · 泉州': [24.8741, 118.6757],
-  '福建 · 南安': [24.9612, 118.3849],
-  '福建 · 德化': [25.49, 118.24],
-  香港: [22.3193, 114.1694, 'Asia/Hong_Kong'],
-  台北: [25.033, 121.5654, 'Asia/Taipei'],
-  新加坡: [1.3521, 103.8198, 'Asia/Singapore'],
-};
 function birthPanel() {
   BirthFlow.open();
 }
@@ -1626,6 +1609,7 @@ function guidePanel(id = selected, mode = 'chapter', follow = null) {
             ...(portrait ? { portraitKey: Insights.portraitKey(state) } : {}),
             scope,
             truncated: result.truncated,
+            ...(result.notice ? { notice: result.notice } : {}),
           },
         );
         if (current !== 6) revise();
@@ -1643,7 +1627,7 @@ function guidePanel(id = selected, mode = 'chapter', follow = null) {
           block: 'start',
           behavior: calm.matches ? 'auto' : 'smooth',
         });
-        $('status').textContent = '解读完成 · ' + usageText(result);
+        $('status').textContent = (result.notice ? '部分解读已保留' : '解读完成') + ' · ' + usageText(result);
       } catch (e) {
         $('status').textContent = e.message;
       } finally {

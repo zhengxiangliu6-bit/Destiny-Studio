@@ -19,7 +19,13 @@ const BirthFlow = (() => {
       <p class="muted" id="timeHelp"></p>
     </div>
     <div data-step="1">
-      <label>出生地点<select name="city"><option value="">选择城市中心或手动输入坐标</option></select></label>
+      <label>搜索出生地点<input name="placeQuery" type="search" placeholder="例如 南安、福建泉州南安" maxlength="60"></label>
+      <label id="matchLabel" hidden>搜索结果<select name="placeMatches"></select></label>
+      <p class="muted" id="placeSearchStatus" role="status"></p>
+      <label>省级地区<select name="province"></select></label>
+      <label id="cityLabel" hidden>城市 / 市辖区<select name="city"></select></label>
+      <label id="districtLabel" hidden>区县<select name="district"></select></label>
+      <p id="chosenPlace" class="muted" role="status"></p>
       <details id="coordinates"><summary>手动输入坐标和时区</summary>
         <div class="fields" id="coordinatesFields">
           <label>纬度 · 北为正<input type="number" name="lat" step="any" min="-65.99999" max="65.99999" required placeholder="例如 31.23"></label>
@@ -44,7 +50,67 @@ const BirthFlow = (() => {
     let step = 0,
       review = null;
     f.year.value = new Date().getFullYear();
-    for (const name of Object.keys(cities)) node('option', name, f.city).value = name;
+    let selectedPlace = null;
+    function options(select, list, first, full = false) {
+      select.replaceChildren();
+      node('option', first, select).value = '';
+      for (const place of list) node('option', full ? ChinaPlaces.label(place.id) : place.name, select).value = place.id;
+    }
+    function setChildren(parent, select, labelId, first) {
+      const list = ChinaPlaces.children(parent);
+      options(select, list, first);
+      $(labelId).hidden = !list.length;
+      return list;
+    }
+    function clearCoordinates() {
+      selectedPlace = null;
+      f.lat.value = f.lon.value = '';
+      $('chosenPlace').textContent = '';
+      locationText();
+    }
+    function applyPlace(id) {
+      const place = ChinaPlaces.get(id);
+      if (!place) return;
+      selectedPlace = id;
+      f.lat.value = place.lat;
+      f.lon.value = place.lon;
+      f.tz.value = ChinaPlaces.timezone(id);
+      f.fold.value = '';
+      coords.open = false;
+      $('chosenPlace').textContent = ChinaPlaces.label(id) + ' · 代表坐标，可手动修正' +
+        (id.startsWith('tw') ? '（台湾地区部分资料为较早快照）' : '');
+      locationText();
+    }
+    function selectPath(id) {
+      const path = ChinaPlaces.path(id);
+      if (!path.length) return;
+      f.province.value = path[0].id;
+      setChildren(path[0].id, f.city, 'cityLabel', '选择城市或区县');
+      f.city.value = path[1]?.id || '';
+      setChildren(path[1]?.id || '-', f.district, 'districtLabel', '选择区县（可选）');
+      f.district.value = path[2]?.id || '';
+      applyPlace(id);
+    }
+    options(f.province, ChinaPlaces.children(''), '选择省级地区 / 手动填写');
+    setChildren('-', f.city, 'cityLabel', '选择城市或区县');
+    setChildren('-', f.district, 'districtLabel', '选择区县（可选）');
+    f.placeQuery.oninput = () => {
+      const q = f.placeQuery.value.trim();
+      const {total, matches} = ChinaPlaces.search(q);
+      options(f.placeMatches, matches, '请选择匹配地点', true);
+      $('matchLabel').hidden = !matches.length;
+      $('placeSearchStatus').textContent = !q ? '' : total
+        ? '找到 ' + total + ' 个地点' + (total > matches.length ? '，请输入更完整地名缩小范围。' : '，请选择。')
+        : '没有匹配地点，可使用省市区县选择或手动填写坐标。';
+    };
+    f.placeQuery.onkeydown = e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!$('matchLabel').hidden) f.placeMatches.focus();
+      }
+    };
+    f.placeMatches.onchange = () => { if (f.placeMatches.value) selectPath(f.placeMatches.value); };
+
     if (!state.demo)
       for (const k of ['birth', 'lat', 'lon', 'tz', 'certainty', 'year', 'fold'])
         f[k].value = state.birth[k] ?? '';
@@ -62,7 +128,7 @@ const BirthFlow = (() => {
         : '按出生地当时钟表上的时间填写。来源和精度会影响解读中怎样使用上升与宫位。';
       $('locationHelp').textContent = limited
         ? '日期速览只使用当地日期和时区，可以直接修改时区。'
-        : '城市使用中心坐标。出生在附近区县时，可以展开修改。';
+        : '全国省市区县离线检索。所选地点是近似代表点，不是精确出生地址；如有更准确的 WGS84 经纬度，请手动修正。少数行政名称可能已变更。';
       for (const k of ['lat', 'lon', 'year', 'fold', 'certainty']) f[k].disabled = limited;
       locationText();
     }
@@ -125,11 +191,12 @@ const BirthFlow = (() => {
         );
       desc(
         page,
-        (f.city.value || '手动填写') +
+        (selectedPlace ? ChinaPlaces.label(selectedPlace) : '手动填写') +
           ' · ' +
           b.tz +
           (limited ? '' : ' · 纬度 ' + b.lat + '° / 经度 ' + b.lon + '°'),
       );
+      if (selectedPlace && !limited) hint(page, '已使用近似代表坐标，而非具体出生地点。' + (selectedPlace.startsWith('tw') ? ' 台湾地区部分行政名称与代表点来自较早快照。' : ''));
       if (!limited) desc(page, '探索起始年 ' + b.year + ' · 热带黄道 · 整宫制 · 平交点');
       hint(
         page,
@@ -143,21 +210,36 @@ const BirthFlow = (() => {
       button(edits, '修改地点', () => show(1), 'subtle');
     }
     f.unknown.onchange = updateMode;
-    f.city.onchange = () => {
-      if (!f.city.value) {
-        coords.open = true;
-        return;
-      }
-      const [lat, lon, tz = 'Asia/Shanghai'] = cities[f.city.value];
-      f.lat.value = lat;
-      f.lon.value = lon;
-      f.tz.value = tz;
-      coords.open = false;
+    f.province.onchange = () => {
+      const id = f.province.value;
+      const list = setChildren(id || '-', f.city, 'cityLabel', '选择城市或区县');
+      setChildren('-', f.district, 'districtLabel', '选择区县（可选）');
+      f.placeMatches.value = '';
+      clearCoordinates();
+      if (id) {
+        f.tz.value = ChinaPlaces.timezone(id);
+        if (!list.length) applyPlace(id);
+      } else coords.open = true;
       locationText();
+    };
+    f.city.onchange = () => {
+      const id = f.city.value;
+      setChildren(id || '-', f.district, 'districtLabel', '选择区县（可选）');
+      f.placeMatches.value = '';
+      if (id) applyPlace(id);
+      else clearCoordinates();
+    };
+    f.district.onchange = () => {
+      f.placeMatches.value = '';
+      applyPlace(f.district.value || f.city.value);
     };
     for (const k of ['lat', 'lon', 'tz'])
       f[k].oninput = () => {
-        f.city.value = '';
+        selectedPlace = null;
+        f.province.value = f.placeMatches.value = '';
+        setChildren('-', f.city, 'cityLabel', '选择城市或区县');
+        setChildren('-', f.district, 'districtLabel', '选择区县（可选）');
+        $('chosenPlace').textContent = '手动坐标 / 时区';
         locationText();
       };
     // Validate only visible controls. No placeholder hour ever enters the regular study.

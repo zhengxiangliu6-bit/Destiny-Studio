@@ -83,19 +83,59 @@ class DeepSeekTests(unittest.TestCase):
             self.reply['choices'][0]['message']['content'] = json.dumps({'sections': cards})
             return self.client.post('/api/deepseek/explore', json={
                 **BASE, 'stage': stage, 'consent': consent, 'payload': payload})
-        valid = ['E1', 'E3', 'E2', 'E5']
+        table = catalogue(payload, 1)
+        def ref(target, prefix=None):
+            return next(k for k, v in table.items() if v['target'] == target
+                        and (prefix is None or v['label'].startswith(prefix)))
+        valid = [ref('h10', '第 10 宫主'), ref('Sun'), ref('Moon'), ref('Jupiter')]
         self.assertEqual(send(valid, stage=3).status_code, 400)
         self.assertEqual(send(valid, consent=False).status_code, 400)
         self.assertFalse(self.calls)
         result = send(valid)
         self.assertEqual(result.status_code, 200, result.text)
         self.assertEqual(result.json()['sections'][0]['anchor'], 'h10')
+        self.assertEqual(result.json()['notice'], '')
         self.assertNotIn('private', self.calls[-1].content.decode())
         self.assertNotIn(chart['utc'], self.calls[-1].content.decode())
         self.assertIn('全盘初读', json.loads(self.calls[-1].content)['messages'][0]['content'])
-        for invalid in (valid[:3], ['E3','E4','E5','E3'], ['E1','E1','E2','E2'], valid[:3]+['E9999']):
+        for invalid in (valid[:2], [valid[0], valid[0], valid[1], valid[1]], ['E9999'] * 4):
             self.assertEqual(send(invalid).status_code, 502)
         self.assertEqual(send(valid, repeat=True).status_code, 502)
+
+        # Harmless presentation variations and one invalid card must not throw
+        # away the three grounded, distinct cards. No fabricated reference survives.
+        result = send([valid[0].lower(), '[' + valid[1] + ']', {'id': valid[2]}, 'E9999'])
+        self.assertEqual(result.status_code, 200, result.text)
+        self.assertEqual(len(result.json()['sections']), 3)
+        self.assertIn('已舍弃', result.json()['notice'])
+        self.assertNotIn('E9999', result.text)
+        self.assertIn('仅保留部分解读', send(valid[:3]).json()['notice'])
+
+        # No visual icon is required for a valid, calculated theme reference.
+        payload['visual_targets'] = []
+        result = send(valid)
+        self.assertEqual(result.status_code, 200, result.text)
+        self.assertEqual(result.json()['notice'], '')
+        self.assertEqual(result.json()['sections'][0]['anchor'], '')
+
+        # Missing theme coverage is explicitly partial, rather than falsely complete.
+        result = send([ref('Sun'), ref('Jupiter'), ref('Saturn'), ref('Mars')])
+        self.assertEqual(result.status_code, 200, result.text)
+        self.assertIn('主题的依据未覆盖', result.json()['notice'])
+
+        # A fenced JSON response and a joined string of known reference IDs
+        # are recoverable without a second paid request.
+        cards = [{**CARD, 'insight': str(i), 'evidence': k, 'question': None}
+                 for i, k in enumerate(valid)]
+        cards[0]['evidence'] = valid[0] + '、' + valid[1]
+        self.reply['choices'][0]['message']['content'] = ' ```json\n' + json.dumps({'sections': cards}) + '\n``` '
+        before = len(self.calls)
+        r = self.client.post('/api/deepseek/explore', json={**BASE, 'stage': 1, 'payload': payload})
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(len(self.calls), before + 1)
+        self.assertEqual(len(r.json()['sections'][0]['evidence']), 2)
+        self.assertEqual(r.json()['sections'][0]['question'], '')
+
 
     def test_each_chapter_and_final_report(self):
         chart = json.loads((Path(__file__).parents[1] / 'web/sample.json').read_text(encoding='utf-8'))['data']['natal']

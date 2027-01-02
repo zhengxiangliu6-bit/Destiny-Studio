@@ -1,6 +1,8 @@
 """Create short citation labels from the current chart, independently of model prose."""
 from itertools import combinations
 from math import isfinite
+import re
+import unicodedata
 
 BODIES = dict(zip(
     'Sun Moon Mercury Venus Mars Jupiter Saturn Uranus Neptune Pluto ASC MC'.split(),
@@ -63,9 +65,10 @@ def catalogue(data, stage):
         if stage == 7:
             anchor = 'b' + str(chapter)
         sources['E' + str(len(sources) + 1)] = {
-            'label': text, 'anchor': anchor if anchor in targets else ''}
+            'label': text, 'anchor': anchor if anchor in targets else '', 'target': anchor}
 
-    if stage != 7:
+    # Full-chart readings cite computed facts, not display-only labels.
+    if stage != 7 and data.get("purpose") != "portrait":
         for key, name in targets.items():
             add(name, key)
 
@@ -147,29 +150,60 @@ def catalogue(data, stage):
     return sources
 
 
-def resolve_card(item, sources):
+def evidence_id(ref, sources):
+    # Normalize presentation only. Never make up a missing source or accept a
+    # paraphrase as if it were a verified chart fact.
+    if isinstance(ref, dict) and set(ref) == {'id'}:
+        ref = ref['id']
+    if not isinstance(ref, str):
+        raise ValueError('invalid reference')
+    ref = unicodedata.normalize('NFKC', ref).strip()
+    if ref in sources:
+        return ref
+    for key, source in sources.items():
+        if unicodedata.normalize('NFKC', source['label']).strip() == ref:
+            return key
+    match = re.fullmatch(r'\[?\s*[eE]\s*0*(\d{1,6})\s*\]?', ref)
+    if match:
+        key = 'E' + str(int(match[1]))
+        if key in sources:
+            return key
+    # Accept ID followed by its exact canonical label, not an invented gloss.
+    match = re.fullmatch(r'\[?([eE]\d{1,6})\]?\s*[:：]\s*(.+)', ref)
+    if match:
+        key = 'E' + str(int(match[1][1:]))
+        if key in sources and unicodedata.normalize('NFKC', sources[key]['label']) == match[2].strip():
+            return key
+    raise ValueError('unknown reference')
+
+
+def resolve_card(item, sources, *, include_refs=False):
     """Only known labels can become evidence. Untrusted model anchors never drive the UI."""
+    if not isinstance(item, dict):
+        raise ValueError('invalid card')
     card = {}
     for name, maxlen in [('title', 60), ('insight', 180), ('detail', 500), ('question', 150)]:
         value = item.get(name, '')
+        if name == 'question' and value is None:
+            value = ''
         if not isinstance(value, str) or len(value) > maxlen or (name != 'question' and not value.strip()):
-            raise ValueError()
+            raise ValueError('invalid text')
         card[name] = value.strip()
     refs = item.get('evidence')
+    if isinstance(refs, str):
+        # A string containing several IDs is a common harmless JSON shape variation.
+        normalized = unicodedata.normalize('NFKC', refs).strip()
+        if re.fullmatch(r'\[?\s*[eE]\s*\d+\s*\]?(?:[\s,，、;；]+\[?\s*[eE]\s*\d+\s*\]?)*', normalized):
+            refs = re.findall(r'[eE]\s*\d+', normalized)
+        else:
+            refs = [refs]
     if not isinstance(refs, list) or not 1 <= len(refs) <= 3:
-        raise ValueError()
-    matches = []
-    for ref in refs:
-        if not isinstance(ref, str):
-            raise ValueError()
-        found = sources.get(ref.strip())
-        if not found:
-            found = next((v for v in sources.values() if v['label'] == ref.strip()), None)
-        if not found:
-            raise ValueError()
-        if found not in matches:
-            matches.append(found)
+        raise ValueError('invalid evidence list')
+    ids = list(dict.fromkeys(evidence_id(ref, sources) for ref in refs))
+    matches = [sources[key] for key in ids]
     card['evidence'] = [v['label'] for v in matches]
-    card['anchors'] = [v['anchor'] for v in matches]
-    card['anchor'] = next((k for k in card['anchors'] if k), '')
+    card['anchors'] = list(dict.fromkeys(v['anchor'] for v in matches if v['anchor']))
+    card['anchor'] = next(iter(card['anchors']), '')
+    if include_refs:
+        card['_refs'] = ids
     return card

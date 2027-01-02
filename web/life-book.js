@@ -158,7 +158,7 @@ const LifeBook = (() => {
         why +=
           ' ' +
           [...new Set([core, focus, alternate].filter(Boolean).flatMap((v) => v.evidence))].join(' · ');
-        if (portrait) paragraphs.unshift('AI 全盘初读 · ' + portrait.sections[0].insight);
+        if (portrait) paragraphs.unshift((portrait.notice ? 'AI 部分初读（未完整） · ' : 'AI 全盘初读 · ') + portrait.sections[0].insight);
       } else if (i === 5) {
         const chosen = ['事业', '财富', '感情', '家庭'].includes(s.focus);
         paragraphs = chosen

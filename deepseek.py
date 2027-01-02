@@ -2,6 +2,7 @@
 from time import monotonic
 from typing import Literal
 import json
+import re
 import httpx
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, SecretStr
@@ -180,14 +181,22 @@ async def explore(config: Explore):
         issue('本章资料格式异常，请重新载入星盘。', 400)
     if not sources:
         issue('本章缺少可引用的计算资料，请重新选择星盘。', 400)
-    limit = 3600 if config.stage == 7 else 2200
+    limit = 3600 if config.stage == 7 else 3000 if portrait else 2200
     brief = '撰写 5–7 个连续的短篇章，每段推进一个问题，避免按章节复述资料。' if config.stage == 7 else '撰写 3–5 张卡片。'
+    topic_ids = []
     if portrait:
-        brief = PORTRAIT_TASK
+        topic = data['selection']
+        topic_ids = [key for key, fact in sources.items()
+                     if fact['target'] in {'h' + str(topic.get('house')), str(topic.get('lord'))}]
+        if not topic_ids:
+            issue('当前主题缺少可引用宫位或宫主星，请重新选择主题。', 400)
+        brief = (PORTRAIT_TASK + '\n本次主题对应的可核对依据编号：' + '、'.join(topic_ids)
+                 + '。第一段至少引用其中一个编号；evidence 一律使用编号，不要复制或改写依据名称。'
+                 + ' 请返回4或5个完整 section，每段必须包含 title、insight、detail、evidence；question 可为空字符串。')
     instructions = (
         '请仅输出 json 对象，示例 {"sections":[{"title":"简短标题","insight":"一句发现",'
         '"evidence":["E1"],"detail":"把依据和象征联系起来","question":"可供思考的问题"}]}。'
-        'evidence 只允许使用 sources 中真实存在的编号，每卡 1 至 3 个。第一项决定点亮的对象。'
+        'evidence 只允许使用 sources 中真实存在的编号，每卡 1 至 3 个。第一项决定点亮的对象。必须使用 JSON 数组，如 ["E1","E2"]。'
         '先写生活中可能出现的情境。detail 解释引用如何支持它，也说清哪些情境下它可能不成立。'
         '遇到追问时先回答选中的段落，引用相关落点，避免重写一遍完整报告。用户引述的解读本身不能作为计算依据。'
         '生日年按出生地时间，birthday_window 中日期是出生地当地日期，最多四组。partial 表示不完整，none 表示未覆盖。'
@@ -206,6 +215,20 @@ async def explore(config: Explore):
         '同一组行运相位可能往返经过多次。禁止把重复相位或同源技法当作多份独立证据。'
         '没有提供的回顾、记忆、其他章节摘录均不可自行补写。回顾匹配属于用户自评，不能视作预测验证。'
         '仅用生活经历提出开放问题，不把象征断言为性格、疾病或经济结果。')
+    if portrait:
+        # Keep the first reading focused; instructions about other chapters
+        # and archived memories add no value to this request.
+        instructions = (
+            '\n仅输出一个 JSON 对象，不要 Markdown。sections 数组包含4或5个对象。'
+            '每段格式：' + json.dumps({'title': '简短标题', 'insight': '具体象征发现',
+                'detail': '引用如何支持这段读法，以及可能不成立的情境',
+                'evidence': [topic_ids[0]], 'question': ''}, ensure_ascii=False) +
+            '。evidence 每段1至3个 sources 中存在的编号，不能自行生成编号。'
+            '第一段按所选主题解读，之后用不同的星盘依据推进，至少覆盖三个不同编号。'
+            'title 建议20字内，insight 建议80字内，detail 建议150至250字，question 可为空。'
+            '上升、宫位与相位使用提供的计算事实；出生时刻为回忆或估计时提醒误差。'
+            '不将象征当作真实经历、不以占星断言未来或提供投资、借贷、医疗建议。'
+            '最后再提出一个开放问题或小行动。')
     messages = [
         {'role': 'system', 'content': SYSTEM + '\n本章任务：' + CHAPTERS[config.stage-1] + brief + instructions},
         {'role': 'user', 'content': json.dumps({'chapter_data': data, 'sources': sources,
@@ -214,25 +237,52 @@ async def explore(config: Explore):
     result = await completion(config, messages, limit, 120, structured=True)
     if result['truncated']:
         issue('解读达到输出上限，未形成完整卡片；请缩短问题或分主题探索。')
+    raw = result['text'].strip()
+    fenced = re.fullmatch(r'\x60\x60\x60(?:json)?\s*(.*?)\s*\x60\x60\x60', raw, re.I | re.S)
+    if fenced:
+        raw = fenced[1]
     try:
-        items = json.loads(result['text'])['sections']
-        minimum = 5 if config.stage == 7 else 4 if portrait else 3
-        if not isinstance(items, list) or not minimum <= len(items) <= (7 if config.stage == 7 else 5):
-            raise ValueError()
-        sections = [resolve_card(item, sources) for item in items]
-        if portrait:
-            labels = {v for card in sections for v in card['evidence']}
-            distinct = {card['insight'] for card in sections}
-            anchors = {v for card in sections for v in card['anchors'] if v}
-            topic = data['selection']
-            if len(labels) < 3 or len(distinct) != len(sections):
-                raise ValueError('repeated or insufficient reading')
-            if not anchors.intersection({'h' + str(topic.get('house')), str(topic.get('lord'))}):
-                raise ValueError('missing theme evidence')
-        result['sections'] = sections
-        result['text'] = '\n\n'.join(
-            f"{c['title']}\n{c['insight']}\n依据：{'；'.join(c['evidence'])}\n{c['detail']}" +
-            (f"\n思考：{c['question']}" if c['question'] else '') for c in sections)
-    except (ValueError, KeyError, TypeError, AttributeError):
-        issue('解读结构不完整或引用了无法核对的依据。未写入档案，可手动重试。')
+        body = json.loads(raw)
+    except (ValueError, TypeError):
+        issue('DeepSeek 未返回完整 JSON，未写入档案。可手动重试或先阅读本地完整报告。')
+    items = body.get('sections') if isinstance(body, dict) else None
+    maximum = 7 if config.stage == 7 else 5
+    minimum = 5 if config.stage == 7 else 3
+    if not isinstance(items, list) or not minimum <= len(items) <= maximum:
+        issue('DeepSeek 返回的解读段数不符合要求，未写入档案。可手动重试。')
+    sections = []
+    rejected = 0
+    seen = set()
+    refs = set()
+    for item in items:
+        try:
+            card = resolve_card(item, sources, include_refs=portrait)
+            if portrait:
+                if card['insight'] in seen:
+                    raise ValueError('duplicate insight')
+                seen.add(card['insight'])
+                refs.update(card.pop('_refs'))
+            sections.append(card)
+        except (ValueError, KeyError, TypeError, AttributeError):
+            if not portrait:
+                issue('解读结构不完整或引用了无法核对的依据。未写入档案，可手动重试。')
+            rejected += 1
+    if len(sections) < minimum or (portrait and len(refs) < 3):
+        issue(f'本次只有 {len(sections)} 段通过校验，或独立星盘依据不足。未写入档案，可手动重试。')
+    notice = ''
+    if portrait:
+        problems = []
+        if rejected:
+            problems.append(f'{rejected} 段格式或依据未通过校验，已舍弃')
+        if len(sections) < 4:
+            problems.append('有效段落不足完整报告要求')
+        if not refs.intersection(topic_ids):
+            problems.append('所选主题的依据未覆盖')
+        if problems:
+            notice = '本次仅保留部分解读：' + '；'.join(problems) + '。可手动重新生成完整报告。'
+    result['sections'] = sections
+    result['notice'] = notice
+    result['text'] = (notice + '\n\n' if notice else '') + '\n\n'.join(
+        f"{c['title']}\n{c['insight']}\n依据：{'；'.join(c['evidence'])}\n{c['detail']}" +
+        (f"\n思考：{c['question']}" if c['question'] else '') for c in sections)
     return result
